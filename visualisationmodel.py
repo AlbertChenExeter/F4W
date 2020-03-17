@@ -8,15 +8,14 @@ class Vector3:
         self.y = y
         self.z = z
 
-
 class VisualisationModel:
     def __init__(self,epamodel):
         self.max = Vector3(float('-inf'), float('-inf'), float('-inf'))
         self.min = Vector3(float('inf'), float('inf'), float('inf'))
 
-        for label in epamodel.model['coords']:
-            coord = epamodel.model['coords'][label]
-            junction = epamodel.model['junctions'][label]
+        for label in epamodel.model['coordinates']:
+            coord = epamodel.model['coordinates'][label]
+            junction = epamodel.model[ node_types[0] ][label]
 
             if coord['x'] > self.max.x:
                 self.max.x = coord['x']
@@ -49,49 +48,52 @@ class VisualisationModel:
 
         self.scale = self.scale / 1.0
 
-        self.drawmodel = []
+        self.drawmodel = {}
 
-        for link in epamodel.model['links']:
-            glColor3f(1, 0, 0)
-            data = epamodel.model['links'][link]
+        for link_type in link_types:
+            label = link_types[link_type]
+            if label in epamodel.model:
+                for link in epamodel.model[label]:
 
-            c0 = epamodel.model['coords'][data['start']]
-            c1 = epamodel.model['coords'][data['end']]
+                    if label not in self.drawmodel:
+                        self.drawmodel[label] = []
 
-            self.drawmodel.append( (c0['x'], c0['y']) )
-            self.drawmodel.append((c1['x'], c1['y']))
+                    data = epamodel.model[label][link]
+
+                    c0 = epamodel.model['coordinates'][data['start']]
+                    c1 = epamodel.model['coordinates'][data['end']]
+
+                    self.drawmodel[label].append( (c0['x'], c0['y']) )
+                    self.drawmodel[label].append((c1['x'], c1['y']))
 
     def draw(self,screen_res):
-        glLineWidth(1.0)
+
+        link_cols = {
+            'CheckValvePipe': (1.0, 1.0, 0.0),
+
+            'Pump': (1.0, 0.0, 1.0),
+            'PRValve': (1.0, 1.0, 1.0),
+            'PSValve': (1.0, 1.0, 1.0),
+            'PBValve': (1.0, 1.0, 1.0),
+            'FCValve': (1.0, 1.0, 1.0),
+            'TCValve': (1.0, 1.0, 1.0),
+            'GPValve': (1.0, 1.0, 1.0),
+            'Pipe': (1.0, 0.0, 0.0),
+            'dummy': (0.0, 0.0, 0.0)
+        }
+
+        glLineWidth(2.0)
         glBegin(GL_LINES)
 
-        if True:
-            # 'efficent' scene drawing?
-            for index in range(0, len(self.drawmodel), 2):
-                glColor3f(1, 0, 0)
+        for key in link_cols:
+        ##for key in self.drawmodel:
+            col = link_cols[key]
+            glColor3f(col[0], col[1], col[2])
 
-                x = ((self.drawmodel[index][0] - self.min.x) / self.scale) * screen_res[0]
-                y = ((self.drawmodel[index][1] - self.min.y) / self.scale) * screen_res[1]
-                glVertex3f(x, y, 0)
-
-                x = ((self.drawmodel[index + 1][0] - self.min.x) / self.scale) * screen_res[0]
-                y = ((self.drawmodel[index + 1][1] - self.min.y) / self.scale) * screen_res[1]
-                glVertex3f(x, y, 0)
-
-        else:
-            for link in model['links']:
-                glColor3f(1, 0, 0)
-                data = model['links'][link]
-
-                c0 = model['coords'][data['start']]
-                c1 = model['coords'][data['end']]
-
-                x = ((c0['x'] - min.x) / scale) * screen_res[0]
-                y = ((c0['y'] - min.y) / scale) * screen_res[1]
-                glVertex3f(x, y, 0)
-
-                x = ((c1['x'] - min.x) / scale) * screen_res[0]
-                y = ((c1['y'] - min.y) / scale) * screen_res[1]
-                glVertex3f(x, y, 0)
+            if key in self.drawmodel:
+                for vert in self.drawmodel[key]:
+                    x = ((vert[0] - self.min.x) / self.scale) * screen_res[0]
+                    y = ((vert[1] - self.min.y) / self.scale) * screen_res[1]
+                    glVertex3f(x, y, 0)
 
         glEnd()
