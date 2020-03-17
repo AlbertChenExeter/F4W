@@ -136,9 +136,9 @@ def main():
     init()
 
     ##load model
-    current_model = EPAnetModel('inputs/WIS309_names_shortened.inp')
+    ##current_model = EPAnetModel('inputs/WIS309_names_shortened.inp')
     ##current_model = EPAnetModel('inputs/d-town.inp')
-    ##current_model = EPAnetModel('inputs/net1.inp')
+    current_model = EPAnetModel('inputs/net1.inp')
 
     ##no! current_model.simulate()
 

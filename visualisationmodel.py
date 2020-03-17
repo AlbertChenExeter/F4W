@@ -66,8 +66,8 @@ class VisualisationModel:
                     self.drawmodel[label].append( (c0['x'], c0['y']) )
                     self.drawmodel[label].append((c1['x'], c1['y']))
 
-    def draw(self,screen_res):
 
+    def draw(self,screen_res):
         link_cols = {
             'CheckValvePipe': (1.0, 1.0, 0.0),
 
@@ -97,3 +97,5 @@ class VisualisationModel:
                     glVertex3f(x, y, 0)
 
         glEnd()
+
+        glDrawArrays(GL_TRIANGLES, 0, 0);
