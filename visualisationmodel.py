@@ -13,9 +13,10 @@ class VisualisationModel:
         self.max = Vector3(float('-inf'), float('-inf'), float('-inf'))
         self.min = Vector3(float('inf'), float('inf'), float('inf'))
 
-        for label in epamodel.model['coordinates']:
-            coord = epamodel.model['coordinates'][label]
-            junction = epamodel.model[ node_types[0] ][label]
+        type = node_types[0]
+        for node_index in epamodel.model[type]:
+            coord = epamodel.model['coordinates'][node_index]
+            junction = epamodel.model[type][node_index]
 
             if coord['x'] > self.max.x:
                 self.max.x = coord['x']
@@ -53,12 +54,12 @@ class VisualisationModel:
         for link_type in link_types:
             label = link_types[link_type]
             if label in epamodel.model:
-                for link in epamodel.model[label]:
+                for link_index in epamodel.model[label]:
 
                     if label not in self.drawmodel:
                         self.drawmodel[label] = []
 
-                    data = epamodel.model[label][link]
+                    data = epamodel.model[label][link_index]
 
                     c0 = epamodel.model['coordinates'][data['start']]
                     c1 = epamodel.model['coordinates'][data['end']]
