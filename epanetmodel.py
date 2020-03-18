@@ -1,5 +1,6 @@
+import os
 import epanet.toolkit as en
-from typing import NamedTuple, Union
+from typing import NamedTuple, Union, Optional
 import pandas as pd
 
 import epanet_project_reader as epr
@@ -32,12 +33,17 @@ node_types = {
 
 
 class EPAnetModel:
-    def __init__(self, filename):
+    def __init__(self, network_name: str,
+                 filename: Optional[str] = None,
+                 output_path: Optional[str] = '.'):
+        self.name = network_name
+        self.inp_file = filename
+        self.output_path = output_path
         self.epanet_proj = en.createproject()
         self.model = {}
         self.simulationResult = None
-        if filename is not None:
-            self.load_model_from_inp(filename)
+        if filename:
+            self._load_model_from_inp(filename, output_path)
 
     def to_string(self):
         result = ''
@@ -46,12 +52,13 @@ class EPAnetModel:
             result += '\n'
         return result
 
-    def load_model_from_inp(self, filename):
+    def _load_model_from_inp(self, filename: str, output_path: str):
         self.epanet_proj = en.createproject()
         self.model = {}
         try:
+            rpt_file = '{}/{}.rpt'.format(output_path, self.name)
             en.open(ph=self.epanet_proj, inpFile=filename,
-                    rptFile='report.rpt', outFile='')
+                    rptFile=rpt_file, outFile='')
             count = epr.get_component_count(self.epanet_proj)
 
             # Initialise dictionaries
@@ -74,65 +81,65 @@ class EPAnetModel:
 
             # Get data for every link and node
             for component in self.model:
-                self.populate_component_data(component)
+                self._populate_component_data(component)
 
             return True
 
         except Exception as err:
             raise RuntimeError('Error loading model: {}'.format(err))
 
-    def populate_coordinates(self, index: int, data: Union[
+    def _populate_coordinates(self, index: int, data: Union[
             epr.NodeJunctionData, epr.NodeReservoirData, epr.NodeTankData]):
         self.model['coordinates'][index]['x'] = data.Position[0]
         self.model['coordinates'][index]['y'] = data.Position[1]
 
-    def populate_junctions(self, type: str):
+    def _populate_junctions(self, type: str):
         for index in self.model[type]:
             data = epr.get_node_junction_data(self.epanet_proj, index)
             self.model[type][index] = data
-            self.populate_coordinates(index, data)
+            self._populate_coordinates(index, data)
 
-    def populate_reservoirs(self, type: str):
+    def _populate_reservoirs(self, type: str):
         for index in self.model[type]:
             data = epr.get_node_reservoir_data(self.epanet_proj, index)
             self.model[type][index] = data
-            self.populate_coordinates(index, data)
+            self._populate_coordinates(index, data)
 
-    def populate_tanks(self, type: str):
+    def _populate_tanks(self, type: str):
         for index in self.model[type]:
             data = epr.get_node_tank_data(self.epanet_proj, index)
             self.model[type][index] = data
-            self.populate_coordinates(index, data)
+            self._populate_coordinates(index, data)
 
-    def populate_pipes(self, type: str):
+    def _populate_pipes(self, type: str):
         for index in self.model[type]:
             data = epr.get_link_pipe_data(self.epanet_proj, index)
             self.model[type][index] = data
 
-    def populate_valves(self, type: str):
+    def _populate_valves(self, type: str):
         for index in self.model[type]:
             data = epr.get_link_valve_data(self.epanet_proj, index)
             self.model[type][index] = data
 
-    def populate_pumps(self, type: str):
+    def _populate_pumps(self, type: str):
         for index in self.model[type]:
             data = epr.get_link_pump_data(self.epanet_proj, index)
             self.model[type][index] = data
 
-    def populate_component_data(self, type: str):
+    def _populate_component_data(self, type: str):
         method_names = {
-            'Junction': 'populate_junctions',
-            'Reservoir': 'populate_reservoirs',
-            'Tank': 'populate_tanks',
-            'CheckValvePipe': 'populate_valves',
-            'Pipe': 'populate_pipes',
-            'Pump': 'populate_pumps',
-            'PRValve': 'populate_valves',
-            'PSValve': 'populate_valves',
-            'PBValve': 'populate_valves',
-            'FCValve': 'populate_valves',
-            'TCValve': 'populate_valves',
-            'GPValve': 'populate_valves'
+            'Junction': '_populate_junctions',
+            'Reservoir': '_populate_reservoirs',
+            'Tank': '_populate_tanks',
+            'CheckValvePipe': '_populate_valves',
+            'Pipe': '_populate_pipes',
+            'Pump': '_populate_pumps',
+            'PRValve': '_populate_valves',
+            'PSValve': '_populate_valves',
+            'PBValve': '_populate_valves',
+            'FCValve': '_populate_valves',
+            'TCValve': '_populate_valves',
+            'GPValve': '_populate_valves'
         }
         method_name = method_names.get(type)
         if method_name:
