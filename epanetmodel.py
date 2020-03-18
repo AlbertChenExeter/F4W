@@ -1,4 +1,3 @@
-import os
 import epanet.toolkit as en
 from typing import NamedTuple, Union, Optional
 import pandas as pd
@@ -38,12 +37,11 @@ class EPAnetModel:
                  output_path: Optional[str] = '.'):
         self.name = network_name
         self.inp_file = filename
-        self.output_path = output_path
-        self.epanet_proj = en.createproject()
+        self.rpt_file = '{}/{}.rpt'.format(output_path, self.name)
         self.model = {}
         self.simulationResult = None
         if filename:
-            self._load_model_from_inp(filename, output_path)
+            self._load_model_from_inp()
 
     def to_string(self):
         result = ''
@@ -52,14 +50,13 @@ class EPAnetModel:
             result += '\n'
         return result
 
-    def _load_model_from_inp(self, filename: str, output_path: str):
-        self.epanet_proj = en.createproject()
+    def _load_model_from_inp(self):
+        epanet_proj = en.createproject()
         self.model = {}
         try:
-            rpt_file = '{}/{}.rpt'.format(output_path, self.name)
-            en.open(ph=self.epanet_proj, inpFile=filename,
-                    rptFile=rpt_file, outFile='')
-            count = epr.get_component_count(self.epanet_proj)
+            en.open(ph=epanet_proj, inpFile=self.inp_file,
+                    rptFile=self.rpt_file, outFile='')
+            count = epr.get_component_count(epanet_proj)
 
             # Initialise dictionaries
             for key in link_types:
@@ -70,19 +67,20 @@ class EPAnetModel:
 
             # Initialise individual links
             for index in range(1, count.Links + 1):
-                type = en.getlinktype(self.epanet_proj, index)
+                type = en.getlinktype(epanet_proj, index)
                 self.model[link_types[type]][index] = None
 
             # Initialise individual nodes and coordinates
             for index in range(1, count.Nodes+1):
-                type = en.getnodetype(self.epanet_proj, index)
+                type = en.getnodetype(epanet_proj, index)
                 self.model[node_types[type]][index] = None
                 self.model['coordinates'][index] = {}
 
             # Get data for every link and node
             for component in self.model:
-                self._populate_component_data(component)
+                self._populate_component_data(epanet_proj, component)
 
+            en.close(ph=epanet_proj)
             return True
 
         except Exception as err:
@@ -93,40 +91,40 @@ class EPAnetModel:
         self.model['coordinates'][index]['x'] = data.Position[0]
         self.model['coordinates'][index]['y'] = data.Position[1]
 
-    def _populate_junctions(self, type: str):
+    def _populate_junctions(self, epanet_proj, type: str):
         for index in self.model[type]:
-            data = epr.get_node_junction_data(self.epanet_proj, index)
+            data = epr.get_node_junction_data(epanet_proj, index)
             self.model[type][index] = data
             self._populate_coordinates(index, data)
 
-    def _populate_reservoirs(self, type: str):
+    def _populate_reservoirs(self, epanet_proj, type: str):
         for index in self.model[type]:
-            data = epr.get_node_reservoir_data(self.epanet_proj, index)
+            data = epr.get_node_reservoir_data(epanet_proj, index)
             self.model[type][index] = data
             self._populate_coordinates(index, data)
 
-    def _populate_tanks(self, type: str):
+    def _populate_tanks(self, epanet_proj, type: str):
         for index in self.model[type]:
-            data = epr.get_node_tank_data(self.epanet_proj, index)
+            data = epr.get_node_tank_data(epanet_proj, index)
             self.model[type][index] = data
             self._populate_coordinates(index, data)
 
-    def _populate_pipes(self, type: str):
+    def _populate_pipes(self, epanet_proj, type: str):
         for index in self.model[type]:
-            data = epr.get_link_pipe_data(self.epanet_proj, index)
+            data = epr.get_link_pipe_data(epanet_proj, index)
             self.model[type][index] = data
 
-    def _populate_valves(self, type: str):
+    def _populate_valves(self, epanet_proj, type: str):
         for index in self.model[type]:
-            data = epr.get_link_valve_data(self.epanet_proj, index)
+            data = epr.get_link_valve_data(epanet_proj, index)
             self.model[type][index] = data
 
-    def _populate_pumps(self, type: str):
+    def _populate_pumps(self, epanet_proj, type: str):
         for index in self.model[type]:
-            data = epr.get_link_pump_data(self.epanet_proj, index)
+            data = epr.get_link_pump_data(epanet_proj, index)
             self.model[type][index] = data
 
-    def _populate_component_data(self, type: str):
+    def _populate_component_data(self, epanet_proj, type: str):
         method_names = {
             'Junction': '_populate_junctions',
             'Reservoir': '_populate_reservoirs',
@@ -144,11 +142,21 @@ class EPAnetModel:
         method_name = method_names.get(type)
         if method_name:
             method = getattr(self, method_name)
-            return method(type)
+            return method(epanet_proj, type)
 
-    def simulate(self):
+    def simulate_from_inp(self):
+        try:
+            epanet_proj = en.createproject()
+            en.open(ph=epanet_proj, inpFile=self.inp_file,
+                    rptFile=self.rpt_file, outFile='')
+            self._simulate(epanet_proj)
+            en.close(ph=epanet_proj)
+        except Exception as err:
+            raise RuntimeError(
+                'Error running simulation from .inp file: {}'.format(err))
 
-        count = epr.get_component_count(self.epanet_proj)
+    def _simulate(self, epanet_proj):
+        count = epr.get_component_count(epanet_proj)
 
         # Initialise results storage
         hydraulic_nodes = pd.DataFrame(columns=[
@@ -160,27 +168,27 @@ class EPAnetModel:
             'time', 'linkId', 'status', 'velocity', 'flow', 'pumpState'])
 
         # Run hydraulic simulation
-        en.openH(ph=self.epanet_proj)
-        en.initH(ph=self.epanet_proj, initFlag=1)
+        en.openH(ph=epanet_proj)
+        en.initH(ph=epanet_proj, initFlag=1)
 
         while True:
-            en.runH(ph=self.epanet_proj)
-            time = en.gettimeparam(self.epanet_proj, en.HTIME)
+            en.runH(ph=epanet_proj)
+            time = en.gettimeparam(epanet_proj, en.HTIME)
             for i in range(count.Nodes):
-                node_id = en.getnodeid(ph=self.epanet_proj, index=i + 1)
+                node_id = en.getnodeid(ph=epanet_proj, index=i + 1)
                 pressure = en.getnodevalue(
-                    ph=self.epanet_proj, index=i + 1, property=en.PRESSURE)
+                    ph=epanet_proj, index=i + 1, property=en.PRESSURE)
                 demand = en.getnodevalue(
-                    ph=self.epanet_proj, index=i + 1, property=en.DEMAND)
+                    ph=epanet_proj, index=i + 1, property=en.DEMAND)
                 demand_deficit = en.getnodevalue(
-                    ph=self.epanet_proj, index=i + 1,
+                    ph=epanet_proj, index=i + 1,
                     property=en.DEMANDDEFICIT)
                 head = en.getnodevalue(
-                    ph=self.epanet_proj, index=i + 1, property=en.HEAD)
+                    ph=epanet_proj, index=i + 1, property=en.HEAD)
                 tank_level = en.getnodevalue(
-                    ph=self.epanet_proj, index=i + 1, property=en.TANKLEVEL)
+                    ph=epanet_proj, index=i + 1, property=en.TANKLEVEL)
                 tank_volume = en.getnodevalue(
-                    ph=self.epanet_proj, index=i + 1, property=en.TANKVOLUME)
+                    ph=epanet_proj, index=i + 1, property=en.TANKVOLUME)
 
                 hydraulic_nodes = hydraulic_nodes.append(
                     {'time': time,
@@ -193,15 +201,15 @@ class EPAnetModel:
                      'tankVolume': tank_volume},
                     ignore_index=True)
             for i in range(count.Links):
-                link_id = en.getlinkid(ph=self.epanet_proj, index=i + 1)
+                link_id = en.getlinkid(ph=epanet_proj, index=i + 1)
                 status = en.getlinkvalue(
-                    ph=self.epanet_proj, index=i + 1, property=en.STATUS)
+                    ph=epanet_proj, index=i + 1, property=en.STATUS)
                 velocity = en.getlinkvalue(
-                    ph=self.epanet_proj, index=i + 1, property=en.VELOCITY)
+                    ph=epanet_proj, index=i + 1, property=en.VELOCITY)
                 flow = en.getlinkvalue(
-                    ph=self.epanet_proj, index=i + 1, property=en.FLOW)
+                    ph=epanet_proj, index=i + 1, property=en.FLOW)
                 pump_state = en.getlinkvalue(
-                    ph=self.epanet_proj, index=i + 1, property=en.PUMP_STATE)
+                    ph=epanet_proj, index=i + 1, property=en.PUMP_STATE)
                 hydraulic_links = hydraulic_links.append(
                     {'time': time,
                      'linkId': link_id,
@@ -210,33 +218,30 @@ class EPAnetModel:
                      'flow': flow,
                      'pumpState': pump_state},
                     ignore_index=True)
-            t = en.nextH(ph=self.epanet_proj)
+            t = en.nextH(ph=epanet_proj)
             if t <= 0:
                 break
-        en.closeH(ph=self.epanet_proj)
+        en.closeH(ph=epanet_proj)
 
         # Run quality simulation
-        en.openQ(ph=self.epanet_proj)
-        en.initQ(ph=self.epanet_proj, saveFlag=0)
+        en.openQ(ph=epanet_proj)
+        en.initQ(ph=epanet_proj, saveFlag=0)
         while True:
-            en.runQ(ph=self.epanet_proj)
-            time = en.gettimeparam(self.epanet_proj, en.QTIME)
+            en.runQ(ph=epanet_proj)
+            time = en.gettimeparam(epanet_proj, en.QTIME)
             for i in range(count.Nodes):
-                node_id = en.getnodeid(ph=self.epanet_proj, index=i + 1)
+                node_id = en.getnodeid(ph=epanet_proj, index=i + 1)
                 quality = en.getnodevalue(
-                    ph=self.epanet_proj, index=i + 1, property=en.QUALITY)
+                    ph=epanet_proj, index=i + 1, property=en.QUALITY)
                 quality_nodes = quality_nodes.append(
                     {'time': time,
                      'nodeId': node_id,
                      'quality': quality},
                     ignore_index=True)
-            t = en.nextQ(ph=self.epanet_proj)
+            t = en.nextQ(ph=epanet_proj)
             if t <= 0:
                 break
-        en.closeQ(ph=self.epanet_proj)
-
-        # Close project
-        en.close(ph=self.epanet_proj)
+        en.closeQ(ph=epanet_proj)
 
         # Combine hydraulic and quality results
         result_nodes = pd.concat([hydraulic_nodes, quality_nodes], axis=1)

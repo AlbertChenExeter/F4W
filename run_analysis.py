@@ -23,12 +23,12 @@ def main(epanet_inp_file: str, output_path: str):
 
     # Generate model from .inp file
     model_from_inp = EPAnetModel(network_name, epanet_inp_file, output_path)
-    model_from_inp.simulate()
+    model_from_inp.simulate_from_inp()
     print('\n\nModel name = {}'.format(model_from_inp.name))
     print('simulationResult = \n{}'.format(model_from_inp.simulationResult))
 
     empty_model = EPAnetModel(network_name)
-    print('Model name = {}'.format(empty_model.name))
+    print('\n\nModel name = {}'.format(empty_model.name))
     print('simulationResult = \n{}'.format(empty_model.simulationResult))
 
     # if simulation:
