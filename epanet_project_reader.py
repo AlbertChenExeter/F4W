@@ -1,5 +1,4 @@
 from typing import NamedTuple, List
-import pandas as pd
 import epanet.toolkit as en
 
 
@@ -11,8 +10,8 @@ Count = NamedTuple('Count', [
 
 LinkCommonData = NamedTuple('LinkCommonData', [
     ('Name', str),
-    ('Type', int),
-    ('LinkNodeIndices', List[int]),
+    ('StartNodeIndex', int),
+    ('EndNodeIndex', int),
     ('StartNodeID', str),
     ('EndNodeID', str),
     ('InitStatus', int),
@@ -22,6 +21,14 @@ LinkCommonData = NamedTuple('LinkCommonData', [
 
 
 LinkPipeData = NamedTuple('LinkPipeData', [
+    ('Name', str),
+    ('StartNodeIndex', int),
+    ('EndNodeIndex', int),
+    ('StartNodeID', str),
+    ('EndNodeID', str),
+    ('InitStatus', int),
+    ('KBulk', float),
+    ('KWall', float),
     ('Length', float),
     ('Diameter', float),
     ('Roughness', float),
@@ -30,6 +37,14 @@ LinkPipeData = NamedTuple('LinkPipeData', [
 
 
 LinkValveData = NamedTuple('LinkValveData', [
+    ('Name', str),
+    ('StartNodeIndex', int),
+    ('EndNodeIndex', int),
+    ('StartNodeID', str),
+    ('EndNodeID', str),
+    ('InitStatus', int),
+    ('KBulk', float),
+    ('KWall', float),
     ('Length', float),
     ('Diameter', float),
     ('Roughness', float),
@@ -39,6 +54,14 @@ LinkValveData = NamedTuple('LinkValveData', [
 
 
 LinkPumpData = NamedTuple('LinkPumpData', [
+    ('Name', str),
+    ('StartNodeIndex', int),
+    ('EndNodeIndex', int),
+    ('StartNodeID', str),
+    ('EndNodeID', str),
+    ('InitStatus', int),
+    ('KBulk', float),
+    ('KWall', float),
     ('InitSetting', int),
     ('Pattern', int),
     ('PowerRating', float),
@@ -51,7 +74,6 @@ LinkPumpData = NamedTuple('LinkPumpData', [
 
 NodeCommonData = NamedTuple('NodeCommonData', [
     ('Name', str),
-    ('Type', int),
     ('Position', List[float]),
     ('Elevation', float),
     ('InitQuality', float),
@@ -62,6 +84,13 @@ NodeCommonData = NamedTuple('NodeCommonData', [
 
 
 NodeJunctionData = NamedTuple('NodeJunctionData', [
+    ('Name', str),
+    ('Position', List[float]),
+    ('Elevation', float),
+    ('InitQuality', float),
+    ('SourceQuality', float),
+    ('SourcePattern', int),
+    ('SourceType', int),
     ('BaseDemand', float),
     ('DemandPattern', int),
     ('Emitter', float)
@@ -69,11 +98,25 @@ NodeJunctionData = NamedTuple('NodeJunctionData', [
 
 
 NodeReservoirData = NamedTuple('NodeReservoirData', [
+    ('Name', str),
+    ('Position', List[float]),
+    ('Elevation', float),
+    ('InitQuality', float),
+    ('SourceQuality', float),
+    ('SourcePattern', int),
+    ('SourceType', int),
     ('Head', float)
 ])
 
 
 NodeTankData = NamedTuple('NodeTankData', [
+    ('Name', str),
+    ('Position', List[float]),
+    ('Elevation', float),
+    ('InitQuality', float),
+    ('SourceQuality', float),
+    ('SourcePattern', int),
+    ('SourceType', int),
     ('InitVolume', float),
     ('MaxVolume', float),
     ('MinLevel', float),
@@ -95,13 +138,13 @@ def get_component_count(epanet_proj) -> Count:
     return Count(num_nodes, num_links)
 
 
-def get_link_common_data(
+def _get_link_common_data(
         epanet_proj, index: int) -> LinkCommonData:
     link_node_indices = en.getlinknodes(epanet_proj, index)
     return LinkCommonData(
         Name=en.getlinkid(epanet_proj, index),
-        Type=en.getlinktype(epanet_proj, index),
-        LinkNodeIndices=link_node_indices,
+        StartNodeIndex=link_node_indices[0],
+        EndNodeIndex=link_node_indices[1],
         StartNodeID=en.getnodeid(epanet_proj, link_node_indices[0]),
         EndNodeID=en.getnodeid(epanet_proj, link_node_indices[1]),
         InitStatus=en.getlinkvalue(epanet_proj, index, en.INITSTATUS),
@@ -110,7 +153,7 @@ def get_link_common_data(
     )
 
 
-def get_node_common_data(
+def _get_node_common_data(
         epanet_proj, index: int) -> NodeCommonData:
     try:
         source_quality = en.getnodevalue(epanet_proj, index, en.SOURCEQUAL)
@@ -122,7 +165,6 @@ def get_node_common_data(
         source_type = None
     return NodeCommonData(
         Name=en.getnodeid(epanet_proj, index),
-        Type=en.getnodetype(epanet_proj, index),
         Position=en.getcoord(epanet_proj, index),
         Elevation=en.getnodevalue(epanet_proj, index, en.ELEVATION),
         InitQuality=en.getnodevalue(epanet_proj, index, en.INITQUAL),
@@ -134,7 +176,15 @@ def get_node_common_data(
 
 def get_node_junction_data(
         epanet_proj, index: int) -> NodeJunctionData:
+    common_data = _get_node_common_data(epanet_proj, index)
     return NodeJunctionData(
+        Name=common_data.Name,
+        Position=common_data.Position,
+        Elevation=common_data.Elevation,
+        InitQuality=common_data.InitQuality,
+        SourceQuality=common_data.SourceQuality,
+        SourcePattern=common_data.SourcePattern,
+        SourceType=common_data.SourceType,
         BaseDemand=en.getnodevalue(epanet_proj, index, en.BASEDEMAND),
         DemandPattern=en.getnodevalue(epanet_proj, index, en.PATTERN),
         Emitter=en.getnodevalue(epanet_proj, index, en.EMITTER)
@@ -143,14 +193,30 @@ def get_node_junction_data(
 
 def get_node_reservoir_data(
         epanet_proj, index: int) -> NodeReservoirData:
+    common_data = _get_node_common_data(epanet_proj, index)
     return NodeReservoirData(
+        Name=common_data.Name,
+        Position=common_data.Position,
+        Elevation=common_data.Elevation,
+        InitQuality=common_data.InitQuality,
+        SourceQuality=common_data.SourceQuality,
+        SourcePattern=common_data.SourcePattern,
+        SourceType=common_data.SourceType,
         Head=en.getnodevalue(epanet_proj, index, en.HEAD)
     )
 
 
 def get_node_tank_data(
         epanet_proj, index: int) -> NodeTankData:
+    common_data = _get_node_common_data(epanet_proj, index)
     return NodeTankData(
+        Name=common_data.Name,
+        Position=common_data.Position,
+        Elevation=common_data.Elevation,
+        InitQuality=common_data.InitQuality,
+        SourceQuality=common_data.SourceQuality,
+        SourcePattern=common_data.SourcePattern,
+        SourceType=common_data.SourceType,
         InitVolume=en.getnodevalue(epanet_proj, index, en.INITVOLUME),
         MaxVolume=en.getnodevalue(epanet_proj, index, en.MAXVOLUME),
         MinLevel=en.getnodevalue(epanet_proj, index, en.MINLEVEL),
@@ -168,7 +234,16 @@ def get_node_tank_data(
 
 def get_link_pipe_data(
         epanet_proj, index: int) -> LinkPipeData:
+    common_data = _get_link_common_data(epanet_proj, index)
     return LinkPipeData(
+        Name=common_data.Name,
+        StartNodeIndex=common_data.StartNodeIndex,
+        EndNodeIndex=common_data.EndNodeIndex,
+        StartNodeID=common_data.StartNodeID,
+        EndNodeID=common_data.EndNodeID,
+        InitStatus=common_data.InitStatus,
+        KBulk=common_data.KBulk,
+        KWall=common_data.KWall,
         Length=en.getlinkvalue(epanet_proj, index, en.LENGTH),
         Diameter=en.getlinkvalue(epanet_proj, index, en.DIAMETER),
         Roughness=en.getlinkvalue(epanet_proj, index, en.DIAMETER),
@@ -178,7 +253,16 @@ def get_link_pipe_data(
 
 def get_link_valve_data(
         epanet_proj, index: int) -> LinkValveData:
+    common_data = _get_link_common_data(epanet_proj, index)
     return LinkValveData(
+        Name=common_data.Name,
+        StartNodeIndex=common_data.StartNodeIndex,
+        EndNodeIndex=common_data.EndNodeIndex,
+        StartNodeID=common_data.StartNodeID,
+        EndNodeID=common_data.EndNodeID,
+        InitStatus=common_data.InitStatus,
+        KBulk=common_data.KBulk,
+        KWall=common_data.KWall,
         Length=en.getlinkvalue(epanet_proj, index, en.LENGTH),
         Diameter=en.getlinkvalue(epanet_proj, index, en.DIAMETER),
         Roughness=en.getlinkvalue(epanet_proj, index, en.DIAMETER),
@@ -189,7 +273,16 @@ def get_link_valve_data(
 
 def get_link_pump_data(
         epanet_proj, index: int) -> LinkPumpData:
+    common_data = _get_link_common_data(epanet_proj, index)
     return LinkPumpData(
+        Name=common_data.Name,
+        StartNodeIndex=common_data.StartNodeIndex,
+        EndNodeIndex=common_data.EndNodeIndex,
+        StartNodeID=common_data.StartNodeID,
+        EndNodeID=common_data.EndNodeID,
+        InitStatus=common_data.InitStatus,
+        KBulk=common_data.KBulk,
+        KWall=common_data.KWall,
         InitSetting=en.getlinkvalue(epanet_proj, index, en.INITSETTING),
         Pattern=en.getlinkvalue(epanet_proj, index, en.LINKPATTERN),
         PowerRating=en.getlinkvalue(epanet_proj, index, en.PUMP_POWER),

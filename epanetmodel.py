@@ -1,5 +1,5 @@
 import epanet.toolkit as en
-from typing import NamedTuple
+from typing import NamedTuple, Union
 import pandas as pd
 
 import epanet_project_reader as epr
@@ -61,48 +61,18 @@ class EPAnetModel:
                 self.model[node_types[key]] = {}
             self.model['coordinates'] = {}
 
-            # Get data that is available for all links
+            # Initialise individual links
             for index in range(1, count.Links + 1):
-                data = epr.get_link_common_data(self.epanet_proj, index)
-                self.model[link_types[data.Type]][index] = {}
-                self.model[link_types[data.Type]][index][
-                    'name'] = data.Name
-                self.model[link_types[data.Type]][index][
-                    'start'] = data.LinkNodeIndices[0]
-                self.model[link_types[data.Type]][index][
-                    'end'] = data.LinkNodeIndices[1]
-                self.model[link_types[data.Type]][index][
-                    'start_node_id'] = data.StartNodeID
-                self.model[link_types[data.Type]][index][
-                    'end_node_id'] = data.EndNodeID
-                self.model[link_types[data.Type]][index][
-                    'init_status'] = data.InitStatus
-                self.model[link_types[data.Type]][index][
-                    'k_bulk'] = data.KBulk
-                self.model[link_types[data.Type]][index][
-                    'k_wall'] = data.KWall
+                type = en.getlinktype(self.epanet_proj, index)
+                self.model[link_types[type]][index] = None
 
-            # Get data that is available for all nodes
+            # Initialise individual nodes and coordinates
             for index in range(1, count.Nodes+1):
-                data = epr.get_node_common_data(self.epanet_proj, index)
+                type = en.getnodetype(self.epanet_proj, index)
+                self.model[node_types[type]][index] = None
                 self.model['coordinates'][index] = {}
-                self.model['coordinates'][index]['x'] = data.Position[0]
-                self.model['coordinates'][index]['y'] = data.Position[1]
-                self.model[node_types[data.Type]][index] = {}
-                self.model[node_types[data.Type]][index][
-                    'name'] = data.Name
-                self.model[node_types[data.Type]][index][
-                    'elevation'] = data.Elevation
-                self.model[node_types[data.Type]][index][
-                    'init_quality'] = data.InitQuality
-                self.model[node_types[data.Type]][index][
-                    'source_quality'] = data.SourceQuality
-                self.model[node_types[data.Type]][index][
-                    'source_pattern'] = data.SourcePattern
-                self.model[node_types[data.Type]][index][
-                    'source_type'] = data.SourceType
 
-            # Get data that is specific to the component type
+            # Get data for every link and node
             for component in self.model:
                 self.populate_component_data(component)
 
@@ -111,62 +81,43 @@ class EPAnetModel:
         except Exception as err:
             raise RuntimeError('Error loading model: {}'.format(err))
 
+    def populate_coordinates(self, index: int, data: Union[
+            epr.NodeJunctionData, epr.NodeReservoirData, epr.NodeTankData]):
+        self.model['coordinates'][index]['x'] = data.Position[0]
+        self.model['coordinates'][index]['y'] = data.Position[1]
+
     def populate_junctions(self, type: str):
         for index in self.model[type]:
             data = epr.get_node_junction_data(self.epanet_proj, index)
-            self.model[type][index]['base_demand'] = data.BaseDemand
-            self.model[type][index]['demand_pattern'] = data.DemandPattern
-            self.model[type][index]['emitter'] = data.Emitter
+            self.model[type][index] = data
+            self.populate_coordinates(index, data)
 
     def populate_reservoirs(self, type: str):
         for index in self.model[type]:
             data = epr.get_node_reservoir_data(self.epanet_proj, index)
-            self.model[type][index]['head'] = data.Head
+            self.model[type][index] = data
+            self.populate_coordinates(index, data)
 
     def populate_tanks(self, type: str):
         for index in self.model[type]:
             data = epr.get_node_tank_data(self.epanet_proj, index)
-            self.model[type][index]['init_volume'] = data.InitVolume
-            self.model[type][index]['max_volume'] = data.MaxVolume
-            self.model[type][index]['min_level'] = data.MinLevel
-            self.model[type][index]['max_level'] = data.MaxLevel
-            self.model[type][index]['diameter'] = data.Diameter
-            self.model[type][index]['min_volume'] = data.MinVolume
-            self.model[
-                type][index]['volume_curve_index'] = data.VolumeCurveIndex
-            self.model[type][index]['can_overflow'] = data.CanOverflow
-            self.model[type][index]['mix_model'] = data.MixModel
-            self.model[type][index]['mix_zone_volume'] = data.MixZoneVolume
-            self.model[type][index]['mix_fraction'] = data.MixFraction
-            self.model[type][index]['k_bulk'] = data.KBulk
+            self.model[type][index] = data
+            self.populate_coordinates(index, data)
 
     def populate_pipes(self, type: str):
         for index in self.model[type]:
             data = epr.get_link_pipe_data(self.epanet_proj, index)
-            self.model[type][index]['length'] = data.Length
-            self.model[type][index]['diameter'] = data.Diameter
-            self.model[type][index]['roughness'] = data.Roughness
-            self.model[type][index]['minor_loss_coeff'] = data.MinorLossCoeff
+            self.model[type][index] = data
 
     def populate_valves(self, type: str):
         for index in self.model[type]:
             data = epr.get_link_valve_data(self.epanet_proj, index)
-            self.model[type][index]['length'] = data.Length
-            self.model[type][index]['diameter'] = data.Diameter
-            self.model[type][index]['roughness'] = data.Roughness
-            self.model[type][index]['minor_loss_coeff'] = data.MinorLossCoeff
-            self.model[type][index]['init_setting'] = data.InitSetting
+            self.model[type][index] = data
 
     def populate_pumps(self, type: str):
         for index in self.model[type]:
             data = epr.get_link_pump_data(self.epanet_proj, index)
-            self.model[type][index]['init_setting'] = data.InitSetting
-            self.model[type][index]['link_pattern'] = data.Pattern
-            self.model[type][index]['power_rating'] = data.PowerRating
-            self.model[type][index]['h_curve_index'] = data.HCurveIndex
-            self.model[type][index]['e_curve_index'] = data.ECurveIndex
-            self.model[type][index]['e_cost'] = data.ECost
-            self.model[type][index]['e_pattern'] = data.EPattern
+            self.model[type][index] = data
 
     def populate_component_data(self, type: str):
         method_names = {
