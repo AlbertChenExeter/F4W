@@ -183,7 +183,7 @@ def main():
 
         visualisationModel.draw(SCREEN_SIZE)
 
-        drawText(10,850,30, current_model.ToString() )
+        drawText(10,850,30, current_model.to_string() )
 
         rTime.addFrame()
 
