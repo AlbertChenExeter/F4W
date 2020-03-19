@@ -1,6 +1,15 @@
 from epanetmodel import *
+
 from OpenGL.GL import *
 from OpenGL.GLU import *
+from OpenGL.GL import shaders
+
+import numpy as np
+import glm
+
+import main
+
+angle = 0
 
 class Vector3:
     def __init__(self, x, y,z):
@@ -49,23 +58,87 @@ class VisualisationModel:
 
         self.scale = self.scale / 1.0
 
-        self.drawmodel = {}
+        position = []
+
+        self.primCount = 0
+
+        screen_res = (1600,900)
 
         for link_type in link_types:
             label = link_types[link_type]
             if label in epamodel.model:
                 for link_index in epamodel.model[label]:
 
-                    if label not in self.drawmodel:
-                        self.drawmodel[label] = []
-
                     data = epamodel.model[label][link_index]
 
                     c0 = epamodel.model['coordinates'][data['start']]
                     c1 = epamodel.model['coordinates'][data['end']]
 
-                    self.drawmodel[label].append( (c0['x'], c0['y']) )
-                    self.drawmodel[label].append((c1['x'], c1['y']))
+                    x = ((c0['x'] - self.min.x) / self.scale) * screen_res[0]
+                    y = ((c0['y'] - self.min.y) / self.scale) * screen_res[1]
+
+                    ##position.append((x/800.0) - 1.0)
+                    ##position.append((y/450) - 1.0)
+                    position.append(x)
+                    position.append(y)
+                    position.append(0)
+
+                    x = ((c1['x'] - self.min.x) / self.scale) * screen_res[0]
+                    y = ((c1['y'] - self.min.y) / self.scale) * screen_res[1]
+
+                    ##position.append((x/800.0) - 1.0)
+                    ##position.append((y/450) - 1.0)
+                    position.append(x)
+                    position.append(y)
+                    position.append(0)
+
+                    self.primCount += 1
+
+
+        position = np.array(position, dtype=np.float32)
+
+        VBO = glGenBuffers(1)
+        glBindBuffer(GL_ARRAY_BUFFER, VBO)
+        glBufferData(GL_ARRAY_BUFFER, position.nbytes, position, GL_STATIC_DRAW)
+
+        VERTEX_SHADER = """
+
+            #version 330
+
+            in vec4 position;
+
+            uniform mat4 projection;
+
+            void main() 
+            {
+                gl_Position = projection * position;
+            }
+
+
+            """
+
+        FRAGMENT_SHADER = """
+            #version 330
+
+                void main() {
+
+                gl_FragColor = 
+
+                vec4(1.0f, 0.0f,0.0f,1.0f);
+
+                }
+
+            """
+
+
+        vertexshader = shaders.compileShader(VERTEX_SHADER, GL_VERTEX_SHADER)
+        fragmentshader = shaders.compileShader(FRAGMENT_SHADER, GL_FRAGMENT_SHADER)
+
+        self.shaderProgram = shaders.compileProgram(vertexshader, fragmentshader)
+
+        position = glGetAttribLocation(self.shaderProgram, 'position')
+        glVertexAttribPointer(position, 3, GL_FLOAT, GL_FALSE, 0, None)
+        glEnableVertexAttribArray(position)
 
 
     def draw(self,screen_res):
@@ -83,20 +156,37 @@ class VisualisationModel:
             'dummy': (0.0, 0.0, 0.0)
         }
 
-        glLineWidth(2.0)
-        glBegin(GL_LINES)
+        if True:
 
-        for key in link_cols:
-        ##for key in self.drawmodel:
-            col = link_cols[key]
-            glColor3f(col[0], col[1], col[2])
+            global angle
+            angle += 1
 
-            if key in self.drawmodel:
-                for vert in self.drawmodel[key]:
-                    x = ((vert[0] - self.min.x) / self.scale) * screen_res[0]
-                    y = ((vert[1] - self.min.y) / self.scale) * screen_res[1]
-                    glVertex3f(x, y, 0)
+            trans = glm.ortho(0,1600,0,900)
+            ##trans = glm.mat4(1.0)
 
-        glEnd()
+            uniTrans = glGetUniformLocation(self.shaderProgram, 'projection')
 
-        glDrawArrays(GL_TRIANGLES, 0, 0);
+            glUseProgram(self.shaderProgram)
+            glUniformMatrix4fv(uniTrans, 1, GL_FALSE, glm.value_ptr(trans))
+            glLineWidth(2.0)
+            glDrawArrays(GL_LINES, 0, self.primCount*2)
+
+            glUseProgram(0)
+        else:
+            glLineWidth(2.0)
+            glBegin(GL_LINES)
+
+            for key in link_cols:
+            ##for key in self.drawmodel:
+                col = link_cols[key]
+                glColor3f(col[0], col[1], col[2])
+
+                if key in self.drawmodel:
+                    for vert in self.drawmodel[key]:
+                        x = ((vert[0] - self.min.x) / self.scale) * screen_res[0]
+                        y = ((vert[1] - self.min.y) / self.scale) * screen_res[1]
+                        glVertex3f(x, y, 0)
+
+            glEnd()
+
+            glDrawArrays(GL_TRIANGLES, 0, 0);
