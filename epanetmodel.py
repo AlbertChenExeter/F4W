@@ -219,7 +219,7 @@ class EPAnetModel:
         # try:
         method_names = {
             'Junction': '_generate_junctions',
-            # 'Reservoir': '_generate_reservoirs',
+            'Reservoir': '_generate_reservoirs',
             'Tank': '_generate_tanks',
             # 'CheckValvePipe': '_generate_valves',
             # 'Pipe': '_generate_pipes',
@@ -323,6 +323,50 @@ class EPAnetModel:
                 dmnd=data['BaseDemand'],
                 dmndpat=pattern_id
             )
+            self._set_source(data)
+
+    def _set_source(self, data: dict):
+        index_source_pattern_old = data['SourcePattern']
+        if index_source_pattern_old is not None:
+            print('setting source')
+            index_source_pattern_new = self.model['Pattern'][
+                index_source_pattern_old]['IndexNew']
+            en.setnodevalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.SOURCEPAT,
+                value=index_source_pattern_new
+            )
+        if data['SourceQuality'] is not None:
+            en.setnodevalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.SOURCEQUAL,
+                value=data['SourceQuality']
+            )
+        if data['SourceType'] is not None:
+            en.setnodevalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.SOURCETYPE,
+                value=data['SourceType']
+            )
+
+    def _generate_reservoirs(self, component_type: str):
+        type_index = en.RESERVOIR
+        self._generate_nodes(type_index, component_type)
+        print('\n\nAdding reservoir specific data...')
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            en.setnodevalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.ELEVATION,
+                value=data['Elevation']
+            )
+            self._set_source(data)
+            # Need to extract Head pattern from inp file and set
+            # (not sure how to extract?)
 
     def _generate_tanks(self, component_type: str):
         type_index = en.TANK
@@ -356,6 +400,7 @@ class EPAnetModel:
                 minvol=data['MinVolume'],
                 volcurve=volume_curve_id
             )
+            self._set_source(data)
 
 
 def _init_level(diameter: float, init_volume: float,

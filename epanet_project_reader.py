@@ -310,8 +310,7 @@ def get_node_reservoir_data(
         'InitQuality': common_data.InitQuality,
         'SourceQuality': common_data.SourceQuality,
         'SourcePattern': common_data.SourcePattern,
-        'SourceType': common_data.SourceType,
-        'Head': en.getnodevalue(epanet_proj, index, en.HEAD)
+        'SourceType': common_data.SourceType
     }
 
 
