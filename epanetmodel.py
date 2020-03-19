@@ -1,35 +1,9 @@
 import epanet.toolkit as en
-from typing import Union, Optional
-import numpy as np
-import math
-import ctypes
+from typing import Optional
 
 import epanet_project_reader as epr
+import epanet_project_writer as epw
 from epanet_simulation import simulate, OutputsDynamic
-
-
-link_types = {
-    0: 'CheckValvePipe',
-    1: 'Pipe',
-    2: 'Pump',
-    3: 'PRValve',
-    4: 'PSValve',
-    5: 'PBValve',
-    6: 'FCValve',
-    7: 'TCValve',
-    8: 'GPValve'
-}
-
-
-node_types = {
-    0: 'Junction',
-    1: 'Reservoir',
-    2: 'Tank'
-}
-
-
-link_types_rev = {v: k for k, v in link_types.items()}
-node_types_rev = {v: k for k, v in node_types.items()}
 
 
 class EPAnetModel:
@@ -68,20 +42,20 @@ class EPAnetModel:
         self.model['Curve'] = {}
         self.model['Control'] = {}
         self.model['Rule'] = {}
-        for key in node_types:
-            self.model[node_types[key]] = {}
-        for key in link_types:
-            self.model[link_types[key]] = {}
-        
+        for key in epr.NODE_TYPES:
+            self.model[epr.NODE_TYPES[key]] = {}
+        for key in epr.LINK_TYPES:
+            self.model[epr.LINK_TYPES[key]] = {}
+
         # Initialise individual links
         for index in range(1, count.Links + 1):
             component_type = en.getlinktype(self.inp_proj, index)
-            self.model[link_types[component_type]][index] = None
+            self.model[epr.LINK_TYPES[component_type]][index] = None
 
         # Initialise individual nodes and coordinates
         for index in range(1, count.Nodes+1):
             component_type = en.getnodetype(self.inp_proj, index)
-            self.model[node_types[component_type]][index] = None
+            self.model[epr.NODE_TYPES[component_type]][index] = None
             self.model['coordinates'][index] = {}
 
         # Initialise patterns
@@ -257,8 +231,8 @@ class EPAnetModel:
             en.setcurve(
                 ph=self.generated_proj,
                 index=index_new,
-                xValues=make_array(data['XValues']),
-                yValues=make_array(data['YValues']),
+                xValues=epw.make_array(data['XValues']),
+                yValues=epw.make_array(data['YValues']),
                 nPoints=data['Length']
             )
 
@@ -277,12 +251,12 @@ class EPAnetModel:
             en.setpattern(
                 ph=self.generated_proj,
                 index=index_new,
-                values=make_array(data['Values']),
+                values=epw.make_array(data['Values']),
                 len=data['Length']
             )
 
-    def _generate_links(self, component_type: str):
-        type_index = link_types_rev[component_type]
+    def _create_links(self, component_type: str):
+        type_index = epr.LINK_TYPES_REV[component_type]
         for index in self.model[component_type]:
             data = self.model[component_type][index]
             en.addlink(
@@ -292,135 +266,40 @@ class EPAnetModel:
                 fromNode=data['StartNodeID'],
                 toNode=data['EndNodeID']
             )
-            index_new = en.getlinkindex(
-                ph=self.generated_proj,
-                id=data['Name']
-            )
+            index_new = en.getlinkindex(self.generated_proj, data['Name'])
             self.model[component_type][index]['IndexNew'] = index_new
-            en.setlinkvalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.KBULK,
-                value=data['KBulk']
-            )
-            en.setlinkvalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.KWALL,
-                value=data['KWall']
+            self.generated_proj = epw.add_link_data(
+                self.generated_proj,
+                self.model[component_type][index]
             )
 
     def _generate_pipes(self, component_type: str):
-        self._generate_links(component_type)
+        self._create_links(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
-            en.setpipedata(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                length=data['Length'],
-                diam=data['Diameter'],
-                rough=data['Roughness'],
-                mloss=data['MinorLossCoeff']
-            )
-            en.setlinkvalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.INITSTATUS,
-                value=data['InitStatus']
+            self.generated_proj = epw.add_pipe_data(
+                self.generated_proj, data
             )
 
     def _generate_valves(self, component_type: str):
-        self._generate_links(component_type)
+        self._create_links(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
-            en.setlinkvalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.LENGTH,
-                value=data['Length']
-            )
-            en.setlinkvalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.DIAMETER,
-                value=data['Diameter']
-            )
-            en.setlinkvalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.ROUGHNESS,
-                value=data['Roughness']
-            )
-            if data['MinorLossCoeff'] != 0:
-                en.setlinkvalue(
-                    ph=self.generated_proj,
-                    index=data['IndexNew'],
-                    property=en.MINORLOSS,
-                    value=data['MinorLossCoeff']
-                )
-            en.setlinkvalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.INITSETTING,
-                value=data['InitSetting']
+            self.generated_proj = epw.add_valve_data(
+                self.generated_proj, data
             )
 
     def _generate_pumps(self, component_type: str):
-        self._generate_links(component_type)
+        self._create_links(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
-            en.setlinkvalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.INITSTATUS,
-                value=data['InitStatus']
+            patterns = self.model['Pattern']
+            self.generated_proj = epw.add_pump_data(
+                self.generated_proj, data, patterns
             )
-            en.setlinkvalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.INITSETTING,
-                value=data['InitSetting']
-            )
-            index_h_curve_old = data['HCurveIndex']
-            if index_h_curve_old != 0:
-                index_h_curve_new = self.model['Pattern'][
-                    index_h_curve_old]['IndexNew']
-                en.setheadcurveindex(
-                    ph=self.generated_proj,
-                    linkIndex=data['IndexNew'],
-                    curveIndex=index_h_curve_new
-                )
-            else:
-                en.setlinkvalue(
-                    ph=self.generated_proj,
-                    index=data['IndexNew'],
-                    property=en.PUMP_POWER,
-                    value=data['PowerRating']
-                )
-            if index_h_curve_old != data['ECurveIndex']:
-                en.setlinkvalue(
-                    ph=self.generated_proj,
-                    index=data['IndexNew'],
-                    property=en.PUMP_ECURVE,
-                    value=data['ECurveIndex']
-                )
-            if index_h_curve_old != data['ECost']:
-                en.setlinkvalue(
-                    ph=self.generated_proj,
-                    index=data['IndexNew'],
-                    property=en.PUMP_ECOST,
-                    value=data['ECost']
-                )
-            if index_h_curve_old != data['EPattern']:
-                en.setlinkvalue(
-                    ph=self.generated_proj,
-                    index=data['IndexNew'],
-                    property=en.PUMP_EPAT,
-                    value=data['EPattern']
-                )
 
-    def _generate_nodes(self, component_type: str):
-        type_index = node_types_rev[component_type]
+    def _create_nodes(self, component_type: str):
+        type_index = epr.NODE_TYPES_REV[component_type]
         for index in self.model[component_type]:
             data = self.model[component_type][index]
             en.addnode(
@@ -435,111 +314,28 @@ class EPAnetModel:
             self.model[component_type][index]['IndexNew'] = index_new
 
     def _generate_junctions(self, component_type: str):
-        self._generate_nodes(component_type)
+        self._create_nodes(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
-            index_demand_pattern_old = data['DemandPattern']
-            if index_demand_pattern_old == 0:
-                pattern_id = ''
-            else:
-                index_demand_pattern_new = self.model['Pattern'][
-                    index_demand_pattern_old]['IndexNew']
-                pattern_id = en.getpatternid(
-                    ph=self.generated_proj,
-                    index=index_demand_pattern_new
-                )
-            en.setjuncdata(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                elev=data['Elevation'],
-                dmnd=data['BaseDemand'],
-                dmndpat=pattern_id
-            )
-            self._set_source(data)
-
-    def _set_source(self, data: dict):
-        index_source_pattern_old = data['SourcePattern']
-        if index_source_pattern_old is not None:
-            index_source_pattern_new = self.model['Pattern'][
-                index_source_pattern_old]['IndexNew']
-            en.setnodevalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.SOURCEPAT,
-                value=index_source_pattern_new
-            )
-        if data['SourceQuality'] is not None:
-            en.setnodevalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.SOURCEQUAL,
-                value=data['SourceQuality']
-            )
-        if data['SourceType'] is not None:
-            en.setnodevalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.SOURCETYPE,
-                value=data['SourceType']
+            patterns = self.model['Pattern']
+            self.generated_proj = epw.add_junction_data(
+                self.generated_proj, data, patterns
             )
 
     def _generate_reservoirs(self, component_type: str):
-        self._generate_nodes(component_type)
+        self._create_nodes(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
-            en.setnodevalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                property=en.ELEVATION,
-                value=data['Elevation']
+            patterns = self.model['Pattern']
+            self.generated_proj = epw.add_reservoir_data(
+                self.generated_proj, data, patterns
             )
-            self._set_source(data)
-            # Need to extract Head pattern from inp file and set
-            # (not sure how to extract?)
 
     def _generate_tanks(self, component_type: str):
-        self._generate_nodes(component_type)
+        self._create_nodes(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
-            index_volume_curve_old = data['VolumeCurveIndex']
-            init_level = _init_level(
-                diameter=data['Diameter'],
-                init_volume=data['InitVolume'],
-                volume_curve=index_volume_curve_old
+            curves = self.model['Curve']
+            self.generated_proj = epw.add_tank_data(
+                self.generated_proj, data, curves
             )
-            if index_volume_curve_old:
-                index_volume_curve_new = self.model['Curve'][
-                    index_volume_curve_old]['IndexNew']
-                volume_curve_id = en.getcurveid(
-                    ph=self.generated_proj,
-                    index=index_volume_curve_new
-                )
-            else:
-                volume_curve_id = ''
-            en.settankdata(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
-                elev=data['Elevation'],
-                initlvl=init_level,
-                minlvl=data['MinLevel'],
-                maxlvl=data['MaxLevel'],
-                diam=data['Diameter'],
-                minvol=data['MinVolume'],
-                volcurve=volume_curve_id
-            )
-            self._set_source(data)
-
-
-def _init_level(diameter: float, init_volume: float,
-                volume_curve: Optional[np.array]):
-    # Need to update to use volume curve if provided
-    radius = diameter / 2
-    area = math.pi * radius**2
-    return init_volume / area
-
-
-def make_array(values):
-    dbl_arr = en.doubleArray(len(values))
-    for i in range(len(values)):
-        dbl_arr[i] = values[i]
-    return dbl_arr
