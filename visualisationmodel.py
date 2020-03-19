@@ -4,10 +4,13 @@ from OpenGL.GL import *
 from OpenGL.GLU import *
 from OpenGL.GL import shaders
 
+from shader import *
+from vertexbuffer import *
+
 import numpy as np
 import glm
 
-import main
+from main import *
 
 angle = 0
 
@@ -58,7 +61,7 @@ class VisualisationModel:
 
         self.scale = self.scale / 1.0
 
-        position = []
+        self.vertexbuffer = VertexBuffer_POS_COL()
 
         self.primCount = 0
 
@@ -79,66 +82,80 @@ class VisualisationModel:
 
                     ##position.append((x/800.0) - 1.0)
                     ##position.append((y/450) - 1.0)
-                    position.append(x)
-                    position.append(y)
-                    position.append(0)
+                    self.vertexbuffer.position.append(x)
+                    self.vertexbuffer.position.append(y)
+                    self.vertexbuffer.position.append(0)
+
+                    self.vertexbuffer.colour.append(1.0)
+                    self.vertexbuffer.colour.append(1.0)
+                    self.vertexbuffer.colour.append(1.0)
+                    self.vertexbuffer.colour.append(1.0)
 
                     x = ((c1['x'] - self.min.x) / self.scale) * screen_res[0]
                     y = ((c1['y'] - self.min.y) / self.scale) * screen_res[1]
 
                     ##position.append((x/800.0) - 1.0)
                     ##position.append((y/450) - 1.0)
-                    position.append(x)
-                    position.append(y)
-                    position.append(0)
+                    self.vertexbuffer.position.append(x)
+                    self.vertexbuffer.position.append(y)
+                    self.vertexbuffer.position.append(0)
+
+                    self.vertexbuffer.colour.append(1.0)
+                    self.vertexbuffer.colour.append(1.0)
+                    self.vertexbuffer.colour.append(1.0)
+                    self.vertexbuffer.colour.append(1.0)
 
                     self.primCount += 1
 
+        self.vertexbuffer.position.append(0)
+        self.vertexbuffer.position.append(0)
+        self.vertexbuffer.position.append(0)
 
-        position = np.array(position, dtype=np.float32)
+        self.vertexbuffer.colour.append(1.0)
+        self.vertexbuffer.colour.append(1.0)
+        self.vertexbuffer.colour.append(1.0)
+        self.vertexbuffer.colour.append(1.0)
 
-        VBO = glGenBuffers(1)
-        glBindBuffer(GL_ARRAY_BUFFER, VBO)
-        glBufferData(GL_ARRAY_BUFFER, position.nbytes, position, GL_STATIC_DRAW)
+        self.vertexbuffer.position.append(1600)
+        self.vertexbuffer.position.append(900)
+        self.vertexbuffer.position.append(0)
 
-        VERTEX_SHADER = """
+        self.vertexbuffer.colour.append(1.0)
+        self.vertexbuffer.colour.append(0.0)
+        self.vertexbuffer.colour.append(0.0)
+        self.vertexbuffer.colour.append(1.0)
 
-            #version 330
+        self.primCount += 1
 
-            in vec4 position;
+        self.vertexbuffer.commit()
 
-            uniform mat4 projection;
+        self.textBuffer = VertexBuffer_POS_UV_COL()
 
-            void main() 
-            {
-                gl_Position = projection * position;
-            }
+        self.textBuffer.SetPosition(0, 900 - 0, 0)
+        self.textBuffer.SetColour(1, 1, 1, 1)
+        self.textBuffer.SetUV0(0, 1 - 0)
 
+        self.textBuffer.SetPosition(500, 900 - 0, 0)
+        self.textBuffer.SetColour(1, 1, 1, 1)
+        self.textBuffer.SetUV0(1, 1 - 0)
 
-            """
+        self.textBuffer.SetPosition(500, 900 - 500, 0)
+        self.textBuffer.SetColour(1, 1, 1, 1)
+        self.textBuffer.SetUV0(1, 1 - 1)
 
-        FRAGMENT_SHADER = """
-            #version 330
+        self.textBuffer.SetPosition(0, 900 - 0, 0)
+        self.textBuffer.SetColour(1, 1, 1, 1)
+        self.textBuffer.SetUV0(0, 1 - 0)
 
-                void main() {
+        self.textBuffer.SetPosition(500, 900 - 500, 0)
+        self.textBuffer.SetColour(1, 1, 1, 1)
+        self.textBuffer.SetUV0(1, 1 - 1)
 
-                gl_FragColor = 
+        self.textBuffer.SetPosition(0, 900 - 500, 0)
+        self.textBuffer.SetColour(1, 1, 1, 1)
+        self.textBuffer.SetUV0(0, 1 - 1)
 
-                vec4(1.0f, 0.0f,0.0f,1.0f);
-
-                }
-
-            """
-
-
-        vertexshader = shaders.compileShader(VERTEX_SHADER, GL_VERTEX_SHADER)
-        fragmentshader = shaders.compileShader(FRAGMENT_SHADER, GL_FRAGMENT_SHADER)
-
-        self.shaderProgram = shaders.compileProgram(vertexshader, fragmentshader)
-
-        position = glGetAttribLocation(self.shaderProgram, 'position')
-        glVertexAttribPointer(position, 3, GL_FLOAT, GL_FALSE, 0, None)
-        glEnableVertexAttribArray(position)
+        self.textBuffer.commit()
 
 
     def draw(self,screen_res):
@@ -156,37 +173,34 @@ class VisualisationModel:
             'dummy': (0.0, 0.0, 0.0)
         }
 
-        if True:
+        global angle
+        angle += 0.05
 
-            global angle
-            angle += 1
+        trans = glm.mat4(1.0)
+        trans = glm.ortho(0,1600,0,900) *glm.translate(trans, glm.vec3(800,450,0))* glm.rotate(trans,angle, glm.vec3(0,0,1))* glm.translate(trans, glm.vec3(-800,-450,0))
+        ##trans = glm.mat4(1.0)
 
-            trans = glm.ortho(0,1600,0,900)
-            ##trans = glm.mat4(1.0)
+        global shader_lookup
+        currentShader = shader_lookup['pos_col']
+        uniTrans = currentShader.getUniform('projection')
 
-            uniTrans = glGetUniformLocation(self.shaderProgram, 'projection')
+        glUseProgram(currentShader.program)
+        glUniformMatrix4fv(uniTrans, 1, GL_FALSE, glm.value_ptr(trans))
+        glLineWidth(2.0)
+        self.vertexbuffer.draw(currentShader)
+        glDrawArrays(GL_LINES, 0, self.primCount*2)
 
-            glUseProgram(self.shaderProgram)
-            glUniformMatrix4fv(uniTrans, 1, GL_FALSE, glm.value_ptr(trans))
-            glLineWidth(2.0)
-            glDrawArrays(GL_LINES, 0, self.primCount*2)
+        glUseProgram(0)
 
-            glUseProgram(0)
-        else:
-            glLineWidth(2.0)
-            glBegin(GL_LINES)
+        currentShader = shader_lookup['pos_uv_col']
+        uniTrans = currentShader.getUniform('projection')
 
-            for key in link_cols:
-            ##for key in self.drawmodel:
-                col = link_cols[key]
-                glColor3f(col[0], col[1], col[2])
+        glUseProgram(currentShader.program)
+        glUniformMatrix4fv(uniTrans, 1, GL_FALSE, glm.value_ptr(trans))
+        glLineWidth(2.0)
+        self.textBuffer.draw(currentShader)
 
-                if key in self.drawmodel:
-                    for vert in self.drawmodel[key]:
-                        x = ((vert[0] - self.min.x) / self.scale) * screen_res[0]
-                        y = ((vert[1] - self.min.y) / self.scale) * screen_res[1]
-                        glVertex3f(x, y, 0)
-
-            glEnd()
-
-            glDrawArrays(GL_TRIANGLES, 0, 0);
+        glBindTexture(GL_TEXTURE_2D, 1)
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        ##glDrawArrays(GL_TRIANGLES, 0, self.textBuffer.vertCount())
