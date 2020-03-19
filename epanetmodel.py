@@ -223,7 +223,7 @@ class EPAnetModel:
             'Tank': '_generate_tanks',
             # 'CheckValvePipe': '_generate_valves',
             'Pipe': '_generate_pipes',
-            # 'Pump': '_generate_pumps',
+            'Pump': '_generate_pumps',
             # 'PRValve': '_generate_valves',
             # 'PSValve': '_generate_valves',
             # 'PBValve': '_generate_valves',
@@ -298,11 +298,29 @@ class EPAnetModel:
                 id=data['Name']
             )
             self.model[component_type][index]['IndexNew'] = index_new
+            en.setlinkvalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.INITSTATUS,
+                value=data['InitStatus']
+            )
+            en.setlinkvalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.KBULK,
+                value=data['KBulk']
+            )
+            en.setlinkvalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.KWALL,
+                value=data['KWall']
+            )
 
     def _generate_pipes(self, component_type: str):
         type_index = en.PIPE
         self._generate_links(type_index, component_type)
-        print('\n\nAdding link specific data...')
+        print('\n\nAdding pipe specific data...')
         for index in self.model[component_type]:
             data = self.model[component_type][index]
             en.setpipedata(
@@ -313,6 +331,56 @@ class EPAnetModel:
                 rough=data['Roughness'],
                 mloss=data['MinorLossCoeff']
             )
+
+    def _generate_pumps(self, component_type: str):
+        type_index = en.PUMP
+        self._generate_links(type_index, component_type)
+        print('\n\nAdding pump specific data...')
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            en.setlinkvalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.INITSTATUS,
+                value=data['InitStatus']
+            )
+            index_h_curve_old = data['HCurveIndex']
+            if index_h_curve_old != 0:
+                index_h_curve_new = self.model['Pattern'][
+                    index_h_curve_old]['IndexNew']
+                en.setheadcurveindex(
+                    ph=self.generated_proj,
+                    linkIndex=data['IndexNew'],
+                    curveIndex=index_h_curve_new
+                )
+            else:
+                en.setlinkvalue(
+                    ph=self.generated_proj,
+                    index=data['IndexNew'],
+                    property=en.PUMP_POWER,
+                    value=data['PowerRating']
+                )
+            if index_h_curve_old != data['ECurveIndex']:
+                en.setlinkvalue(
+                    ph=self.generated_proj,
+                    index=data['IndexNew'],
+                    property=en.PUMP_ECURVE,
+                    value=data['ECurveIndex']
+                )
+            if index_h_curve_old != data['ECost']:
+                en.setlinkvalue(
+                    ph=self.generated_proj,
+                    index=data['IndexNew'],
+                    property=en.PUMP_ECOST,
+                    value=data['ECost']
+                )
+            if index_h_curve_old != data['EPattern']:
+                en.setlinkvalue(
+                    ph=self.generated_proj,
+                    index=data['IndexNew'],
+                    property=en.PUMP_EPAT,
+                    value=data['EPattern']
+                )
 
     def _generate_nodes(self, type_index: str, component_type: str):
         # Modify to look up type_index from component_type
@@ -360,7 +428,6 @@ class EPAnetModel:
     def _set_source(self, data: dict):
         index_source_pattern_old = data['SourcePattern']
         if index_source_pattern_old is not None:
-            print('setting source')
             index_source_pattern_new = self.model['Pattern'][
                 index_source_pattern_old]['IndexNew']
             en.setnodevalue(
