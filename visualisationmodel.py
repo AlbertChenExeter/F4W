@@ -30,11 +30,11 @@ class VisualisationModel:
             if coord['y'] < self.min.y:
                 self.min.y = coord['y']
 
-            if junction.Elevation > self.max.z:
-                self.max.z = junction.Elevation
+            if junction['Elevation'] > self.max.z:
+                self.max.z = junction['Elevation']
 
-            if junction.Elevation < self.min.z:
-                self.min.z = junction.Elevation
+            if junction['Elevation'] < self.min.z:
+                self.min.z = junction['Elevation']
 
         self.model_range = Vector3(0, 0, 0)
 
@@ -61,8 +61,8 @@ class VisualisationModel:
 
                     data = epamodel.model[label][link_index]
 
-                    c0 = epamodel.model['coordinates'][data.StartNodeIndex]
-                    c1 = epamodel.model['coordinates'][data.EndNodeIndex]
+                    c0 = epamodel.model['coordinates'][data['StartNodeIndex']]
+                    c1 = epamodel.model['coordinates'][data['EndNodeIndex']]
 
                     self.drawmodel[label].append((c0['x'], c0['y']))
                     self.drawmodel[label].append((c1['x'], c1['y']))

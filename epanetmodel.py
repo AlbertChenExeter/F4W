@@ -1,8 +1,10 @@
 import epanet.toolkit as en
 from typing import Union, Optional
+import numpy as np
+import math
 
 import epanet_project_reader as epr
-from epanet_simulation import simulate
+from epanet_simulation import simulate, OutputsDynamic
 
 
 link_types = {
@@ -33,7 +35,10 @@ class EPAnetModel:
         self.inp_file = filename
         self.rpt_file = '{}/{}.rpt'.format(output_path, self.name)
         self.model = {}
-        self.simulationResult = None
+        self.inp_proj_result = None
+        self.generated_proj_result = None
+        self.inp_proj = None
+        self.generated_proj = None
         if filename:
             self._load_model_from_inp()
 
@@ -45,80 +50,122 @@ class EPAnetModel:
         return result
 
     def _load_model_from_inp(self):
-        epanet_proj = en.createproject()
+        self.inp_proj = en.createproject()
         self.model = {}
-        try:
-            en.open(ph=epanet_proj, inpFile=self.inp_file,
-                    rptFile=self.rpt_file, outFile='')
-            count = epr.get_component_count(epanet_proj)
+        # try:
+        en.open(ph=self.inp_proj, inpFile=self.inp_file,
+                rptFile=self.rpt_file, outFile='')
+        count = epr.get_component_count(self.inp_proj)
 
-            # Initialise dictionaries
-            for key in link_types:
-                self.model[link_types[key]] = {}
-            for key in node_types:
-                self.model[node_types[key]] = {}
-            self.model['coordinates'] = {}
+        # Initialise dictionaries
+        self.model['coordinates'] = {}
+        self.model['Pattern'] = {}
+        self.model['Curve'] = {}
+        self.model['Control'] = {}
+        self.model['Rule'] = {}
+        for key in link_types:
+            self.model[link_types[key]] = {}
+        for key in node_types:
+            self.model[node_types[key]] = {}
 
-            # Initialise individual links
-            for index in range(1, count.Links + 1):
-                type = en.getlinktype(epanet_proj, index)
-                self.model[link_types[type]][index] = None
+        # Initialise individual links
+        for index in range(1, count.Links + 1):
+            component_type = en.getlinktype(self.inp_proj, index)
+            self.model[link_types[component_type]][index] = None
 
-            # Initialise individual nodes and coordinates
-            for index in range(1, count.Nodes+1):
-                type = en.getnodetype(epanet_proj, index)
-                self.model[node_types[type]][index] = None
-                self.model['coordinates'][index] = {}
+        # Initialise individual nodes and coordinates
+        for index in range(1, count.Nodes+1):
+            component_type = en.getnodetype(self.inp_proj, index)
+            self.model[node_types[component_type]][index] = None
+            self.model['coordinates'][index] = {}
 
-            # Get data for every link and node
-            for component in self.model:
-                self._populate_component_data(epanet_proj, component)
+        # Initialise patterns
+        for index in range(1, count.Patterns+1):
+            self.model['Pattern'][index] = None
 
-            en.close(ph=epanet_proj)
-            return True
+        # Initialise curves
+        for index in range(1, count.Curves+1):
+            self.model['Curve'][index] = None
 
-        except Exception as err:
-            raise RuntimeError('Error loading model: {}'.format(err))
+        # Initialise controls
+        for index in range(1, count.Controls+1):
+            self.model['Control'][index] = None
 
-    def _populate_coordinates(self, index: int, data: Union[
-            epr.NodeJunctionData, epr.NodeReservoirData, epr.NodeTankData]):
-        self.model['coordinates'][index]['x'] = data.Position[0]
-        self.model['coordinates'][index]['y'] = data.Position[1]
+        # # Initialise rules
+        # for index in range(1, count.Rules+1):
+        #     self.model['Rule'][index] = None
 
-    def _populate_junctions(self, epanet_proj, type: str):
-        for index in self.model[type]:
-            data = epr.get_node_junction_data(epanet_proj, index)
-            self.model[type][index] = data
+        # Get data for every component
+        for component in self.model:
+            self._populate_component_data(component)
+
+        # en.close(ph=self.inp_proj)
+        return True
+
+        # except Exception as err:
+        #     raise RuntimeError('Error loading model: {}'.format(err))
+
+    def _populate_coordinates(self, index: int, data: dict):
+        self.model['coordinates'][index]['x'] = data['Position'][0]
+        self.model['coordinates'][index]['y'] = data['Position'][1]
+
+    def _populate_junctions(self, component_type: str):
+        for index in self.model[component_type]:
+            data = epr.get_node_junction_data(self.inp_proj, index)
+            self.model[component_type][index] = data
             self._populate_coordinates(index, data)
 
-    def _populate_reservoirs(self, epanet_proj, type: str):
-        for index in self.model[type]:
-            data = epr.get_node_reservoir_data(epanet_proj, index)
-            self.model[type][index] = data
+    def _populate_reservoirs(self, component_type: str):
+        for index in self.model[component_type]:
+            data = epr.get_node_reservoir_data(self.inp_proj, index)
+            self.model[component_type][index] = data
             self._populate_coordinates(index, data)
 
-    def _populate_tanks(self, epanet_proj, type: str):
-        for index in self.model[type]:
-            data = epr.get_node_tank_data(epanet_proj, index)
-            self.model[type][index] = data
+    def _populate_tanks(self, component_type: str):
+        for index in self.model[component_type]:
+            data = epr.get_node_tank_data(self.inp_proj, index)
+            self.model[component_type][index] = data
             self._populate_coordinates(index, data)
 
-    def _populate_pipes(self, epanet_proj, type: str):
-        for index in self.model[type]:
-            data = epr.get_link_pipe_data(epanet_proj, index)
-            self.model[type][index] = data
+    def _populate_pipes(self, component_type: str):
+        for index in self.model[component_type]:
+            data = epr.get_link_pipe_data(self.inp_proj, index)
+            self.model[component_type][index] = data
 
-    def _populate_valves(self, epanet_proj, type: str):
-        for index in self.model[type]:
-            data = epr.get_link_valve_data(epanet_proj, index)
-            self.model[type][index] = data
+    def _populate_valves(self, component_type: str):
+        for index in self.model[component_type]:
+            data = epr.get_link_valve_data(self.inp_proj, index)
+            self.model[component_type][index] = data
 
-    def _populate_pumps(self, epanet_proj, type: str):
-        for index in self.model[type]:
-            data = epr.get_link_pump_data(epanet_proj, index)
-            self.model[type][index] = data
+    def _populate_pumps(self, component_type: str):
+        for index in self.model[component_type]:
+            data = epr.get_link_pump_data(self.inp_proj, index)
+            self.model[component_type][index] = data
 
-    def _populate_component_data(self, epanet_proj, type: str):
+    def _populate_patterns(self, component_type: str):
+        for index in self.model['Pattern']:
+            data = epr.get_pattern_data(self.inp_proj, index)
+            self.model['Pattern'][index] = data
+            # print('\nself.model[Pattern][{}] = {}'.format(index, data))
+
+    def _populate_curves(self, component_type: str):
+        for index in self.model['Curve']:
+            data = epr.get_curve_data(self.inp_proj, index)
+            self.model['Curve'][index] = data
+            print('\nself.model[Curve][{}] = {}'.format(index, data))
+
+    def _populate_controls(self, component_type: str):
+        for index in self.model['Control']:
+            data = epr.get_control_data(self.inp_proj, index)
+            self.model['Control'][index] = data
+            # print('\nself.model[Control][{}] = {}'.format(index, data))
+
+    # def _populate_rules(self, component_type: str):
+    #     for index in self.model['Rule']:
+    #         data = epr.get_rule_data(self.inp_proj, index)
+    #         self.model['Rule'][index] = data
+
+    def _populate_component_data(self, component_type: str):
         method_names = {
             'Junction': '_populate_junctions',
             'Reservoir': '_populate_reservoirs',
@@ -131,21 +178,183 @@ class EPAnetModel:
             'PBValve': '_populate_valves',
             'FCValve': '_populate_valves',
             'TCValve': '_populate_valves',
-            'GPValve': '_populate_valves'
+            'GPValve': '_populate_valves',
+            'Pattern': '_populate_patterns',
+            'Curve': '_populate_curves',
+            'Control': '_populate_controls',
+            # 'Rule': '_populate_rules'
         }
-        method_name = method_names.get(type)
+        method_name = method_names.get(component_type)
         if method_name:
             method = getattr(self, method_name)
-            return method(epanet_proj, type)
+            return method(component_type)
 
     def simulate_from_inp(self):
+        if self.inp_proj is None:
+            raise RuntimeError('Error: No .inp to simulate')
         try:
-            epanet_proj = en.createproject()
-            en.open(ph=epanet_proj, inpFile=self.inp_file,
+            en.open(ph=self.inp_proj, inpFile=self.inp_file,
                     rptFile=self.rpt_file, outFile='')
-            self.simulationResult = simulate(epanet_proj)
-            en.close(ph=epanet_proj)
+            self.inp_proj_result = simulate(self.inp_proj)
         except Exception as err:
             raise RuntimeError(
                 'Error running simulation from .inp file: {}'.format(err))
 
+    def simulate_from_generated_model(self) -> OutputsDynamic:
+        self._populate_project()
+        return None
+
+    def _populate_project(self):
+        units_type = en.LPS
+        head_loss_type = en.HW
+        self.generated_proj = en.createproject()
+        en.init(ph=self.generated_proj,
+                rptFile=self.rpt_file, outFile='',
+                unitsType=units_type, headLossType=head_loss_type)
+        for component in self.model:
+            self._generate_components(component)
+
+    def _generate_components(self, component_type: str):
+        # try:
+        method_names = {
+            'Junction': '_generate_junctions',
+            # 'Reservoir': '_generate_reservoirs',
+            # 'Tank': '_generate_tanks',
+            # 'CheckValvePipe': '_generate_valves',
+            # 'Pipe': '_generate_pipes',
+            # 'Pump': '_generate_pumps',
+            # 'PRValve': '_generate_valves',
+            # 'PSValve': '_generate_valves',
+            # 'PBValve': '_generate_valves',
+            # 'FCValve': '_generate_valves',
+            # 'TCValve': '_generate_valves',
+            # 'GPValve': '_generate_valves',
+            'Pattern': '_generate_patterns',
+        }
+        method_name = method_names.get(component_type)
+        if method_name:
+            method = getattr(self, method_name)
+            return method(component_type)
+        # except Exception as err:
+        #     raise RuntimeError(
+        #         'Error populating project from dictionaries: {}'.format(err))
+
+    def _generate_patterns(self, component_type: str):
+        print('\n\nGenerating patterns...')
+        for index in self.model['Pattern']:
+            data = self.model['Pattern'][index]
+            en.addpattern(
+                ph=self.generated_proj,
+                id=data['Name']
+            )
+            index_new = en.getpatternindex(
+                ph=self.generated_proj,
+                id=data['Name']
+            )
+            self.model['Pattern'][index]['IndexNew'] = index_new
+            print('Pattern index = {}, Pattern index_new = {}'.format(index, index_new))
+            # setattr(self.model['Pattern'][index], 'IndexNew', index_new)
+            # print('index = {}, index_new = {}'.format(index, index_new))
+            # print('data.Length = ', data.Length)
+            # test_data = np.array([1, 2, 3], dtype='double')
+            # test_data_len = len(test_data)
+            # print('test_data = {}, test_data_len = {}'.format(test_data, test_data_len))
+            # print('type(test_data)=', type(test_data))
+            # en.setpattern(
+            #     ph=self.generated_proj,
+            #     index=index_new,
+            #     values=test_data,
+            #     len=test_data_len
+            # )
+            for step in range(1, data['Length'] + 1):
+                en.setpatternvalue(
+                    ph=self.generated_proj,
+                    index=index_new,
+                    value=data['Values'][step - 1],
+                    # Need to revise to set for different periods
+                    period=1
+                )
+
+    def _generate_nodes(self, type_index: str, component_type: str):
+        # Modify to look up type_index from component_type
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            # print('\ndata=', data)
+            en.addnode(
+                ph=self.generated_proj,
+                id=data['Name'],
+                nodeType=type_index
+            )
+            index_new = en.getnodeindex(
+                ph=self.generated_proj,
+                id=data['Name']
+            )
+            self.model[component_type][index]['IndexNew'] = index_new
+            # print('{} index = {}, {} index_new = {}'.format(
+            #     component_type, index, component_type, index_new))
+
+    def _generate_junctions(self, component_type: str):
+        type_index = en.JUNCTION
+        self._generate_nodes(type_index, component_type)
+        print('\n\nAdding junction specific data...')
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            index_demand_pattern_old = data['DemandPattern']
+            if index_demand_pattern_old == 0:
+                pattern_id = ''
+            else:
+                index_demand_pattern_new = self.model['Pattern'][
+                    index_demand_pattern_old]['IndexNew']
+                pattern_id = en.getpatternid(
+                    ph=self.generated_proj,
+                    index=index_demand_pattern_new
+                )
+            en.setjuncdata(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                elev=data['Elevation'],
+                dmnd=data['BaseDemand'],
+                dmndpat=pattern_id
+            )
+
+    def _generate_tanks(self, component_type: str):
+        type_index = en.TANK
+        self._generate_nodes(type_index, component_type)
+        print('\n\nAdding tank specific data...')
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            index_volume_curve_old = data['VolCurve']
+            init_level = _init_level(
+                diameter=data['Diameter'],
+                init_volume=data['InitVolume'],
+                volume_curve=index_volume_curve_old
+            )
+            if index_volume_curve_old:
+                # Need to set curves before looking up curve IDs
+                index_volume_curve_new = self.model['Curve'][
+                    index_volume_curve_old]['IndexNew']
+                volume_curve_id = en.getcurveid(
+                    ph=self.generated_proj,
+                    index=index_volume_curve_new
+                )
+            else:
+                volume_curve_id = ''
+            en.settankdata(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                elev=data['Elevation'],
+                intlvl=init_level,
+                minlvl=data['MinLevel'],
+                maxlvl=data['MaxLevel'],
+                diam=data['Diameter'],
+                minvol=data['MinVolume'],
+                volcurve=volume_curve_id
+            )
+
+
+def _init_level(diameter: float, init_volume: float,
+                volume_curve: Optional[np.array]):
+    # Need to update to use volume curve if provided
+    radius = diameter / 2
+    area = math.pi * radius**2
+    return init_volume / area

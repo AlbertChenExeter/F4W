@@ -22,19 +22,14 @@ def main(epanet_inp_file: str, output_path: str):
     network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
 
     # Generate model from .inp file
-    model_from_inp = EPAnetModel(network_name, epanet_inp_file, output_path)
-    model_from_inp.simulate_from_inp()
-    print('\n\nModel name = {}'.format(model_from_inp.name))
-    print('simulationResult = \n{}'.format(model_from_inp.simulationResult))
+    model = EPAnetModel(network_name, epanet_inp_file, output_path)
+    # model.simulate_from_inp()
+    print('\n\nModel name = {}'.format(model.name))
+    print('result from inp = \n{}'.format(model.inp_proj_result))
 
-    empty_model = EPAnetModel(network_name)
-    print('\n\nModel name = {}'.format(empty_model.name))
-    print('simulationResult = \n{}'.format(empty_model.simulationResult))
-
-    # if simulation:
-    #     epanet_model.run_original_inp(output_path)
-    #     epanet_model.write_components_to_json_with_timeseries(
-    #         output_path, epanet_model.original_inp_output)
+    model.simulate_from_generated_model()
+    # print('result from generated model = \n{}'.format(
+    #     model.generated_proj_result))
 
 
 if __name__ == "__main__":
