@@ -220,7 +220,7 @@ class EPAnetModel:
         method_names = {
             'Junction': '_generate_junctions',
             # 'Reservoir': '_generate_reservoirs',
-            # 'Tank': '_generate_tanks',
+            'Tank': '_generate_tanks',
             # 'CheckValvePipe': '_generate_valves',
             # 'Pipe': '_generate_pipes',
             # 'Pump': '_generate_pumps',
@@ -330,14 +330,13 @@ class EPAnetModel:
         print('\n\nAdding tank specific data...')
         for index in self.model[component_type]:
             data = self.model[component_type][index]
-            index_volume_curve_old = data['VolCurve']
+            index_volume_curve_old = data['VolumeCurveIndex']
             init_level = _init_level(
                 diameter=data['Diameter'],
                 init_volume=data['InitVolume'],
                 volume_curve=index_volume_curve_old
             )
             if index_volume_curve_old:
-                # Need to set curves before looking up curve IDs
                 index_volume_curve_new = self.model['Curve'][
                     index_volume_curve_old]['IndexNew']
                 volume_curve_id = en.getcurveid(
@@ -350,7 +349,7 @@ class EPAnetModel:
                 ph=self.generated_proj,
                 index=data['IndexNew'],
                 elev=data['Elevation'],
-                intlvl=init_level,
+                initlvl=init_level,
                 minlvl=data['MinLevel'],
                 maxlvl=data['MaxLevel'],
                 diam=data['Diameter'],
@@ -368,7 +367,7 @@ def _init_level(diameter: float, init_volume: float,
 
 
 def make_array(values):
-        dbl_arr = en.doubleArray(len(values))
-        for i in range(len(values)):
-            dbl_arr[i] = values[i]
-        return dbl_arr
+    dbl_arr = en.doubleArray(len(values))
+    for i in range(len(values)):
+        dbl_arr[i] = values[i]
+    return dbl_arr
