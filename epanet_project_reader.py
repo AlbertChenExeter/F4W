@@ -61,6 +61,74 @@ NodeCommonData = NamedTuple('NodeCommonData', [
 ])
 
 
+Options = NamedTuple('Options', [
+    ('FlowUnits', int),
+    ('Trials', float),
+    ('Accuracy', float),
+    ('Tolerance', float),
+    ('EmitterExponent', float),
+    ('GlobalDemandMultiplier', float),
+    ('HeadError', float),
+    ('FlowChange', float),
+    ('HeadLossFormula', float),
+    ('GlobalEfficiency', float),
+    ('GlobalEnergyPrice', float),
+    ('GlobalEnergyPatternIndex', float),
+    ('DemandCharge', float),
+    ('SpecificGravity', float),
+    ('SpecificViscosity', float),
+    ('Unbalanced', float),
+    ('CheckFreq', float),
+    ('MaxCheck', float),
+    ('DampLimit', float),
+    ('SpecificDiffusivity', float),
+    ('BulkOrder', float),
+    ('WallOrder', float),
+    ('TankOrder', float),
+    ('ConcenLimit', float),
+    ('QualityType', int),
+    ('ChemName', str),
+    ('ChemUnits', str),
+    ('TraceNodeIndex', int)
+])
+
+
+def get_options(epanet_proj) -> Options:
+    quality_type, chem_name, chem_units, trace_node_index = en.getqualinfo(
+        epanet_proj
+    )
+    return Options(
+        FlowUnits=en.getflowunits(epanet_proj),
+        Trials=en.getoption(epanet_proj, en.TRIALS),
+        Accuracy=en.getoption(epanet_proj, en.ACCURACY),
+        Tolerance=en.getoption(epanet_proj, en.TOLERANCE),
+        EmitterExponent=en.getoption(epanet_proj, en.EMITEXPON),
+        GlobalDemandMultiplier=en.getoption(epanet_proj, en.DEMANDMULT),
+        HeadError=en.getoption(epanet_proj, en.HEADERROR),
+        FlowChange=en.getoption(epanet_proj, en.FLOWCHANGE),
+        HeadLossFormula=en.getoption(epanet_proj, en.HEADLOSSFORM),
+        GlobalEfficiency=en.getoption(epanet_proj, en.GLOBALEFFIC),
+        GlobalEnergyPrice=en.getoption(epanet_proj, en.GLOBALPRICE),
+        GlobalEnergyPatternIndex=en.getoption(epanet_proj, en.GLOBALPATTERN),
+        DemandCharge=en.getoption(epanet_proj, en.DEMANDCHARGE),
+        SpecificGravity=en.getoption(epanet_proj, en.SP_GRAVITY),
+        SpecificViscosity=en.getoption(epanet_proj, en.SP_VISCOS),
+        Unbalanced=en.getoption(epanet_proj, en.UNBALANCED),
+        CheckFreq=en.getoption(epanet_proj, en.CHECKFREQ),
+        MaxCheck=en.getoption(epanet_proj, en.MAXCHECK),
+        DampLimit=en.getoption(epanet_proj, en.DAMPLIMIT),
+        SpecificDiffusivity=en.getoption(epanet_proj, en.SP_DIFFUS),
+        BulkOrder=en.getoption(epanet_proj, en.BULKORDER),
+        WallOrder=en.getoption(epanet_proj, en.WALLORDER),
+        TankOrder=en.getoption(epanet_proj, en.TANKORDER),
+        ConcenLimit=en.getoption(epanet_proj, en.CONCENLIMIT),
+        QualityType=quality_type,
+        ChemName=chem_name,
+        ChemUnits=chem_units,
+        TraceNodeIndex=trace_node_index
+    )
+
+
 def get_component_count(epanet_proj) -> Count:
     num_nodes = en.getcount(ph=epanet_proj, object=en.NODECOUNT)
     num_links = en.getcount(ph=epanet_proj, object=en.LINKCOUNT)

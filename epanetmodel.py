@@ -42,6 +42,7 @@ class EPAnetModel:
         self.model['Curve'] = {}
         self.model['Control'] = {}
         self.model['Rule'] = {}
+        self.model['Options'] = {}
         for key in epr.NODE_TYPES:
             self.model[epr.NODE_TYPES[key]] = {}
         for key in epr.LINK_TYPES:
@@ -122,27 +123,32 @@ class EPAnetModel:
             self.model[component_type][index] = data
 
     def _populate_patterns(self, component_type: str):
-        for index in self.model['Pattern']:
+        for index in self.model[component_type]:
             data = epr.get_pattern_data(self.inp_proj, index)
-            self.model['Pattern'][index] = data
+            self.model[component_type][index] = data
 
     def _populate_curves(self, component_type: str):
-        for index in self.model['Curve']:
+        for index in self.model[component_type]:
             data = epr.get_curve_data(self.inp_proj, index)
-            self.model['Curve'][index] = data
+            self.model[component_type][index] = data
 
     def _populate_controls(self, component_type: str):
-        for index in self.model['Control']:
+        for index in self.model[component_type]:
             data = epr.get_control_data(self.inp_proj, index)
-            self.model['Control'][index] = data
+            self.model[component_type][index] = data
 
     # def _populate_rules(self, component_type: str):
-    #     for index in self.model['Rule']:
+    #     for index in self.model[component_type]:
     #         data = epr.get_rule_data(self.inp_proj, index)
-    #         self.model['Rule'][index] = data
+    #         self.model[component_type][index] = data
+
+    def _populate_options(self, component_type: str):
+        data = epr.get_options(self.inp_proj)
+        self.model[component_type] = data
 
     def _populate_component_data(self, component_type: str):
         method_names = {
+            'Options': '_populate_options',
             'Junction': '_populate_junctions',
             'Reservoir': '_populate_reservoirs',
             'Tank': '_populate_tanks',
