@@ -2,6 +2,7 @@ import epanet.toolkit as en
 from typing import Union, Optional
 import numpy as np
 import math
+import ctypes
 
 import epanet_project_reader as epr
 from epanet_simulation import simulate, OutputsDynamic
@@ -152,7 +153,7 @@ class EPAnetModel:
         for index in self.model['Curve']:
             data = epr.get_curve_data(self.inp_proj, index)
             self.model['Curve'][index] = data
-            print('\nself.model[Curve][{}] = {}'.format(index, data))
+            # print('\nself.model[Curve][{}] = {}'.format(index, data))
 
     def _populate_controls(self, component_type: str):
         for index in self.model['Control']:
@@ -252,28 +253,12 @@ class EPAnetModel:
                 id=data['Name']
             )
             self.model['Pattern'][index]['IndexNew'] = index_new
-            print('Pattern index = {}, Pattern index_new = {}'.format(index, index_new))
-            # setattr(self.model['Pattern'][index], 'IndexNew', index_new)
-            # print('index = {}, index_new = {}'.format(index, index_new))
-            # print('data.Length = ', data.Length)
-            # test_data = np.array([1, 2, 3], dtype='double')
-            # test_data_len = len(test_data)
-            # print('test_data = {}, test_data_len = {}'.format(test_data, test_data_len))
-            # print('type(test_data)=', type(test_data))
-            # en.setpattern(
-            #     ph=self.generated_proj,
-            #     index=index_new,
-            #     values=test_data,
-            #     len=test_data_len
-            # )
-            for step in range(1, data['Length'] + 1):
-                en.setpatternvalue(
-                    ph=self.generated_proj,
-                    index=index_new,
-                    value=data['Values'][step - 1],
-                    # Need to revise to set for different periods
-                    period=1
-                )
+            en.setpattern(
+                ph=self.generated_proj,
+                index=index_new,
+                values=make_array(data['Values']),
+                len=data['Length']
+            )
 
     def _generate_nodes(self, type_index: str, component_type: str):
         # Modify to look up type_index from component_type
@@ -358,3 +343,10 @@ def _init_level(diameter: float, init_volume: float,
     radius = diameter / 2
     area = math.pi * radius**2
     return init_volume / area
+
+
+def make_array(values):
+        dbl_arr = en.doubleArray(len(values))
+        for i in range(len(values)):
+            dbl_arr[i] = values[i]
+        return dbl_arr

@@ -204,13 +204,16 @@ def get_pattern_data(epanet_proj, index: int) -> dict:
 def get_curve_data(epanet_proj, index: int) -> dict:
     length = en.getcurvelen(ph=epanet_proj, index=index)
     # x and y values returned from getpatternvalue
-    values = [en.getcurvevalue(epanet_proj, index, step)
-              for step in range(1, length + 1)]
+    x_values = [en.getcurvevalue(epanet_proj, index, step)[0]
+                for step in range(1, length + 1)]
+    y_values = [en.getcurvevalue(epanet_proj, index, step)[1]
+                for step in range(1, length + 1)]
     return {
         'IndexNew': None,
         'Name': en.getcurveid(epanet_proj, index),
         'Length': length,
-        'Values': values,
+        'XValues': x_values,
+        'YValues': y_values,
         'Type': en.getcurvetype(epanet_proj, index)
     }
 
