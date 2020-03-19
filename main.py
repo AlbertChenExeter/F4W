@@ -117,17 +117,11 @@ def main():
         visualisationModel.draw(SCREEN_SIZE)
         TR.textRenderer.onFrameStart()
 
-        TR.textRenderer.addText(100,850,30, current_model.ToString() )
-
-        TR.textRenderer.addText(700, 450, 30, "@CHeck\n1234567890")
-
-        TR.textRenderer.addText(800, count, 10, str(count) )
-        count+=10
-
+        TR.textRenderer.addText(10,850,16, current_model.ToString() )
 
         rTime.addFrame()
 
-        TR.textRenderer.addText(1000, 850, 30, str(round(rTime.get()*1000.0,2)))
+        TR.textRenderer.addText(1600, 850, 16, str(round(rTime.get()*1000.0,2)),'right')
 
         TR.textRenderer.onFrameEnd()
             # Show the screen

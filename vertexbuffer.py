@@ -32,6 +32,27 @@ class VertexBuffer_POS_COL(VertexBuffer):
         self.colour = []
         self.VBO = glGenBuffers(2)
 
+    def set(self,pos,uv0,col):
+        self.SetPosition(pos.x,pos.y, pos.z)
+        self.SetColour(col.r,col.g,col.b,col.a)
+
+    def SetPosition(self, x,y,z):
+        self.position.append(x)
+        self.position.append(y)
+        self.position.append(z)
+
+    def SetColour(self, r,g,b,a):
+        self.colour.append(r)
+        self.colour.append(g)
+        self.colour.append(b)
+        self.colour.append(a)
+
+    def SetColour(self, col):
+        self.colour.append(col.r)
+        self.colour.append(col.g)
+        self.colour.append(col.b)
+        self.colour.append(col.a)
+
     def commit(self):
         data = np.array(self.position, dtype=np.float32)
 

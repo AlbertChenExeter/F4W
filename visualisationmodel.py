@@ -12,6 +12,7 @@ import glm
 
 from main import *
 
+import textrenderer as TR
 angle = 0
 
 class Vector3:
@@ -67,6 +68,19 @@ class VisualisationModel:
 
         screen_res = (1600,900)
 
+        link_cols = {
+            'CheckValvePipe': TR.Colour(1.0, 1.0, 0.0),
+            'Pump': TR.Colour(1.0, 0.0, 1.0),
+            'PRValve': TR.Colour(1.0, 1.0, 1.0),
+            'PSValve': TR.Colour(1.0, 1.0, 1.0),
+            'PBValve': TR.Colour(1.0, 1.0, 1.0),
+            'FCValve': TR.Colour(1.0, 1.0, 1.0),
+            'TCValve': TR.Colour(1.0, 1.0, 1.0),
+            'GPValve': TR.Colour(1.0, 1.0, 1.0),
+            'Pipe': TR.Colour(1.0, 0.0, 0.0),
+            'dummy': TR.Colour(0.0, 0.0, 0.0)
+        }
+
         for link_type in link_types:
             label = link_types[link_type]
             if label in epamodel.model:
@@ -80,101 +94,24 @@ class VisualisationModel:
                     x = ((c0['x'] - self.min.x) / self.scale) * screen_res[0]
                     y = ((c0['y'] - self.min.y) / self.scale) * screen_res[1]
 
-                    ##position.append((x/800.0) - 1.0)
-                    ##position.append((y/450) - 1.0)
-                    self.vertexbuffer.position.append(x)
-                    self.vertexbuffer.position.append(y)
-                    self.vertexbuffer.position.append(0)
-
-                    self.vertexbuffer.colour.append(1.0)
-                    self.vertexbuffer.colour.append(1.0)
-                    self.vertexbuffer.colour.append(1.0)
-                    self.vertexbuffer.colour.append(1.0)
+                    self.vertexbuffer.SetPosition(x,y,0)
+                    self.vertexbuffer.SetColour(link_cols[label])
 
                     x = ((c1['x'] - self.min.x) / self.scale) * screen_res[0]
                     y = ((c1['y'] - self.min.y) / self.scale) * screen_res[1]
 
-                    ##position.append((x/800.0) - 1.0)
-                    ##position.append((y/450) - 1.0)
-                    self.vertexbuffer.position.append(x)
-                    self.vertexbuffer.position.append(y)
-                    self.vertexbuffer.position.append(0)
-
-                    self.vertexbuffer.colour.append(1.0)
-                    self.vertexbuffer.colour.append(1.0)
-                    self.vertexbuffer.colour.append(1.0)
-                    self.vertexbuffer.colour.append(1.0)
+                    self.vertexbuffer.SetPosition(x, y, 0)
+                    self.vertexbuffer.SetColour(link_cols[label])
 
                     self.primCount += 1
 
-        self.vertexbuffer.position.append(0)
-        self.vertexbuffer.position.append(0)
-        self.vertexbuffer.position.append(0)
-
-        self.vertexbuffer.colour.append(1.0)
-        self.vertexbuffer.colour.append(1.0)
-        self.vertexbuffer.colour.append(1.0)
-        self.vertexbuffer.colour.append(1.0)
-
-        self.vertexbuffer.position.append(1600)
-        self.vertexbuffer.position.append(900)
-        self.vertexbuffer.position.append(0)
-
-        self.vertexbuffer.colour.append(1.0)
-        self.vertexbuffer.colour.append(0.0)
-        self.vertexbuffer.colour.append(0.0)
-        self.vertexbuffer.colour.append(1.0)
-
-        self.primCount += 1
-
         self.vertexbuffer.commit()
 
-        self.textBuffer = VertexBuffer_POS_UV_COL()
-
-        self.textBuffer.SetPosition(0, 900 - 0, 0)
-        self.textBuffer.SetColour(1, 1, 1, 1)
-        self.textBuffer.SetUV0(0, 1 - 0)
-
-        self.textBuffer.SetPosition(500, 900 - 0, 0)
-        self.textBuffer.SetColour(1, 1, 1, 1)
-        self.textBuffer.SetUV0(1, 1 - 0)
-
-        self.textBuffer.SetPosition(500, 900 - 500, 0)
-        self.textBuffer.SetColour(1, 1, 1, 1)
-        self.textBuffer.SetUV0(1, 1 - 1)
-
-        self.textBuffer.SetPosition(0, 900 - 0, 0)
-        self.textBuffer.SetColour(1, 1, 1, 1)
-        self.textBuffer.SetUV0(0, 1 - 0)
-
-        self.textBuffer.SetPosition(500, 900 - 500, 0)
-        self.textBuffer.SetColour(1, 1, 1, 1)
-        self.textBuffer.SetUV0(1, 1 - 1)
-
-        self.textBuffer.SetPosition(0, 900 - 500, 0)
-        self.textBuffer.SetColour(1, 1, 1, 1)
-        self.textBuffer.SetUV0(0, 1 - 1)
-
-        self.textBuffer.commit()
-
-
     def draw(self,screen_res):
-        link_cols = {
-            'CheckValvePipe': (1.0, 1.0, 0.0),
 
-            'Pump': (1.0, 0.0, 1.0),
-            'PRValve': (1.0, 1.0, 1.0),
-            'PSValve': (1.0, 1.0, 1.0),
-            'PBValve': (1.0, 1.0, 1.0),
-            'FCValve': (1.0, 1.0, 1.0),
-            'TCValve': (1.0, 1.0, 1.0),
-            'GPValve': (1.0, 1.0, 1.0),
-            'Pipe': (1.0, 0.0, 0.0),
-            'dummy': (0.0, 0.0, 0.0)
-        }
 
         global angle
-        angle += 0.05
+        angle += 0.025
 
         trans = glm.mat4(1.0)
         trans = glm.ortho(0,1600,0,900) *glm.translate(trans, glm.vec3(800,450,0))* glm.rotate(trans,angle, glm.vec3(0,0,1))* glm.translate(trans, glm.vec3(-800,-450,0))
@@ -191,16 +128,3 @@ class VisualisationModel:
         glDrawArrays(GL_LINES, 0, self.primCount*2)
 
         glUseProgram(0)
-
-        currentShader = shader_lookup['pos_uv_col']
-        uniTrans = currentShader.getUniform('projection')
-
-        glUseProgram(currentShader.program)
-        glUniformMatrix4fv(uniTrans, 1, GL_FALSE, glm.value_ptr(trans))
-        glLineWidth(2.0)
-        self.textBuffer.draw(currentShader)
-
-        glBindTexture(GL_TEXTURE_2D, 1)
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        ##glDrawArrays(GL_TRIANGLES, 0, self.textBuffer.vertCount())

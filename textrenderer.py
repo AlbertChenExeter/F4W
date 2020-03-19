@@ -11,11 +11,18 @@ import glm
 import math
 
 class Colour:
-    def __init__(self,r,g,b,a):
+    def __init__(self,r,g,b,a=1.0):
         self.r = r
         self.g = g
         self.b = b
         self.a = a
+
+class Rect:
+    def __init__(self,x,y,w,h):
+        self.x = x
+        self.y = y
+        self.w = w
+        self.h = h
 
 class TextRenderer:
     def __init__(self):
@@ -44,10 +51,48 @@ class TextRenderer:
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         glDrawArrays(GL_TRIANGLES, 0, self.textBuffer.vertCount())
 
+    def getRect(self,x,y, size,text):
+        rect = Rect(x,y,0,0)
+
+        currentX = 0
+        currentY = 0
+
+        for ch in text:
+            if ch == ' ':
+                currentX += size
+            if ch =='\n':
+                if currentX > rect.w:
+                    rect.w = currentX;
+
+                currentY += size
+
+                if currentY > rect.h:
+                    rect.h = currentY;
+
+                currentX = 0
+
+            if ch >' ' and ord(ch) <= 127:
+                currentX += (size+1)
+
+        if currentX > rect.w:
+            rect.w = currentX;
+
+        if currentY > rect.h:
+            rect.h = currentY;
+
+        return rect
+
     def addText(self,x,y, size, text, justification=None):
+
+        rect = self.getRect(x,y,size,text)
 
         currentX = x
         currentY = y
+
+        if justification == 'right':
+            currentX -= rect.w
+
+
 
         col = Colour(1,1,1,1)
 
