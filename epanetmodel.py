@@ -64,11 +64,11 @@ class EPAnetModel:
         self.model['Curve'] = {}
         self.model['Control'] = {}
         self.model['Rule'] = {}
-        for key in link_types:
-            self.model[link_types[key]] = {}
         for key in node_types:
             self.model[node_types[key]] = {}
-
+        for key in link_types:
+            self.model[link_types[key]] = {}
+        
         # Initialise individual links
         for index in range(1, count.Links + 1):
             component_type = en.getlinktype(self.inp_proj, index)
@@ -222,7 +222,7 @@ class EPAnetModel:
             'Reservoir': '_generate_reservoirs',
             'Tank': '_generate_tanks',
             # 'CheckValvePipe': '_generate_valves',
-            # 'Pipe': '_generate_pipes',
+            'Pipe': '_generate_pipes',
             # 'Pump': '_generate_pumps',
             # 'PRValve': '_generate_valves',
             # 'PSValve': '_generate_valves',
@@ -280,6 +280,38 @@ class EPAnetModel:
                 index=index_new,
                 values=make_array(data['Values']),
                 len=data['Length']
+            )
+
+    def _generate_links(self, type_index: str, component_type: str):
+        # Modify to look up type_index from component_type
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            en.addlink(
+                ph=self.generated_proj,
+                id=data['Name'],
+                linkType=type_index,
+                fromNode=data['StartNodeID'],
+                toNode=data['EndNodeID']
+            )
+            index_new = en.getlinkindex(
+                ph=self.generated_proj,
+                id=data['Name']
+            )
+            self.model[component_type][index]['IndexNew'] = index_new
+
+    def _generate_pipes(self, component_type: str):
+        type_index = en.PIPE
+        self._generate_links(type_index, component_type)
+        print('\n\nAdding link specific data...')
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            en.setpipedata(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                length=data['Length'],
+                diam=data['Diameter'],
+                rough=data['Roughness'],
+                mloss=data['MinorLossCoeff']
             )
 
     def _generate_nodes(self, type_index: str, component_type: str):
