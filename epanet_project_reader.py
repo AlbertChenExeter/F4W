@@ -356,8 +356,8 @@ def get_link_pipe_data(
         'KWall': common_data.KWall,
         'Length': en.getlinkvalue(epanet_proj, index, en.LENGTH),
         'Diameter': en.getlinkvalue(epanet_proj, index, en.DIAMETER),
-        'Roughness': en.getlinkvalue(epanet_proj, index, en.DIAMETER),
-        'MinorLossCoeff': en.getlinkvalue(epanet_proj, index, en.DIAMETER)
+        'Roughness': en.getlinkvalue(epanet_proj, index, en.ROUGHNESS),
+        'MinorLossCoeff': en.getlinkvalue(epanet_proj, index, en.MINORLOSS)
     }
 
 
@@ -376,8 +376,8 @@ def get_link_valve_data(
         'KWall': common_data.KWall,
         'Length': en.getlinkvalue(epanet_proj, index, en.LENGTH),
         'Diameter': en.getlinkvalue(epanet_proj, index, en.DIAMETER),
-        'Roughness': en.getlinkvalue(epanet_proj, index, en.DIAMETER),
-        'MinorLossCoeff': en.getlinkvalue(epanet_proj, index, en.DIAMETER),
+        'Roughness': en.getlinkvalue(epanet_proj, index, en.ROUGHNESS),
+        'MinorLossCoeff': en.getlinkvalue(epanet_proj, index, en.MINORLOSS),
         'InitSetting': en.getlinkvalue(epanet_proj, index, en.INITSETTING)
     }
 

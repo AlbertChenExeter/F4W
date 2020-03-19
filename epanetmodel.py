@@ -28,6 +28,10 @@ node_types = {
 }
 
 
+link_types_rev = {v: k for k, v in link_types.items()}
+node_types_rev = {v: k for k, v in node_types.items()}
+
+
 class EPAnetModel:
     def __init__(self, network_name: str,
                  filename: Optional[str] = None,
@@ -147,19 +151,16 @@ class EPAnetModel:
         for index in self.model['Pattern']:
             data = epr.get_pattern_data(self.inp_proj, index)
             self.model['Pattern'][index] = data
-            # print('\nself.model[Pattern][{}] = {}'.format(index, data))
 
     def _populate_curves(self, component_type: str):
         for index in self.model['Curve']:
             data = epr.get_curve_data(self.inp_proj, index)
             self.model['Curve'][index] = data
-            # print('\nself.model[Curve][{}] = {}'.format(index, data))
 
     def _populate_controls(self, component_type: str):
         for index in self.model['Control']:
             data = epr.get_control_data(self.inp_proj, index)
             self.model['Control'][index] = data
-            # print('\nself.model[Control][{}] = {}'.format(index, data))
 
     # def _populate_rules(self, component_type: str):
     #     for index in self.model['Rule']:
@@ -221,15 +222,15 @@ class EPAnetModel:
             'Junction': '_generate_junctions',
             'Reservoir': '_generate_reservoirs',
             'Tank': '_generate_tanks',
-            # 'CheckValvePipe': '_generate_valves',
+            'CheckValvePipe': '_generate_valves',
             'Pipe': '_generate_pipes',
             'Pump': '_generate_pumps',
-            # 'PRValve': '_generate_valves',
-            # 'PSValve': '_generate_valves',
-            # 'PBValve': '_generate_valves',
-            # 'FCValve': '_generate_valves',
-            # 'TCValve': '_generate_valves',
-            # 'GPValve': '_generate_valves',
+            'PRValve': '_generate_valves',
+            'PSValve': '_generate_valves',
+            'PBValve': '_generate_valves',
+            'FCValve': '_generate_valves',
+            'TCValve': '_generate_valves',
+            'GPValve': '_generate_valves',
             'Pattern': '_generate_patterns',
             'Curve': '_generate_curves'
         }
@@ -242,7 +243,6 @@ class EPAnetModel:
         #         'Error populating project from dictionaries: {}'.format(err))
 
     def _generate_curves(self, component_type: str):
-        print('\n\nGenerating curves...')
         for index in self.model[component_type]:
             data = self.model[component_type][index]
             en.addcurve(
@@ -263,7 +263,6 @@ class EPAnetModel:
             )
 
     def _generate_patterns(self, component_type: str):
-        print('\n\nGenerating patterns...')
         for index in self.model[component_type]:
             data = self.model[component_type][index]
             en.addpattern(
@@ -282,8 +281,8 @@ class EPAnetModel:
                 len=data['Length']
             )
 
-    def _generate_links(self, type_index: str, component_type: str):
-        # Modify to look up type_index from component_type
+    def _generate_links(self, component_type: str):
+        type_index = link_types_rev[component_type]
         for index in self.model[component_type]:
             data = self.model[component_type][index]
             en.addlink(
@@ -301,12 +300,6 @@ class EPAnetModel:
             en.setlinkvalue(
                 ph=self.generated_proj,
                 index=data['IndexNew'],
-                property=en.INITSTATUS,
-                value=data['InitStatus']
-            )
-            en.setlinkvalue(
-                ph=self.generated_proj,
-                index=data['IndexNew'],
                 property=en.KBULK,
                 value=data['KBulk']
             )
@@ -318,9 +311,7 @@ class EPAnetModel:
             )
 
     def _generate_pipes(self, component_type: str):
-        type_index = en.PIPE
-        self._generate_links(type_index, component_type)
-        print('\n\nAdding pipe specific data...')
+        self._generate_links(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
             en.setpipedata(
@@ -331,11 +322,51 @@ class EPAnetModel:
                 rough=data['Roughness'],
                 mloss=data['MinorLossCoeff']
             )
+            en.setlinkvalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.INITSTATUS,
+                value=data['InitStatus']
+            )
+
+    def _generate_valves(self, component_type: str):
+        self._generate_links(component_type)
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            en.setlinkvalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.LENGTH,
+                value=data['Length']
+            )
+            en.setlinkvalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.DIAMETER,
+                value=data['Diameter']
+            )
+            en.setlinkvalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.ROUGHNESS,
+                value=data['Roughness']
+            )
+            if data['MinorLossCoeff'] != 0:
+                en.setlinkvalue(
+                    ph=self.generated_proj,
+                    index=data['IndexNew'],
+                    property=en.MINORLOSS,
+                    value=data['MinorLossCoeff']
+                )
+            en.setlinkvalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.INITSETTING,
+                value=data['InitSetting']
+            )
 
     def _generate_pumps(self, component_type: str):
-        type_index = en.PUMP
-        self._generate_links(type_index, component_type)
-        print('\n\nAdding pump specific data...')
+        self._generate_links(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
             en.setlinkvalue(
@@ -343,6 +374,12 @@ class EPAnetModel:
                 index=data['IndexNew'],
                 property=en.INITSTATUS,
                 value=data['InitStatus']
+            )
+            en.setlinkvalue(
+                ph=self.generated_proj,
+                index=data['IndexNew'],
+                property=en.INITSETTING,
+                value=data['InitSetting']
             )
             index_h_curve_old = data['HCurveIndex']
             if index_h_curve_old != 0:
@@ -382,11 +419,10 @@ class EPAnetModel:
                     value=data['EPattern']
                 )
 
-    def _generate_nodes(self, type_index: str, component_type: str):
-        # Modify to look up type_index from component_type
+    def _generate_nodes(self, component_type: str):
+        type_index = node_types_rev[component_type]
         for index in self.model[component_type]:
             data = self.model[component_type][index]
-            # print('\ndata=', data)
             en.addnode(
                 ph=self.generated_proj,
                 id=data['Name'],
@@ -397,13 +433,9 @@ class EPAnetModel:
                 id=data['Name']
             )
             self.model[component_type][index]['IndexNew'] = index_new
-            # print('{} index = {}, {} index_new = {}'.format(
-            #     component_type, index, component_type, index_new))
 
     def _generate_junctions(self, component_type: str):
-        type_index = en.JUNCTION
-        self._generate_nodes(type_index, component_type)
-        print('\n\nAdding junction specific data...')
+        self._generate_nodes(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
             index_demand_pattern_old = data['DemandPattern']
@@ -452,9 +484,7 @@ class EPAnetModel:
             )
 
     def _generate_reservoirs(self, component_type: str):
-        type_index = en.RESERVOIR
-        self._generate_nodes(type_index, component_type)
-        print('\n\nAdding reservoir specific data...')
+        self._generate_nodes(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
             en.setnodevalue(
@@ -468,9 +498,7 @@ class EPAnetModel:
             # (not sure how to extract?)
 
     def _generate_tanks(self, component_type: str):
-        type_index = en.TANK
-        self._generate_nodes(type_index, component_type)
-        print('\n\nAdding tank specific data...')
+        self._generate_nodes(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
             index_volume_curve_old = data['VolumeCurveIndex']
