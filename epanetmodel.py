@@ -231,6 +231,7 @@ class EPAnetModel:
             # 'TCValve': '_generate_valves',
             # 'GPValve': '_generate_valves',
             'Pattern': '_generate_patterns',
+            'Curve': '_generate_curves'
         }
         method_name = method_names.get(component_type)
         if method_name:
@@ -240,10 +241,31 @@ class EPAnetModel:
         #     raise RuntimeError(
         #         'Error populating project from dictionaries: {}'.format(err))
 
+    def _generate_curves(self, component_type: str):
+        print('\n\nGenerating curves...')
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            en.addcurve(
+                ph=self.generated_proj,
+                id=data['Name']
+            )
+            index_new = en.getcurveindex(
+                ph=self.generated_proj,
+                id=data['Name']
+            )
+            self.model[component_type][index]['IndexNew'] = index_new
+            en.setcurve(
+                ph=self.generated_proj,
+                index=index_new,
+                xValues=make_array(data['XValues']),
+                yValues=make_array(data['YValues']),
+                nPoints=data['Length']
+            )
+
     def _generate_patterns(self, component_type: str):
         print('\n\nGenerating patterns...')
-        for index in self.model['Pattern']:
-            data = self.model['Pattern'][index]
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
             en.addpattern(
                 ph=self.generated_proj,
                 id=data['Name']
@@ -252,7 +274,7 @@ class EPAnetModel:
                 ph=self.generated_proj,
                 id=data['Name']
             )
-            self.model['Pattern'][index]['IndexNew'] = index_new
+            self.model[component_type][index]['IndexNew'] = index_new
             en.setpattern(
                 ph=self.generated_proj,
                 index=index_new,
