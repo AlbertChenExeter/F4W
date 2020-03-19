@@ -2,6 +2,7 @@ from typing import Optional
 import epanet.toolkit as en
 import numpy as np
 import math
+import epanet_project_reader as epr
 
 
 def make_array(values):
@@ -17,6 +18,49 @@ def _level(diameter: float, volume: float,
     radius = diameter / 2
     area = math.pi * radius**2
     return volume / area
+
+
+def set_options(generated_proj, options_data: epr.Options,
+                junctions: dict, tanks: dict, reservoirs: dict):
+    en.setoption(generated_proj, en.TRIALS, options_data.Trials)
+    en.setoption(generated_proj, en.ACCURACY, options_data.Accuracy)
+    en.setoption(generated_proj, en.TOLERANCE, options_data.Tolerance)
+    en.setoption(generated_proj, en.EMITEXPON, options_data.EmitterExponent)
+    en.setoption(generated_proj, en.DEMANDMULT,
+                 options_data.GlobalDemandMultiplier)
+    en.setoption(generated_proj, en.HEADERROR, options_data.HeadError)
+    en.setoption(generated_proj, en.FLOWCHANGE, options_data.FlowChange)
+    en.setoption(generated_proj, en.HEADLOSSFORM, options_data.HeadLossFormula)
+    en.setoption(generated_proj, en.GLOBALEFFIC, options_data.GlobalEfficiency)
+    en.setoption(generated_proj, en.GLOBALPRICE,
+                 options_data.GlobalEnergyPrice)
+    en.setoption(generated_proj, en.GLOBALPATTERN,
+                 options_data.GlobalEnergyPatternIndex)
+    en.setoption(generated_proj, en.DEMANDCHARGE, options_data.DemandCharge)
+    en.setoption(generated_proj, en.SP_GRAVITY, options_data.SpecificGravity)
+    en.setoption(generated_proj, en.SP_VISCOS, options_data.SpecificViscosity)
+    en.setoption(generated_proj, en.UNBALANCED, options_data.Unbalanced)
+    en.setoption(generated_proj, en.CHECKFREQ, options_data.CheckFreq)
+    en.setoption(generated_proj, en.MAXCHECK, options_data.MaxCheck)
+    en.setoption(generated_proj, en.DAMPLIMIT, options_data.DampLimit)
+    en.setoption(generated_proj, en.SP_DIFFUS,
+                 options_data.SpecificDiffusivity)
+    en.setoption(generated_proj, en.BULKORDER, options_data.BulkOrder)
+    en.setoption(generated_proj, en.WALLORDER, options_data.WallOrder)
+    en.setoption(generated_proj, en.TANKORDER, options_data.TankOrder)
+    en.setoption(generated_proj, en.CONCENLIMIT, options_data.ConcenLimit)
+    index_trace_node_old = options_data.TraceNodeIndex
+    if index_trace_node_old != 0:
+        nodes = {**junctions, **tanks, **reservoirs}
+        index_trace_node_new = nodes[
+                index_trace_node_old]['IndexNew']
+    else:
+        index_trace_node_new = ''
+    en.setqualtype(
+        generated_proj, options_data.QualityType, options_data.ChemName,
+        options_data.ChemUnits, index_trace_node_new
+    )
+    return generated_proj
 
 
 def add_link_data(generated_proj, link_data: dict):

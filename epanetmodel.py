@@ -145,6 +145,7 @@ class EPAnetModel:
     def _populate_options(self, component_type: str):
         data = epr.get_options(self.inp_proj)
         self.model[component_type] = data
+        print('\n\noptions from inp:\n{}\n\n'.format(data))
 
     def _populate_component_data(self, component_type: str):
         method_names = {
@@ -187,8 +188,8 @@ class EPAnetModel:
         return None
 
     def _populate_project(self):
-        units_type = en.LPS
-        head_loss_type = en.HW
+        units_type = int(self.model['Options'].FlowUnits)
+        head_loss_type = int(self.model['Options'].HeadLossFormula)
         self.generated_proj = en.createproject()
         en.init(ph=self.generated_proj,
                 rptFile=self.rpt_file, outFile='',
@@ -199,6 +200,7 @@ class EPAnetModel:
     def _generate_components(self, component_type: str):
         # try:
         method_names = {
+            'Options': '_set_options',
             'Junction': '_generate_junctions',
             'Reservoir': '_generate_reservoirs',
             'Tank': '_generate_tanks',
@@ -221,6 +223,15 @@ class EPAnetModel:
         # except Exception as err:
         #     raise RuntimeError(
         #         'Error populating project from dictionaries: {}'.format(err))
+
+    def _set_options(self, component_type: str):
+        data = self.model[component_type]
+        junctions = self.model['Junction']
+        tanks = self.model['Tank']
+        reservoirs = self.model['Reservoir']
+        self.generated_proj = epw.set_options(
+            self.generated_proj, data, junctions, tanks, reservoirs
+        )
 
     def _generate_curves(self, component_type: str):
         for index in self.model[component_type]:
