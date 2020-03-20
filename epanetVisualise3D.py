@@ -19,10 +19,12 @@ class EpanetVisualise3D (epanetvisualisation_base):
     def __init__(self,epamodel):
         super().__init__(epamodel)
 
-        self.vertexbuffer = visualisation.vertexbuffer.VertexBuffer_POS_COL()
+        self.pipebuffer = visualisation.vertexbuffer.VertexBuffer_POS_COL()
+        self.junctionbuffer = visualisation.vertexbuffer.VertexBuffer_POS_COL()
+        self.gridbuffer = visualisation.vertexbuffer.VertexBuffer_POS_COL()
 
-        self.offsetX =  30
-        self.offsetY = -30
+        self.offsetX = 30
+        self.offsetY = 30
         self.offsetZ = -12
 
         self.fov = 60
@@ -45,6 +47,7 @@ class EpanetVisualise3D (epanetvisualisation_base):
         }
 
         ##put model into xz plane (i.e. floor)
+        junction_lookup = {}
         random.seed(0)
         for link_type in epanetmodel.link_types:
             label = epanetmodel.link_types[link_type]
@@ -53,7 +56,7 @@ class EpanetVisualise3D (epanetvisualisation_base):
 
                     data = epamodel.model[label][link_index]
 
-                    col = Colour(random.random(), random.random(), random.random())
+                    ##col = Colour(random.random(), random.random(), random.random())
                     col = Colour(1,0,0)
 
                     c0 = epamodel.model['coordinates'][data['start']]
@@ -66,15 +69,15 @@ class EpanetVisualise3D (epanetvisualisation_base):
                     except:
                         z = 0
 
-                    v = glm.vec3(x, y, z)
-                    v -= self.min
-                    v /= self.model_range
+                    v0 = glm.vec3(x, y, z)
+                    v0 -= self.min
+                    v0 /= self.model_range
 
-                    ##v *= (glm.normalize(self.model_range) * 200)
-                    v *= 200
-                    v -= glm.vec3(100,100,0)
 
-                    self.vertexbuffer.set(glm.vec3(v.x, 0, v.y), col)
+                    v0 *= 200
+                    v0 -= glm.vec3(100,100,0)
+
+                    self.pipebuffer.set(glm.vec3(v0.x, 0, v0.y), col)
 
                     c1 = epamodel.model['coordinates'][data['end']]
                     x = c1['x']
@@ -86,16 +89,29 @@ class EpanetVisualise3D (epanetvisualisation_base):
                     except:
                         z = 0
 
-                    v = glm.vec3(x, y, z)
-                    v -= self.min
-                    v /= self.model_range
+                    v1 = glm.vec3(x, y, z)
+                    v1 -= self.min
+                    v1 /= self.model_range
 
-                    ##v *= (glm.normalize(self.model_range) * 200)
-                    v *= 200
+                    v1 *= 200
 
-                    v -= glm.vec3(100,100,0)
+                    v1 -= glm.vec3(100,100,0)
 
-                    self.vertexbuffer.set(glm.vec3(v.x, 0, v.y), col)
+                    self.pipebuffer.set(glm.vec3(v1.x, 0, v1.y), col)
+
+                    alt_col = Colour(1,1,1)
+
+                    if data['start'] not in junction_lookup:
+                        self.junctionbuffer.set(glm.vec3(v0.x, 0, v0.y), alt_col)
+                        self.junctionbuffer.set(glm.vec3(v0.x, 1, v0.y), alt_col)
+
+                        junction_lookup[data['start']] = True
+
+                    if data['end'] not in junction_lookup:
+                        self.junctionbuffer.set(glm.vec3(v1.x, 0, v1.y), alt_col)
+                        self.junctionbuffer.set(glm.vec3(v1.x, 1, v1.y), alt_col)
+
+                        junction_lookup[data['end']] = True
 
         ##add a grid to see what things look like
 
@@ -114,19 +130,21 @@ class EpanetVisualise3D (epanetvisualisation_base):
         ##floorplan is in XZ with Y-up at zero
         for z in numpy.arange(self.min.z, self.max.z, stepZ):
             for x in numpy.arange(self.min.x, self.max.x, stepX):
-                self.vertexbuffer.set(glm.vec3(x, 0, z), col)
-                self.vertexbuffer.set(glm.vec3(x + stepX, 0,z), col)
+                self.gridbuffer.set(glm.vec3(x, 0, z), col)
+                self.gridbuffer.set(glm.vec3(x + stepX, 0, z), col)
 
-                self.vertexbuffer.set(glm.vec3(x, 0, z), col)
-                self.vertexbuffer.set(glm.vec3(x, 0, z + stepZ), col)
+                self.gridbuffer.set(glm.vec3(x, 0, z), col)
+                self.gridbuffer.set(glm.vec3(x, 0, z + stepZ), col)
 
-                self.vertexbuffer.set(glm.vec3(x + stepX, 0, z), col)
-                self.vertexbuffer.set(glm.vec3(x + stepX, 0, z + stepZ), col)
+                self.gridbuffer.set(glm.vec3(x + stepX, 0, z), col)
+                self.gridbuffer.set(glm.vec3(x + stepX, 0, z + stepZ), col)
 
-                self.vertexbuffer.set(glm.vec3(x, 0, z + stepZ), col)
-                self.vertexbuffer.set(glm.vec3(x, 0, z + stepZ), col)
+                self.gridbuffer.set(glm.vec3(x, 0, z + stepZ), col)
+                self.gridbuffer.set(glm.vec3(x, 0, z + stepZ), col)
 
-        self.vertexbuffer.commit()
+        self.pipebuffer.commit()
+        self.junctionbuffer.commit()
+        self.gridbuffer.commit()
 
     def update(self):
 
@@ -135,12 +153,12 @@ class EpanetVisualise3D (epanetvisualisation_base):
 
         if keys[pygame.K_LSHIFT]:
             if keys[pygame.K_LEFT]:
-                self.offsetX -= (math.cos(degreesToRadians(self.heading+90)) * (1*zoom_factor))
-                self.offsetZ -= (math.sin(degreesToRadians(self.heading+90)) * (1*zoom_factor))
+                self.offsetX += (math.cos(degreesToRadians(self.heading+90)) * (1*zoom_factor))
+                self.offsetZ += (math.sin(degreesToRadians(self.heading+90)) * (1*zoom_factor))
 
             if keys[pygame.K_RIGHT]:
-                self.offsetX += (math.cos(degreesToRadians(self.heading + 90)) * (1*zoom_factor))
-                self.offsetZ += (math.sin(degreesToRadians(self.heading + 90)) * (1*zoom_factor))
+                self.offsetX -= (math.cos(degreesToRadians(self.heading + 90)) * (1*zoom_factor))
+                self.offsetZ -= (math.sin(degreesToRadians(self.heading + 90)) * (1*zoom_factor))
 
             if keys[pygame.K_UP]:
                 self.offsetX -= (math.cos(degreesToRadians(self.heading)) * (1*zoom_factor))
@@ -152,16 +170,16 @@ class EpanetVisualise3D (epanetvisualisation_base):
 
         else:
             if keys[pygame.K_LEFT]:
-                self.heading -= (1*zoom_factor)
+                self.heading -= (1)
 
             if keys[pygame.K_RIGHT]:
-                self.heading += (1*zoom_factor)
+                self.heading += (1)
 
             if keys[pygame.K_UP]:
-                self.elevation += (1*zoom_factor)
+                self.elevation += (1)
 
             if keys[pygame.K_DOWN]:
-                self.elevation -= (1*zoom_factor)
+                self.elevation -= (1)
 
         if keys[pygame.K_MINUS]:
             self.zoom += (1*zoom_factor)
@@ -206,11 +224,11 @@ class EpanetVisualise3D (epanetvisualisation_base):
         eye = glm.vec3()
         eye.x = origin.x + (math.cos(degreesToRadians(self.heading)) * (self.zoom * math.cos(degreesToRadians(self.elevation))))
         eye.z = origin.z + (math.sin(degreesToRadians(self.heading)) * (self.zoom * math.cos(degreesToRadians(self.elevation))))
-        eye.y = -(self.zoom * math.sin(degreesToRadians(self.elevation)))
+        eye.y = (self.zoom * math.sin(degreesToRadians(self.elevation)))
 
 
 
-        view = glm.lookAt(eye, origin, glm.vec3(0,-1,0))
+        view = glm.lookAt(eye, origin, glm.vec3(0,1,0))
 
         proj = glm.perspectiveFov(degreesToRadians(self.fov),screen_res[0],screen_res[1],1.0, 1000.0)
 
@@ -223,9 +241,16 @@ class EpanetVisualise3D (epanetvisualisation_base):
         transform = proj * view * model
 
         glUniformMatrix4fv(uniTrans, 1, GL_FALSE, glm.value_ptr(transform))
-        glLineWidth(1.0)
-        self.vertexbuffer.draw(currentShader)
-        glDrawArrays(GL_LINES, 0, self.vertexbuffer.vertCount())
+        glLineWidth(5)
+        self.pipebuffer.draw(currentShader)
+        glDrawArrays(GL_LINES, 0, self.pipebuffer.vertCount())
+
+        glLineWidth(1)
+        self.junctionbuffer.draw(currentShader)
+        glDrawArrays(GL_LINES, 0, self.junctionbuffer.vertCount())
+
+        self.gridbuffer.draw(currentShader)
+        glDrawArrays(GL_LINES, 0, self.gridbuffer.vertCount())
 
         glUseProgram(0)
 
