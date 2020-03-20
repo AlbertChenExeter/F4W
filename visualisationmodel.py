@@ -1,6 +1,7 @@
 from epanetmodel import *
 from OpenGL.GL import *
 from OpenGL.GLU import *
+from epanet_project_reader import NODE_TYPES, LINK_TYPES
 
 class Vector3:
     def __init__(self, x, y,z):
@@ -13,7 +14,7 @@ class VisualisationModel:
         self.max = Vector3(float('-inf'), float('-inf'), float('-inf'))
         self.min = Vector3(float('inf'), float('inf'), float('inf'))
 
-        type = node_types[0]
+        type = NODE_TYPES[0]
         for node_index in epamodel.model[type]:
             coord = epamodel.model['coordinates'][node_index]
             junction = epamodel.model[type][node_index]
@@ -51,8 +52,8 @@ class VisualisationModel:
 
         self.drawmodel = {}
 
-        for link_type in link_types:
-            label = link_types[link_type]
+        for link_type in LINK_TYPES:
+            label = LINK_TYPES[link_type]
             if label in epamodel.model:
                 for link_index in epamodel.model[label]:
 
