@@ -5,7 +5,8 @@ from pygame.locals import *
 
 from visualisationmodel import *
 from epanetmodel import *
-
+from epanetVisualise2D import *
+from epanetVisualise3D import *
 
 from OpenGL.GLUT import *
 from OpenGL.GL import *
@@ -13,14 +14,13 @@ from OpenGL.GL import shaders
 import numpy as np
 
 
-SCREEN_SIZE = (1600, 900)
-
 import glm
 
 from timer import *
 
 rTime = Timer();
 
+SCREEN_SIZE = (1600, 900)
 current_model = None
 
 def main():
@@ -37,11 +37,9 @@ def main():
 
     ##no! current_model.simulate()
 
-    visualisationModel = VisualisationModel(current_model)
+    ##visualisationModel = EpanetVisualise2D(current_model)
+    visualisationModel = EpanetVisualise3D(current_model)
 
-
-    offsetX = 0
-    offsetY = 0
 
     visualisation.TextRender.onFrameStart()
 
@@ -53,27 +51,15 @@ def main():
             if event.type == KEYUP and event.key == K_ESCAPE:
                 return
 
-        keys = pygame.key.get_pressed()  # checking pressed keys
-        if keys[pygame.K_LEFT]:
-            offsetX -= 1
-        if keys[pygame.K_RIGHT]:
-            offsetX += 1
-
-        if keys[pygame.K_UP]:
-            offsetY -= 1
-        if keys[pygame.K_DOWN]:
-            offsetY += 1
+        visualisationModel.update()
 
         # Clear the screen, and z-buffer
         glClearColor(0,0,0,1)
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glViewport(0, 0, SCREEN_SIZE[0], SCREEN_SIZE[1])
 
-
-        visualisationModel.draw(SCREEN_SIZE)
         visualisation.TextRender.onFrameStart()
-
-        visualisation.TextRender.addText(10,850,16, current_model.ToString() )
+        visualisationModel.draw(SCREEN_SIZE)
 
         rTime.addFrame()
 

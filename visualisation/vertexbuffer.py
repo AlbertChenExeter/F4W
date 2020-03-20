@@ -32,9 +32,9 @@ class VertexBuffer_POS_COL(VertexBuffer):
         self.colour = []
         self.VBO = glGenBuffers(2)
 
-    def set(self,pos,uv0,col):
+    def set(self,pos,col):
         self.SetPosition(pos.x,pos.y, pos.z)
-        self.SetColour(col.r,col.g,col.b,col.a)
+        self.SetColour(col)
 
     def SetPosition(self, x,y,z):
         self.position.append(x)
@@ -75,6 +75,9 @@ class VertexBuffer_POS_COL(VertexBuffer):
             glBindBuffer(GL_ARRAY_BUFFER, self.VBO[1])
             glVertexAttribPointer(colour, 4, GL_FLOAT, GL_FALSE, 0, None)
             glEnableVertexAttribArray(colour)
+
+    def vertCount(self):
+        return int (len(self.position)/3)
 
 
 class VertexBuffer_POS_UV_COL(VertexBuffer):
