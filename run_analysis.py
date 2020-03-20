@@ -23,11 +23,11 @@ def main(epanet_inp_file: str, output_path: str):
 
     # Generate model from .inp file
     model = EPAnetModel(network_name, epanet_inp_file, output_path)
-    # model.simulate_from_inp()
+    model.simulate_from_inp()
     print('\n\nModel name = {}'.format(model.name))
     print('result from inp = \n{}'.format(model.inp_proj_result))
 
-    model.simulate_from_generated_model()
+    # model.simulate_from_generated_model()
     # print('result from generated model = \n{}'.format(
     #     model.generated_proj_result))
 

@@ -20,6 +20,20 @@ def _level(diameter: float, volume: float,
     return volume / area
 
 
+def set_times(generated_proj, time_data: dict):
+    en.settimeparam(generated_proj, en.DURATION, time_data.Duration)
+    en.settimeparam(generated_proj, en.HYDSTEP, time_data.HydraulicStep)
+    en.settimeparam(generated_proj, en.QUALSTEP, time_data.QualityStep)
+    en.settimeparam(generated_proj, en.PATTERNSTEP, time_data.PatternStep)
+    en.settimeparam(generated_proj, en.PATTERNSTART, time_data.PatternStep)
+    en.settimeparam(generated_proj, en.REPORTSTEP, time_data.ReportStep)
+    en.settimeparam(generated_proj, en.REPORTSTART, time_data.ReportStart)
+    en.settimeparam(generated_proj, en.RULESTEP, time_data.RuleStep)
+    en.settimeparam(generated_proj, en.STATISTIC, time_data.Statistic)
+    # en.settimeparam(generated_proj, en.STARTTIME, time_data.StartTime)
+    return generated_proj
+
+
 def set_options(generated_proj, options_data: epr.Options,
                 junctions: dict, tanks: dict, reservoirs: dict):
     en.setoption(generated_proj, en.TRIALS, options_data.Trials)

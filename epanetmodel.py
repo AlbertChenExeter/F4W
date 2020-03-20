@@ -43,6 +43,7 @@ class EPAnetModel:
         self.model['Control'] = {}
         self.model['Rule'] = {}
         self.model['Options'] = {}
+        self.model['Times'] = {}
         for key in epr.NODE_TYPES:
             self.model[epr.NODE_TYPES[key]] = {}
         for key in epr.LINK_TYPES:
@@ -79,7 +80,6 @@ class EPAnetModel:
         for component in self.model:
             self._populate_component_data(component)
 
-        # en.close(ph=self.inp_proj)
         return True
 
         # except Exception as err:
@@ -145,10 +145,14 @@ class EPAnetModel:
     def _populate_options(self, component_type: str):
         data = epr.get_options(self.inp_proj)
         self.model[component_type] = data
-        print('\n\noptions from inp:\n{}\n\n'.format(data))
+
+    def _populate_times(self, component_type: str):
+        data = epr.get_times(self.inp_proj)
+        self.model[component_type] = data
 
     def _populate_component_data(self, component_type: str):
         method_names = {
+            'Times': '_populate_times',
             'Options': '_populate_options',
             'Junction': '_populate_junctions',
             'Reservoir': '_populate_reservoirs',
@@ -200,6 +204,7 @@ class EPAnetModel:
     def _generate_components(self, component_type: str):
         # try:
         method_names = {
+            'Times': '_set_times',
             'Options': '_set_options',
             'Junction': '_generate_junctions',
             'Reservoir': '_generate_reservoirs',
@@ -223,6 +228,12 @@ class EPAnetModel:
         # except Exception as err:
         #     raise RuntimeError(
         #         'Error populating project from dictionaries: {}'.format(err))
+
+    def _set_times(self, component_type: str):
+        data = self.model[component_type]
+        self.generated_proj = epw.set_times(
+            self.generated_proj, data
+        )
 
     def _set_options(self, component_type: str):
         data = self.model[component_type]

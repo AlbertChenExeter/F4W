@@ -93,6 +93,36 @@ Options = NamedTuple('Options', [
 ])
 
 
+# Note all times in seconds
+Times = NamedTuple('Times', [
+    ('Duration', float),
+    ('HydraulicStep', float),
+    ('QualityStep', float),
+    ('PatternStep', float),
+    ('PatternStart', float),
+    ('ReportStep', float),
+    ('ReportStart', float),
+    ('RuleStep', float),
+    ('Statistic', float),
+    ('StartTime', float)
+])
+
+
+def get_times(epanet_proj) -> Times:
+    return Times(
+        Duration=en.gettimeparam(epanet_proj, en.DURATION),
+        HydraulicStep=en.gettimeparam(epanet_proj, en.HYDSTEP),
+        QualityStep=en.gettimeparam(epanet_proj, en.QUALSTEP),
+        PatternStep=en.gettimeparam(epanet_proj, en.PATTERNSTEP),
+        PatternStart=en.gettimeparam(epanet_proj, en.PATTERNSTART),
+        ReportStep=en.gettimeparam(epanet_proj, en.REPORTSTEP),
+        ReportStart=en.gettimeparam(epanet_proj, en.REPORTSTART),
+        RuleStep=en.gettimeparam(epanet_proj, en.RULESTEP),
+        Statistic=en.gettimeparam(epanet_proj, en.STATISTIC),
+        StartTime=en.gettimeparam(epanet_proj, en.STARTTIME),
+    )
+
+
 def get_options(epanet_proj) -> Options:
     quality_type, chem_name, chem_units, trace_node_index = en.getqualinfo(
         epanet_proj
