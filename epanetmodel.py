@@ -3,7 +3,7 @@ from typing import Optional
 
 import epanet_project_reader as epr
 import epanet_project_writer as epw
-from epanet_simulation import simulate, OutputsDynamic
+from epanet_simulation import simulate_df, simulate_rpt, OutputsDynamic
 
 
 class EPAnetModel:
@@ -13,6 +13,7 @@ class EPAnetModel:
         self.name = network_name
         self.inp_file = filename
         self.rpt_file = '{}/{}.rpt'.format(output_path, self.name)
+        self.out_file = '{}/{}.out'.format(output_path, self.name)
         self.model = {}
         self.inp_proj_result = None
         self.generated_proj_result = None
@@ -176,13 +177,16 @@ class EPAnetModel:
             method = getattr(self, method_name)
             return method(component_type)
 
-    def simulate_from_inp(self):
+    def simulate_from_inp(self, df_flag: bool):
         if self.inp_proj is None:
             raise RuntimeError('Error: No .inp to simulate')
         try:
             en.open(ph=self.inp_proj, inpFile=self.inp_file,
-                    rptFile=self.rpt_file, outFile='')
-            self.inp_proj_result = simulate(self.inp_proj)
+                    rptFile=self.rpt_file, outFile=self.out_file)
+            if df_flag:
+                self.inp_proj_result = simulate_df(self.inp_proj)
+            else:
+                self.inp_proj_result = simulate_rpt(self.inp_proj)
         except Exception as err:
             raise RuntimeError(
                 'Error running simulation from .inp file: {}'.format(err))

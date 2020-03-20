@@ -11,7 +11,20 @@ OutputsDynamic = NamedTuple('OutputsDynamic', [
 ])
 
 
-def simulate(epanet_proj) -> OutputsDynamic:
+def simulate_rpt(epanet_proj) -> None:
+    # Set to pressure driven model
+    en.setdemandmodel(ph=epanet_proj, type=en.PDA, pmin=0, 
+                      preq=0.1, pexp=0.5)
+    en.solveH(ph=epanet_proj)
+    en.solveQ(ph=epanet_proj)
+    en.setreport(ph=epanet_proj, format='SUMMARY YES')
+    en.setreport(ph=epanet_proj, format='NODES ALL')
+    en.setreport(ph=epanet_proj, format='LINKS ALL')
+    en.report(ph=epanet_proj)
+    return None
+
+
+def simulate_df(epanet_proj) -> OutputsDynamic:
     count = epr.get_component_count(epanet_proj)
 
     # Initialise results storage
@@ -23,6 +36,10 @@ def simulate(epanet_proj) -> OutputsDynamic:
     hydraulic_links = pd.DataFrame(columns=[
         'time', 'linkId', 'status', 'velocity', 'flow', 'pumpState'])
 
+    # Set to pressure driven model
+    en.setdemandmodel(ph=epanet_proj, type=en.PDA, pmin=0, 
+                      preq=0.1, pexp=0.5)
+    
     # Run hydraulic simulation
     en.openH(ph=epanet_proj)
     en.initH(ph=epanet_proj, initFlag=1)
