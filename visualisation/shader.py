@@ -1,8 +1,4 @@
-from OpenGL.GL import *
-from OpenGL.GLU import *
-from OpenGL.GL import shaders
-
-from texture import *
+from visualisation.texture import *
 
 class Shader:
     def __init__(self, vertexCode, pixelCode,attribs):
@@ -37,7 +33,6 @@ class Shader:
     def getUniform(self, label):
         return glGetUniformLocation(self.program, label)
 
-shader_lookup = {}
 
 #################################################################################################
 vs_pos = """
@@ -133,6 +128,7 @@ void main()
 """
 
 font = None
+shader_lookup = {}
 
 def Shader_Init():
     global shader_lookup

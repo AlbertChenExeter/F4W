@@ -1,28 +1,11 @@
-from OpenGL.GL import *
-from OpenGL.GLU import *
-from OpenGL.GL import shaders
-
-from texture import *
-from shader import *
-from vertexbuffer import *
-
-import numpy as np
-import glm
 import math
 
-class Colour:
-    def __init__(self,r,g,b,a=1.0):
-        self.r = r
-        self.g = g
-        self.b = b
-        self.a = a
+import glm
 
-class Rect:
-    def __init__(self,x,y,w,h):
-        self.x = x
-        self.y = y
-        self.w = w
-        self.h = h
+from visualisation.shader import *
+from visualisation.vertexbuffer import *
+from visualisation.colour import *
+from visualisation.rect import *
 
 class TextRenderer:
     def __init__(self):
@@ -118,5 +101,3 @@ class TextRenderer:
                 self.textBuffer.set(glm.vec3(currentX, currentY+size,0),glm.vec2(u,v+(1/16.0)), col )
 
                 currentX += (size+1)
-
-textRenderer = None

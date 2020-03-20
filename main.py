@@ -1,71 +1,34 @@
-import os
-import epanet.toolkit as en
-from epanetmodel import *
-from visualisationmodel import *
+import visualisation
+import visualisation.colour as COL
+import pygame
+from pygame.locals import *
 
-SCREEN_SIZE = (1600, 900)
+from visualisationmodel import *
+from epanetmodel import *
+
 
 from OpenGL.GLUT import *
 from OpenGL.GL import *
 from OpenGL.GL import shaders
 import numpy as np
 
-import glm
-import time
 
-import pygame
-from pygame.locals import *
+SCREEN_SIZE = (1600, 900)
+
+import glm
 
 from timer import *
 
 rTime = Timer();
 
-from shader import *
-from texture import *
-import textrenderer as TR
-
-shaderProgram = None
-
-
-
-def visualisationInit():
-    Shader_Init()
-    TR.textRenderer = TR.TextRenderer();
-
 current_model = None
-
-def drawText(x, y,size, text):
-    font = pygame.font.Font(None, size)
-
-    temp_str = ''
-
-    for ch in text:
-        if ch == '\n':
-            ##do stuff
-            position = (x, y, 0)
-            textSurface = font.render(temp_str, True, (255, 255, 255, 255), (0, 0, 0, 0))
-            textData = pygame.image.tostring(textSurface, "RGBA", True)
-            glRasterPos3d(*position)
-            glDrawPixels(textSurface.get_width(), textSurface.get_height(), GL_RGBA, GL_UNSIGNED_BYTE, textData)
-            y -= size
-            temp_str = ''
-        else:
-            temp_str += ch
-
-    if len(temp_str) > 0:
-        position = (x, y, 0)
-        textSurface = font.render(temp_str, True, (255, 255, 255, 255), (0, 0, 0, 0))
-        textData = pygame.image.tostring(textSurface, "RGBA", True)
-        glRasterPos3d(*position)
-        glDrawPixels(textSurface.get_width(), textSurface.get_height(), GL_RGBA, GL_UNSIGNED_BYTE, textData)
-
 
 def main():
     count = 0
     pygame.init()
     screen = pygame.display.set_mode(SCREEN_SIZE, HWSURFACE | OPENGL | DOUBLEBUF)
 
-    visualisationInit()
+    visualisation.startUp()
 
     ##load model
     current_model = EPAnetModel('inputs/WIS309_names_shortened.inp')
@@ -80,14 +43,7 @@ def main():
     offsetX = 0
     offsetY = 0
 
-    TR.textRenderer.onFrameStart()
-
-    TR.textRenderer.textBuffer.set(glm.vec3(0, 450, 0), glm.vec2(0, 0), TR.Colour(1, 0, 0, 1))
-    TR.textRenderer.textBuffer.set(glm.vec3(100, 450, 0), glm.vec2(1, 0), TR.Colour(0, 1, 0, 1))
-    TR.textRenderer.textBuffer.set(glm.vec3(100, 550, 0), glm.vec2(1, 1), TR.Colour(0, 0, 1, 1))
-
-    ##textrenderer.textRenderer.addText(800, 450, 40, "testing TESTING 123")
-    TR.textRenderer.textBuffer.commit()
+    visualisation.TextRender.onFrameStart()
 
     while True:
 
@@ -115,16 +71,17 @@ def main():
 
 
         visualisationModel.draw(SCREEN_SIZE)
-        TR.textRenderer.onFrameStart()
+        visualisation.TextRender.onFrameStart()
 
-        TR.textRenderer.addText(10,850,16, current_model.ToString() )
+        visualisation.TextRender.addText(10,850,16, current_model.ToString() )
 
         rTime.addFrame()
 
-        TR.textRenderer.addText(1600, 850, 16, str(round(rTime.get()*1000.0,2)),'right')
+        visualisation.TextRender.addText(1600, 850, 16, str(round(rTime.get()*1000.0,2)),'right')
 
-        TR.textRenderer.onFrameEnd()
-            # Show the screen
+        visualisation.TextRender.onFrameEnd()
+
+
         pygame.display.flip()
 
 if __name__ == "__main__":

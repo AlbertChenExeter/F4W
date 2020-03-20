@@ -1,18 +1,7 @@
-from epanetmodel import *
-
-from OpenGL.GL import *
-from OpenGL.GLU import *
-from OpenGL.GL import shaders
-
-from shader import *
-from vertexbuffer import *
-
-import numpy as np
-import glm
-
 from main import *
 
-import textrenderer as TR
+import visualisation
+from visualisation.colour import *
 angle = 0
 
 class Vector3:
@@ -62,23 +51,23 @@ class VisualisationModel:
 
         self.scale = self.scale / 1.0
 
-        self.vertexbuffer = VertexBuffer_POS_COL()
+        self.vertexbuffer = visualisation.vertexbuffer.VertexBuffer_POS_COL()
 
         self.primCount = 0
 
         screen_res = (1600,900)
 
         link_cols = {
-            'CheckValvePipe': TR.Colour(1.0, 1.0, 0.0),
-            'Pump': TR.Colour(1.0, 0.0, 1.0),
-            'PRValve': TR.Colour(1.0, 1.0, 1.0),
-            'PSValve': TR.Colour(1.0, 1.0, 1.0),
-            'PBValve': TR.Colour(1.0, 1.0, 1.0),
-            'FCValve': TR.Colour(1.0, 1.0, 1.0),
-            'TCValve': TR.Colour(1.0, 1.0, 1.0),
-            'GPValve': TR.Colour(1.0, 1.0, 1.0),
-            'Pipe': TR.Colour(1.0, 0.0, 0.0),
-            'dummy': TR.Colour(0.0, 0.0, 0.0)
+            'CheckValvePipe': Colour(1.0, 1.0, 0.0),
+            'Pump': Colour(1.0, 0.0, 1.0),
+            'PRValve': Colour(1.0, 1.0, 1.0),
+            'PSValve': Colour(1.0, 1.0, 1.0),
+            'PBValve': Colour(1.0, 1.0, 1.0),
+            'FCValve': Colour(1.0, 1.0, 1.0),
+            'TCValve': Colour(1.0, 1.0, 1.0),
+            'GPValve': Colour(1.0, 1.0, 1.0),
+            'Pipe': Colour(1.0, 0.0, 0.0),
+            'dummy': Colour(0.0, 0.0, 0.0)
         }
 
         for link_type in link_types:
@@ -111,14 +100,14 @@ class VisualisationModel:
 
 
         global angle
-        angle += 0.025
+        angle += 0.0125
 
         trans = glm.mat4(1.0)
         trans = glm.ortho(0,1600,0,900) *glm.translate(trans, glm.vec3(800,450,0))* glm.rotate(trans,angle, glm.vec3(0,0,1))* glm.translate(trans, glm.vec3(-800,-450,0))
         ##trans = glm.mat4(1.0)
 
-        global shader_lookup
-        currentShader = shader_lookup['pos_col']
+
+        currentShader = visualisation.shader.shader_lookup['pos_col']
         uniTrans = currentShader.getUniform('projection')
 
         glUseProgram(currentShader.program)
