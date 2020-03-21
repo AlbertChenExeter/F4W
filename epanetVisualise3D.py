@@ -49,6 +49,8 @@ class EpanetVisualise3D (epanetvisualisation_base):
         ##put model into xz plane (i.e. floor)
         junction_lookup = {}
         random.seed(0)
+
+        scale = 2000
         for link_type in epanetmodel.link_types:
             label = epanetmodel.link_types[link_type]
             if label in epamodel.model:
@@ -70,12 +72,11 @@ class EpanetVisualise3D (epanetvisualisation_base):
                         z = 0
 
                     v0 = glm.vec3(x, y, z)
-                    v0 -= self.min
+                    v0 -= self.min +self.model_range/2
                     v0 /= self.model_range
 
-
-                    v0 *= 1000
-                    v0 -= glm.vec3(500,500,0)
+                    v0 *= glm.normalize(self.model_range) * scale
+                    ##v0 -= glm.vec3(scale/2,scale/2,0)
 
                     self.pipebuffer.set(glm.vec3(v0.x, 0, v0.y), col)
 
@@ -90,12 +91,12 @@ class EpanetVisualise3D (epanetvisualisation_base):
                         z = 0
 
                     v1 = glm.vec3(x, y, z)
-                    v1 -= self.min
+                    v1 -= self.min +self.model_range/2
                     v1 /= self.model_range
 
-                    v1 *= 1000
+                    v1 *= glm.normalize(self.model_range) * scale
 
-                    v1 -= glm.vec3(500,500,0)
+                    ##v1 -= glm.vec3(scale/2,scale/2,0)
 
                     self.pipebuffer.set(glm.vec3(v1.x, 0, v1.y), col)
 
@@ -115,8 +116,15 @@ class EpanetVisualise3D (epanetvisualisation_base):
 
         ##add a grid to see what things look like
 
-        self.min = glm.vec3(-500,-500,-500)
-        self.max = glm.vec3( 500, 500, 500)
+        n = glm.normalize(self.model_range)
+
+        self.min = glm.vec3(-scale/2,-scale/2,-scale/2)
+        self.min.x *= n.x
+        self.min.z *= n.y
+
+        self.max = glm.vec3( scale/2, scale/2, scale/2)
+        self.max.x *= n.x
+        self.max.z *= n.y
 
         self.model_range.x = self.max.x - self.min.x
         self.model_range.y = self.max.y - self.min.y
@@ -145,6 +153,9 @@ class EpanetVisualise3D (epanetvisualisation_base):
         ##add the last line to close the grid
         self.gridbuffer.set(glm.vec3(self.min.x, 0, self.max.z), col)
         self.gridbuffer.set(glm.vec3(self.max.x, 0, self.max.z), col)
+
+        self.gridbuffer.set(glm.vec3(0, 0, 0), col)
+        self.gridbuffer.set(glm.vec3(0, 100, 0), col)
 
         self.pipebuffer.commit()
         self.junctionbuffer.commit()
@@ -223,18 +234,18 @@ class EpanetVisualise3D (epanetvisualisation_base):
         origin.y = 0
         origin.z = self.offsetZ
 
-        model = glm.translate(glm.mat4(1.0),-origin)
+        mirror = glm.mat4(1)
+        mirror[2][2] = -1
+        model = glm.translate(glm.mat4(1.0),-origin) * mirror
 
         eye = glm.vec3()
         eye.x = origin.x + (math.cos(degreesToRadians(self.heading)) * (self.zoom * math.cos(degreesToRadians(self.elevation))))
         eye.z = origin.z + (math.sin(degreesToRadians(self.heading)) * (self.zoom * math.cos(degreesToRadians(self.elevation))))
         eye.y = (self.zoom * math.sin(degreesToRadians(self.elevation)))
 
-
-
         view = glm.lookAt(eye, origin, glm.vec3(0,1,0))
 
-        proj = glm.perspectiveFov(degreesToRadians(self.fov),screen_res[0],screen_res[1],1, 1000.0)
+        proj = glm.perspectiveFovRH(degreesToRadians(self.fov),screen_res[0],screen_res[1],1, 1000.0)
 
 
         currentShader = visualisation.shader.shader_lookup['pos_col']
