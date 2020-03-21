@@ -74,8 +74,8 @@ class EpanetVisualise3D (epanetvisualisation_base):
                     v0 /= self.model_range
 
 
-                    v0 *= 200
-                    v0 -= glm.vec3(100,100,0)
+                    v0 *= 1000
+                    v0 -= glm.vec3(500,500,0)
 
                     self.pipebuffer.set(glm.vec3(v0.x, 0, v0.y), col)
 
@@ -93,9 +93,9 @@ class EpanetVisualise3D (epanetvisualisation_base):
                     v1 -= self.min
                     v1 /= self.model_range
 
-                    v1 *= 200
+                    v1 *= 1000
 
-                    v1 -= glm.vec3(100,100,0)
+                    v1 -= glm.vec3(500,500,0)
 
                     self.pipebuffer.set(glm.vec3(v1.x, 0, v1.y), col)
 
@@ -103,20 +103,20 @@ class EpanetVisualise3D (epanetvisualisation_base):
 
                     if data['start'] not in junction_lookup:
                         self.junctionbuffer.set(glm.vec3(v0.x, 0, v0.y), alt_col)
-                        self.junctionbuffer.set(glm.vec3(v0.x, 1, v0.y), alt_col)
+                        self.junctionbuffer.set(glm.vec3(v0.x, 5, v0.y), alt_col)
 
                         junction_lookup[data['start']] = True
 
                     if data['end'] not in junction_lookup:
                         self.junctionbuffer.set(glm.vec3(v1.x, 0, v1.y), alt_col)
-                        self.junctionbuffer.set(glm.vec3(v1.x, 1, v1.y), alt_col)
+                        self.junctionbuffer.set(glm.vec3(v1.x, 5, v1.y), alt_col)
 
                         junction_lookup[data['end']] = True
 
         ##add a grid to see what things look like
 
-        self.min = glm.vec3(-100,-100,-100)
-        self.max = glm.vec3( 100, 100, 100)
+        self.min = glm.vec3(-500,-500,-500)
+        self.max = glm.vec3( 500, 500, 500)
 
         self.model_range.x = self.max.x - self.min.x
         self.model_range.y = self.max.y - self.min.y
@@ -141,6 +141,10 @@ class EpanetVisualise3D (epanetvisualisation_base):
 
                 self.gridbuffer.set(glm.vec3(x, 0, z + stepZ), col)
                 self.gridbuffer.set(glm.vec3(x, 0, z + stepZ), col)
+
+        ##add the last line to close the grid
+        self.gridbuffer.set(glm.vec3(self.min.x, 0, self.max.z), col)
+        self.gridbuffer.set(glm.vec3(self.max.x, 0, self.max.z), col)
 
         self.pipebuffer.commit()
         self.junctionbuffer.commit()
@@ -230,7 +234,7 @@ class EpanetVisualise3D (epanetvisualisation_base):
 
         view = glm.lookAt(eye, origin, glm.vec3(0,1,0))
 
-        proj = glm.perspectiveFov(degreesToRadians(self.fov),screen_res[0],screen_res[1],1.0, 1000.0)
+        proj = glm.perspectiveFov(degreesToRadians(self.fov),screen_res[0],screen_res[1],1, 1000.0)
 
 
         currentShader = visualisation.shader.shader_lookup['pos_col']

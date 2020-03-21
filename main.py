@@ -7,6 +7,7 @@ from visualisationmodel import *
 from epanetmodel import *
 from epanetVisualise2D import *
 from epanetVisualise3D import *
+from epanetVisualiseFPS3D import *
 
 from OpenGL.GLUT import *
 from OpenGL.GL import *
@@ -37,8 +38,9 @@ def main():
 
     ##no! current_model.simulate()
 
-    ##visualisationModel = EpanetVisualise2D(current_model)
-    visualisationModel = EpanetVisualise3D(current_model)
+    visualisationModel = EpanetVisualise2D(current_model)
+    ##visualisationModel = EpanetVisualise3D(current_model)
+    visualisationModel = EpanetVisualiseFPS3D(current_model)
 
 
     visualisation.TextRender.onFrameStart()
