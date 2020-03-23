@@ -102,9 +102,9 @@ class EpanetVisualiseFPS3D (EpanetVisualise3D):
 
         origin = glm.vec3(0,0,0)
 
-        origin.x = self.position.x + (math.cos(degreesToRadians(self.heading))) ##* (self.zoom * math.cos(degreesToRadians(self.elevation))))
+        origin.x = self.position.x + (math.cos(degreesToRadians(self.heading))) * (math.cos(degreesToRadians(self.elevation)))
         origin.y = self.position.y - 1 * math.sin(degreesToRadians(self.elevation))
-        origin.z = self.position.z + (math.sin(degreesToRadians(self.heading))) ##* (self.zoom * math.cos(degreesToRadians(self.elevation))))
+        origin.z = self.position.z + (math.sin(degreesToRadians(self.heading))) * (math.cos(degreesToRadians(self.elevation)))
 
         mirror = glm.mat4(1)
         mirror[2][2] = -1
