@@ -34,14 +34,14 @@ def main():
     visualisation.startUp()
 
     # load model
-    epanet_inp_file = 'inputs/WIS309_names_shortened.inp'
-    # epanet_inp_file = 'inputs/d-town.inp'
+    ##epanet_inp_file = 'inputs/WIS309_names_shortened.inp'
+    epanet_inp_file = 'inputs/d-town.inp'
     # epanet_inp_file = 'inputs/net1.inp'
     network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
     current_model = EPAnetModel(network_name, epanet_inp_file)
 
     ##no!
-    current_model.simulate()
+    ##current_model.simulate()
 
     ##visualisationModel = EpanetVisualise2D(current_model)
     visualisationModel = EpanetViewSim2D(current_model)
@@ -62,7 +62,8 @@ def main():
         visualisationModel.update()
 
         # Clear the screen, and z-buffer
-        glClearColor(0.5,0.5,0.2,1)
+        ##glClearColor(0.5,0.5,0.2,1)
+        glClearColor(0.0, 0.0, 0.0, 1)
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glViewport(0, 0, SCREEN_SIZE[0], SCREEN_SIZE[1])
 
