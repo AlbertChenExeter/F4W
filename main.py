@@ -8,6 +8,7 @@ from epanetmodel import *
 from epanetVisualise2D import *
 from epanetVisualise3D import *
 from epanetVisualiseFPS3D import *
+from viewSimulation2D import *
 
 from OpenGL.GLUT import *
 from OpenGL.GL import *
@@ -32,15 +33,17 @@ def main():
     visualisation.startUp()
 
     ##load model
-    current_model = EPAnetModel('inputs/WIS309_names_shortened.inp')
-    ##current_model = EPAnetModel('inputs/d-town.inp')
+    ##current_model = EPAnetModel('inputs/WIS309_names_shortened.inp')
+    current_model = EPAnetModel('inputs/d-town.inp')
     ##current_model = EPAnetModel('inputs/net1.inp')
 
-    ##no! current_model.simulate()
+    ##no!
+    current_model.simulate()
 
-    visualisationModel = EpanetVisualise2D(current_model)
+    ##visualisationModel = EpanetVisualise2D(current_model)
+    visualisationModel = EpanetViewSim2D(current_model)
     ##visualisationModel = EpanetVisualise3D(current_model)
-    visualisationModel = EpanetVisualiseFPS3D(current_model)
+    ##visualisationModel = EpanetVisualiseFPS3D(current_model)
 
 
     visualisation.TextRender.onFrameStart()
@@ -56,7 +59,7 @@ def main():
         visualisationModel.update()
 
         # Clear the screen, and z-buffer
-        glClearColor(0,0,0,1)
+        glClearColor(0.5,0.5,0.2,1)
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glViewport(0, 0, SCREEN_SIZE[0], SCREEN_SIZE[1])
 

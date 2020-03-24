@@ -72,19 +72,20 @@ class EpanetVisualise2D (epanetvisualisation_base):
 
         col = Colour(1, 1, 0)
 
-        for y in numpy.arange(self.min.y, self.max.y, stepY):
-            for x in numpy.arange(self.min.x, self.max.x, stepX):
-                self.vertexbuffer.set(glm.vec3(x, y, 0), col)
-                self.vertexbuffer.set(glm.vec3(x + stepX, y, 0), col)
+        if False:
+            for y in numpy.arange(self.min.y, self.max.y, stepY):
+                for x in numpy.arange(self.min.x, self.max.x, stepX):
+                    self.vertexbuffer.set(glm.vec3(x, y, 0), col)
+                    self.vertexbuffer.set(glm.vec3(x + stepX, y, 0), col)
 
-                self.vertexbuffer.set(glm.vec3(x, y, 0), col)
-                self.vertexbuffer.set(glm.vec3(x, y + stepY, 0), col)
+                    self.vertexbuffer.set(glm.vec3(x, y, 0), col)
+                    self.vertexbuffer.set(glm.vec3(x, y + stepY, 0), col)
 
-                self.vertexbuffer.set(glm.vec3(x + stepX, y, 0), col)
-                self.vertexbuffer.set(glm.vec3(x + stepX, y + stepY, 0), col)
+                    self.vertexbuffer.set(glm.vec3(x + stepX, y, 0), col)
+                    self.vertexbuffer.set(glm.vec3(x + stepX, y + stepY, 0), col)
 
-                self.vertexbuffer.set(glm.vec3(x, y + stepY, 0), col)
-                self.vertexbuffer.set(glm.vec3(x, y + stepY, 0), col)
+                    self.vertexbuffer.set(glm.vec3(x, y + stepY, 0), col)
+                    self.vertexbuffer.set(glm.vec3(x, y + stepY, 0), col)
 
         self.vertexbuffer.commit()
 
@@ -110,8 +111,10 @@ class EpanetVisualise2D (epanetvisualisation_base):
 
     def draw(self, screen_res):
 
+        scale = glm.mat4(1)
+        scale = glm.scale(scale,glm.vec3(800/self.scale, 800/self.scale,1))
         trans = glm.mat4(1.0)
-        trans = glm.ortho(0,screen_res[0],0,screen_res[1]) * glm.scale(trans,glm.vec3(screen_res[0]/self.scale, screen_res[1]/self.scale,1)) * glm.translate(trans, glm.vec3(-self.min.x,-self.min.y,0))
+        trans = glm.ortho(0,screen_res[0],0,screen_res[1]) * scale * glm.translate(trans, glm.vec3(-self.min.x + (self.model_range.x/2),-self.min.y + (self.model_range.y/4),0))
 
 
         currentShader = visualisation.shader.shader_lookup['pos_col']
