@@ -2,101 +2,114 @@ from epanetmodel import *
 from OpenGL.GL import *
 from OpenGL.GLU import *
 from epanet_project_reader import NODE_TYPES, LINK_TYPES
+from main import *
+import glm
+import numpy
 
-class Vector3:
-    def __init__(self, x, y,z):
-        self.x = x
-        self.y = y
-        self.z = z
+import visualisation
+from visualisation.colour import *
+
+import random
+angle = 0
 
 class VisualisationModel:
     def __init__(self,epamodel):
-        self.max = Vector3(float('-inf'), float('-inf'), float('-inf'))
-        self.min = Vector3(float('inf'), float('inf'), float('inf'))
+        self.vertexbuffer = visualisation.vertexbuffer.VertexBuffer_POS_COL()
 
-        type = NODE_TYPES[0]
-        for node_index in epamodel.model[type]:
-            coord = epamodel.model['coordinates'][node_index]
-            junction = epamodel.model[type][node_index]
+        self.primCount = 0
 
-            if coord['x'] > self.max.x:
-                self.max.x = coord['x']
+        screen_res = (1600,900)
 
-            if coord['x'] < self.min.x:
-                self.min.x = coord['x']
+        link_cols = {
+            'CheckValvePipe': Colour(1.0, 1.0, 0.0),
+            'Pump': Colour(1.0, 0.0, 1.0),
+            'PRValve': Colour(1.0, 1.0, 1.0),
+            'PSValve': Colour(1.0, 1.0, 1.0),
+            'PBValve': Colour(1.0, 1.0, 1.0),
+            'FCValve': Colour(1.0, 1.0, 1.0),
+            'TCValve': Colour(1.0, 1.0, 1.0),
+            'GPValve': Colour(1.0, 1.0, 1.0),
+            'Pipe': Colour(1.0, 0.0, 0.0),
+            'dummy': Colour(0.0, 0.0, 0.0)
+        }
 
-            if coord['y'] > self.max.y:
-                self.max.y = coord['y']
-
-            if coord['y'] < self.min.y:
-                self.min.y = coord['y']
-
-            if junction['Elevation'] > self.max.z:
-                self.max.z = junction['Elevation']
-
-            if junction['Elevation'] < self.min.z:
-                self.min.z = junction['Elevation']
-
-        self.model_range = Vector3(0, 0, 0)
-
-        self.model_range.x = self.max.x - self.min.x
-        self.model_range.y = self.max.y - self.min.y
-        self.model_range.z = self.max.z - self.min.z
-
-        self.scale = self.model_range.x
-
-        if self.model_range.y > self.scale:
-            self.scale = self.model_range.y
-
-        self.scale = self.scale / 1.0
-
-        self.drawmodel = {}
-
+        random.seed(0)
         for link_type in LINK_TYPES:
             label = LINK_TYPES[link_type]
             if label in epamodel.model:
                 for link_index in epamodel.model[label]:
 
-                    if label not in self.drawmodel:
-                        self.drawmodel[label] = []
-
                     data = epamodel.model[label][link_index]
 
+                    col = Colour(random.random(),random.random(),random.random())
+
                     c0 = epamodel.model['coordinates'][data['StartNodeIndex']]
+                    x = c0['x']
+                    y = c0['y']
+
+                    try:
+                        j0 = epamodel.model['Junction'][data['StartNodeIndex']]
+                        z = j0['elevation']
+                    except:
+                        z = 0
+
+                    self.vertexbuffer.set( glm.vec3(x,y,0),col)
+
                     c1 = epamodel.model['coordinates'][data['EndNodeIndex']]
+                    x = c1['x']
+                    y = c1['y']
 
-                    self.drawmodel[label].append((c0['x'], c0['y']))
-                    self.drawmodel[label].append((c1['x'], c1['y']))
+                    try:
+                        j1 = epamodel.model['Junction'][data['EndNodeIndex']]
+                        z = j1['elevation']
+                    except:
+                        z = 0
 
-    def draw(self, screen_res):
-        link_cols = {
-            'CheckValvePipe': (1.0, 1.0, 0.0),
+                    self.vertexbuffer.set( glm.vec3(x,y,0),col)
 
-            'Pump': (1.0, 0.0, 1.0),
-            'PRValve': (1.0, 1.0, 1.0),
-            'PSValve': (1.0, 1.0, 1.0),
-            'PBValve': (1.0, 1.0, 1.0),
-            'FCValve': (1.0, 1.0, 1.0),
-            'TCValve': (1.0, 1.0, 1.0),
-            'GPValve': (1.0, 1.0, 1.0),
-            'Pipe': (1.0, 0.0, 0.0),
-            'dummy': (0.0, 0.0, 0.0)
-        }
+                    self.primCount += 1
 
-        glLineWidth(2.0)
-        glBegin(GL_LINES)
+        ##add a grid to see what things look like
 
-        for key in link_cols:
-        ##for key in self.drawmodel:
-            col = link_cols[key]
-            glColor3f(col[0], col[1], col[2])
+        stepX = self.model_range.x/10.0
+        stepY = self.model_range.y/10.0
 
-            if key in self.drawmodel:
-                for vert in self.drawmodel[key]:
-                    x = ((vert[0] - self.min.x) / self.scale) * screen_res[0]
-                    y = ((vert[1] - self.min.y) / self.scale) * screen_res[1]
-                    glVertex3f(x, y, 0)
+        col = Colour(1,1,0)
 
-        glEnd()
+        for y in numpy.arange(self.min.y, self.max.y, stepY):
+            for x in numpy.arange(self.min.x, self.max.x, stepX):
+                self.vertexbuffer.set(glm.vec3(x,y,0), col)
+                self.vertexbuffer.set(glm.vec3(x+stepX, y, 0), col)
 
-        glDrawArrays(GL_TRIANGLES, 0, 0);
+                self.vertexbuffer.set(glm.vec3(x, y, 0), col)
+                self.vertexbuffer.set(glm.vec3(x, y+stepY, 0), col)
+
+                self.vertexbuffer.set(glm.vec3(x + stepX, y, 0), col)
+                self.vertexbuffer.set(glm.vec3(x + stepX, y + stepY, 0), col)
+
+                self.vertexbuffer.set(glm.vec3(x, y + stepY, 0), col)
+                self.vertexbuffer.set(glm.vec3(x, y + stepY, 0), col)
+
+        self.vertexbuffer.commit()
+
+    def draw(self,screen_res):
+
+        global angle
+        ##angle += 0.0125
+
+        ##put world space geometry into ortho space
+        trans = glm.mat4(1.0)
+        trans = glm.ortho(0,1600,0,900) * glm.scale(trans,glm.vec3(screen_res[0]/self.scale, screen_res[1]/self.scale,1)) * glm.translate(trans, glm.vec3(-self.min.x,-self.min.y,0))
+        ##trans = glm.mat4(1.0)
+
+
+        currentShader = visualisation.shader.shader_lookup['pos_col']
+        uniTrans = currentShader.getUniform('projection')
+
+        glUseProgram(currentShader.program)
+        glUniformMatrix4fv(uniTrans, 1, GL_FALSE, glm.value_ptr(trans))
+        glLineWidth(1.0)
+        self.vertexbuffer.draw(currentShader)
+        glDrawArrays(GL_LINES, 0, self.vertexbuffer.vertCount())
+
+        glUseProgram(0)
