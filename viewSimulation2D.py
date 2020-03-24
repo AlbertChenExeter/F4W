@@ -5,6 +5,7 @@ import glm
 import numpy
 import random
 import epanetmodel
+import epanet_project_reader as epr
 
 from OpenGL.GL import *
 import numpy as np
@@ -41,8 +42,8 @@ class EpanetViewSim2D (epanetvisualisation_base):
         }
 
         random.seed(0)
-        for link_type in epanetmodel.link_types:
-            label = epanetmodel.link_types[link_type]
+        for link_type in epr.LINK_TYPES:
+            label = epr.LINK_TYPES[link_type]
             if label in epamodel.model:
                 for link_index in epamodel.model[label]:
 
@@ -51,24 +52,24 @@ class EpanetViewSim2D (epanetvisualisation_base):
                     ##col = Colour(random.random(), random.random(), random.random())
                     col = Colour(1,0,0)
 
-                    c0 = epamodel.model['coordinates'][data['start']]
+                    c0 = epamodel.model['coordinates'][data['StartNodeIndex']]
                     x = c0['x']
                     y = c0['y']
 
                     try:
-                        j0 = epamodel.model['Junction'][data['start']]
+                        j0 = epamodel.model['Junction'][data['StartNodeIndex']]
                         z = j0['elevation']
                     except:
                         z = 0
 
                     self.linkbuffer.set(glm.vec3(x, y, 0), col)
 
-                    c1 = epamodel.model['coordinates'][data['end']]
+                    c1 = epamodel.model['coordinates'][data['EndNodeIndex']]
                     x = c1['x']
                     y = c1['y']
 
                     try:
-                        j1 = epamodel.model['Junction'][data['end']]
+                        j1 = epamodel.model['Junction'][data['EndNodeIndex']]
                         z = j1['elevation']
                     except:
                         z = 0
@@ -104,6 +105,8 @@ class EpanetViewSim2D (epanetvisualisation_base):
     def buildNodeBuffer(self, index):
 
         frame = None
+
+        return
 
         if self.simulationLabel == 'quality':
             self.currentSimulationLabel = list(self.epamodel.quality_node_dictionary.keys())[index]
@@ -191,6 +194,7 @@ class EpanetViewSim2D (epanetvisualisation_base):
         if keys[pygame.K_DOWN]:
             offsetY += 1
 
+        return
         key_count = 0
         if self.simulationLabel == 'quality':
             key_count = len(self.epamodel.quality_node_dictionary.keys())
@@ -219,6 +223,7 @@ class EpanetViewSim2D (epanetvisualisation_base):
         self.linkbuffer.draw(currentShader)
         glDrawArrays(GL_LINES, 0, self.linkbuffer.vertCount())
 
+        return
         self.nodebuffer.draw(currentShader)
         glDrawArrays(GL_TRIANGLES, 0, self.nodebuffer.vertCount())
 
