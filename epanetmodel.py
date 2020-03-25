@@ -1,9 +1,19 @@
 import epanet.toolkit as en
 from typing import Optional
+from enum import Enum
 
 import epanet_project_reader as epr
 import epanet_project_writer as epw
 from epanet_simulation import simulate_df, simulate_rpt, OutputsDynamic
+import epanet_simulation as es
+
+
+class SimStatus(Enum):
+    none = 'none'
+    initialised = 'initialised'
+    started = 'started'
+    finished = 'finished'
+    closed = 'closed'
 
 
 class EPAnetModel:
@@ -18,6 +28,9 @@ class EPAnetModel:
         self.inp_proj_result = None
         self.generated_proj_result = None
         self.inp_proj = None
+        self.inp_proj_hyd_status = SimStatus.none
+        self.inp_proj_hyd_results = {}
+        self.inp_proj_qual_status = SimStatus.none
         self.generated_proj = None
         if filename:
             self._load_model_from_inp()
@@ -177,6 +190,55 @@ class EPAnetModel:
             method = getattr(self, method_name)
             return method(component_type)
 
+    def init_hyd_from_inp(self):
+        if self.inp_proj is None:
+            raise RuntimeError('Error: No .inp to initialise')
+        [self.inp_proj,
+         self.inp_proj_count,
+         hydraulic_node_dict,
+         hydraulic_link_dict,
+         simulation_ranges
+         ] = es.initialise_hyd_simulation(self.inp_proj)
+        self.inp_proj_hyd_status = SimStatus.initialised
+        self.inp_proj_result = OutputsDynamic(
+            hydraulic_node_dict, {}, hydraulic_link_dict, {},
+            simulation_ranges)
+
+    def close_hyd_from_inp(self):
+        if self.inp_proj_hyd_status in [SimStatus.none, SimStatus.closed]:
+            raise RuntimeError('Error: No hydraulic simulation to close')
+        self.inp_proj = es.finish_hyd_simulation(self.inp_proj)
+        self.inp_proj_hyd_status = SimStatus.closed
+
+    def simulate_hyd_step_from_inp(self):
+        if self.inp_proj_hyd_status == SimStatus.none:
+            raise RuntimeError('Error: Hydraulic simulation not initialised. '
+                               'Use init_hyd_from_inp()')
+        if self.inp_proj_hyd_status in [SimStatus.finished, SimStatus.closed]:
+            raise RuntimeError('Error: Hydraulic simulation already finished '
+                               'and/or closed')
+        [self.inp_proj,
+         self.inp_proj_t,
+         hydraulic_node_dict,
+         hydraulic_link_dict,
+         simulation_ranges
+         ] = es.simulate_hyd_step(
+            self.inp_proj,
+            self.inp_proj_count,
+            self.inp_proj_result.HydraulicNodes,
+            self.inp_proj_result.HydraulicLinks,
+            self.inp_proj_result.Ranges
+        )
+        self.inp_proj_result = OutputsDynamic(
+            HydraulicNodes=hydraulic_node_dict,
+            HydraulicLinks=hydraulic_link_dict,
+            QualityNodes={}, QualityLinks={}, Ranges=simulation_ranges
+        )
+        if self.inp_proj_t <= 0:
+            self.inp_proj_hyd_status = SimStatus.finished
+        else:
+            self.inp_proj_hyd_status = SimStatus.started
+
     def simulate_from_inp(self, df_flag: bool):
         if self.inp_proj is None:
             raise RuntimeError('Error: No .inp to simulate')
@@ -190,7 +252,8 @@ class EPAnetModel:
                 else:
                     self.inp_proj_result = simulate_rpt(self.inp_proj)
             except Exception as err:
-                raise RuntimeError('Error running simulation from .inp file: {}'.format(err))
+                raise RuntimeError(
+                    'Error running simulation from .inp file: {}'.format(err))
         else:
             en.open(ph=self.inp_proj, inpFile=self.inp_file,
                     rptFile=self.rpt_file, outFile=self.out_file)
