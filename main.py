@@ -34,12 +34,13 @@ def main():
     visualisation.startUp()
 
     # load model
-    ##epanet_inp_file = 'inputs/WIS309_names_shortened.inp'
+    #epanet_inp_file = 'inputs/WIS309_names_shortened.inp'
     epanet_inp_file = 'inputs/d-town.inp'
     # epanet_inp_file = 'inputs/net1.inp'
     network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
     current_model = EPAnetModel(network_name, epanet_inp_file)
 
+    current_model.simulate_from_inp(True)
     ##no!
     ##current_model.simulate()
 

@@ -188,8 +188,7 @@ class EPAnetModel:
             else:
                 self.inp_proj_result = simulate_rpt(self.inp_proj)
         except Exception as err:
-            raise RuntimeError(
-                'Error running simulation from .inp file: {}'.format(err))
+            raise RuntimeError('Error running simulation from .inp file: {}'.format(err))
 
     def simulate_from_generated_model(self) -> OutputsDynamic:
         self._populate_project()
