@@ -20,6 +20,8 @@ import numpy as np
 import glm
 
 from timer import *
+import copy
+from debugmenu import *
 
 rTime = Timer()
 
@@ -54,6 +56,10 @@ def main():
 
     visualisation.TextRender.onFrameStart()
 
+    debug_mode = False
+    old_key_state = None
+
+    current_menu = DebugMenu
     while True:
 
         for event in pygame.event.get():
@@ -75,7 +81,48 @@ def main():
 
         rTime.addFrame()
 
-        visualisation.TextRender.addText(1600, 850, 16, str(round(rTime.get()*1000.0,2)),'right')
+        visualisation.TextRender.addText(1600, 850, 16, str(round(rTime.get()*1000.0,0)),'right')
+
+
+        keys = pygame.key.get_pressed()  # checking pressed keys
+
+        current_input = {}
+
+        if old_key_state != None:
+            if (keys[pygame.K_KP_MINUS] is 1) and (old_key_state[pygame.K_KP_MINUS] is 0):
+                debug_mode = not debug_mode
+
+            if keys[pygame.K_LEFT]:
+                current_input['key'] = 'left'
+                current_input['held'] = old_key_state[pygame.K_LEFT] is 1
+
+            if keys[pygame.K_RIGHT]:
+                current_input['key'] = 'right'
+                current_input['held'] = old_key_state[pygame.K_RIGHT] is 1
+
+            if keys[pygame.K_UP]:
+                current_input['key'] = 'up'
+                current_input['held'] = old_key_state[pygame.K_UP] is 1
+
+            if keys[pygame.K_DOWN]:
+                current_input['key'] = 'down'
+                current_input['held'] = old_key_state[pygame.K_DOWN] is 1
+
+            if keys[pygame.K_RETURN]:
+                current_input['key'] = 'select'
+                current_input['held'] = old_key_state[pygame.K_RETURN] is 1
+
+            if keys[pygame.K_BACKSPACE]:
+                current_input['key'] = 'cancel'
+                current_input['held'] = old_key_state[pygame.K_RETURN] is 1
+
+
+
+            if debug_mode == True:
+                current_menu = current_menu.update(current_input)
+                visualisation.TextRender.addText(10, 850, 16, current_menu.display())
+
+        old_key_state = copy.deepcopy(keys)
 
         visualisation.TextRender.onFrameEnd()
 

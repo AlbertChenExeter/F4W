@@ -1,0 +1,154 @@
+import math
+
+class DebugMenuOption:
+    def __init__(self, name, parent=None, dict=None):
+        self.children = []
+        self.parent = parent
+        self.name = name
+        self.currentOption = 0
+
+    def update(self,keys):
+
+        if 'key' in keys:
+            if keys['key'] is 'left':
+                self.onLeft(keys['held'])
+
+            if keys['key'] is 'right':
+                self.onRight(keys['held'])
+
+            if keys['key'] is 'up' and keys['held'] is False:
+                self.onUp()
+
+            if keys['key'] is 'down' and keys['held'] is False:
+                self.onDown()
+
+            if keys['key'] is 'select' and keys['held'] is False:
+                return self.onSelect()
+
+            if keys['key'] is 'cancel' and keys['held'] is False:
+                return self.onCancel()
+
+        return self
+
+    def onUp(self):
+        if self.currentOption > 0:
+            self.currentOption -= 1
+
+    def onDown(self):
+        if self.currentOption + 1 < len(self.children):
+            self.currentOption += 1
+
+    def onLeft(self, held=False):
+        if len(self.children) > self.currentOption:
+            self.children[self.currentOption].onLeft(held)
+
+    def onRight(self, held=False):
+        if len(self.children) > self.currentOption:
+            self.children[self.currentOption].onRight(held)
+
+    def onSelect(self):
+        if len(self.children) > self.currentOption:
+            if len(self.children[self.currentOption].children) > 0:
+                return self.children[self.currentOption]
+            else:
+                self.children[self.currentOption].onSelect()
+
+        return self
+
+    def onCancel(self):
+        if self.parent is not None:
+            return self.parent
+
+        return self
+
+    def display(self):
+        text = ''
+
+        for i in range(0, len(self.children) ):
+            if i is self.currentOption:
+                text += '>> '
+            else:
+                text += '   '
+
+            text += self.children[i].getName()
+            text += '\n'
+
+        return text
+
+    def add(self, child):
+        child.parent = self
+        self.children.append(child)
+
+    def getName(self):
+        return self.name
+
+    def getChild(self,name):
+        for i in range(0, len(self.children)):
+            if self.children[i].name == name:
+                return self.children[i]
+
+        return None
+
+    def getAttrib(self, name):
+        raise
+
+DebugMenu = DebugMenuOption('Root Menu')
+
+class DebugMenuOption_Float (DebugMenuOption):
+    def __init__(self,name,parent = None, dict=None):
+        super().__init__(name,parent,dict)
+
+        self.min = float(dict['min'])
+        self.max = float(dict['max'])
+        self.step = float(dict['step'])
+        self.value = float(dict['val'])
+
+    def onLeft(self, held=False):
+        self.value = max(self.value - self.step, self.min)
+
+    def onRight(self, held=False):
+        self.value = min(self.value + self.step, self.max)
+
+    def getName(self):
+        return self.name +':' + str(self.value)
+
+    def getAttrib(self, name):
+
+        if name == 'value':
+            return self.value
+
+        raise
+
+
+class DebugMenuOption_Int (DebugMenuOption):
+    def __init__(self,name,parent = None, dict=None):
+        super().__init__(name,parent,dict)
+
+        self.min = int(dict['min'])
+        self.max = int(dict['max'])
+        self.step = int(dict['step'])
+        self.value = int(dict['val'])
+
+        if 'held_input' in dict:
+            self.allow_held_input = bool(dict['held_input'])
+        else:
+            self.allow_held_input = True
+
+    def onLeft(self, held=False):
+
+        if (held == True and self.allow_held_input) or held == False:
+            self.value = max(self.value - self.step, self.min)
+
+    def onRight(self, held=False):
+        if (held == True and self.allow_held_input) or held == False:
+            self.value = min(self.value + self.step, self.max)
+
+    def getName(self):
+        return self.name +':' + str(self.value)
+
+    def getAttrib(self, name):
+
+        if name == 'value':
+            return self.value
+
+        raise

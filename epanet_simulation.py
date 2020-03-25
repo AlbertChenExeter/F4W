@@ -10,7 +10,8 @@ OutputsDynamic = namedtuple('OutputsDynamic', [
     'HydraulicNodes',
     'QualityNodes',
     'HydraulicLinks',
-    'QualityLinks'])
+    'QualityLinks',
+    'Range'])
 
 
 def simulate_rpt(epanet_proj) -> None:
@@ -219,5 +220,7 @@ def simulate_df(epanet_proj) -> OutputsDynamic:
         HydraulicNodes=hydraulic_node_dict,
         HydraulicLinks=hydraulic_link_dict,
         QualityNodes=quality_node_dict,
-        QualityLinks=quality_node_dict
+        QualityLinks=quality_link_dict,
+        Range=simulation_ranges,
+
     )

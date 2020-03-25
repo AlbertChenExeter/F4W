@@ -13,6 +13,106 @@ import numpy as np
 import pygame
 from pygame.locals import *
 
+from debugmenu import *
+
+colour_range = [Colour(0,0,1),Colour(0,1,1),Colour(0,1,0),Colour(1,1,0), Colour(1,0,0)]
+
+class ColourTable:
+    def __init__(self,numeric_range, colour_range):
+        self.numeric_range = numeric_range
+        self.colour_range = colour_range
+
+    def colour(self, value):
+        pval = self.numeric_range.get(value)
+
+        if pval == 1.0:
+            pval = 0.99
+
+        try:
+            return self.colour_range[int(pval*len(self.colour_range))]
+        except:
+            return Colour(0,0,0)
+
+class ValueHolder:
+    def __init__(self,data, colourtable):
+        self.data = data
+        self.colourtable = colourtable
+        self.ticks_per_step = 10
+        self.frame = 0
+        self.ticks = 0
+        self.update_visualisation = False
+        self.key = 0
+
+    def update(self, ticks):
+        self.ticks += ticks
+
+        if self.ticks_per_step > 0 :
+            while self.ticks >= self.ticks_per_step:
+                self.update_visualisation = True
+                self.ticks -= self.ticks_per_step
+                self.frame += 1
+        else:
+            self.frame += 1
+
+        if self.frame >= len(self.data):
+            self.frame = 0
+
+    def getcolour(self, label):
+        try:
+            self.key = list(self.data)[self.frame]
+            val = self.data[self.key][label]['pressure']
+
+            if val < 25:
+                return Colour(0,0,1)
+
+            if val < 50:
+                return Colour(0,1,1)
+
+            if val < 75:
+                return Colour(0,1,0)
+
+            if val < 100:
+                return Colour(1,1,0)
+
+            return Colour(1,0,0)
+
+            return self.colourtable.colour(val)
+
+        except:
+            return Colour(0, 0, 0)
+
+    def __str__(self):
+
+        day = self.key % (60 * 24)
+        hour = self.key % (24)
+        min = self.key % (60)
+        return 'Day ' + str (day+1) +', ' + str(hour)+':'+str(min)
+
+class DebugMenu_Test (DebugMenuOption):
+    def __init__(self,name, parent):
+        super().__init__(name, parent)
+
+        ##don;t add to this!!!!
+        self.add(DebugMenuOption_Float('scale',self,{'min' : 0,'max' : 1600,'step' : 1,'val' : 980}))
+        self.add(DebugMenuOption_Float('trans x', self, {'min': -1000, 'max': 1000, 'step': 1, 'val': -438}))
+        self.add(DebugMenuOption_Float('trans Y', self, {'min': -1000, 'max': 1000, 'step': 1, 'val': -1757, 'held' : False}))
+
+DebugMenu.add( DebugMenu_Test('Test', DebugMenu))
+
+
+class DebugMenuHistoricVis (DebugMenuOption):
+    def __init__(self,name, parent):
+        super().__init__(name, parent)
+
+        self.add(DebugMenuOption_Float('scale', self, {'min': 0, 'max': 1600, 'step': 1, 'val': 980}))
+        self.add(DebugMenuOption_Float('trans x', self, {'min': -1000, 'max': 1000, 'step': 1, 'val': -438}))
+        self.add(DebugMenuOption_Float('trans y', self, {'min': -1000, 'max': 1000, 'step': 1, 'val': -1757}))
+        self.add(DebugMenuOption_Int('sim_speed', self, {'min': 1, 'max': 120, 'step': 1, 'val': 30, 'held_input' : False}))
+
+DebugMenu.add( DebugMenuHistoricVis('Historic Simulation', DebugMenu))
+
+
+
 class EpanetVisualiseHistoricSim (epanetvisualisation_base):
     def __init__(self,epamodel):
         super().__init__(epamodel)
@@ -32,46 +132,13 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
         self.current_nodeMode = 0
         self.current_linkMode = 0
 
-        if False:
-            for link_type in epr.LINK_TYPES:
-                label = epr.LINK_TYPES[link_type]
-                if label in epamodel.model:
-                    for link_index in epamodel.model[label]:
+        self.valueHolder = ValueHolder(self.epamodel.inp_proj_result.HydraulicNodes, ColourTable(self.epamodel.inp_proj_result.Range['junction_pressure'], colour_range))
 
-                        data = epamodel.model[label][link_index]
-
-                        col = Colour(1,0,0)
-
-                        c0 = epamodel.model['coordinates'][data['StartNodeIndex']]
-                        x = c0['x']
-                        y = c0['y']
-
-                        try:
-                            j0 = epamodel.model['Junction'][data['StartNodeIndex']]
-                            z = j0['elevation']
-                        except:
-                            z = 0
-
-                        self.linkbuffer.set(glm.vec3(x, y, 0), col)
-
-                        c1 = epamodel.model['coordinates'][data['EndNodeIndex']]
-                        x = c1['x']
-                        y = c1['y']
-
-                        try:
-                            j1 = epamodel.model['Junction'][data['EndNodeIndex']]
-                            z = j1['elevation']
-                        except:
-                            z = 0
-
-                        self.linkbuffer.set(glm.vec3(x, y, 0), col)
-
-            ##add a grid to see what things look like
-
-
-
-        self.buildNodeBuffer(0)
+        self.buildNodeBuffer(self.valueHolder)
         self.buildLinkBuffer(0)
+
+        ##force to do node pressure
+        ##use debug menu to scrub time
 
     def buildLinkBuffer(self, index):
 
@@ -84,7 +151,7 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
                     for link_index in self.epamodel.model[label]:
                         data = self.epamodel.model[label][link_index]
 
-                        col = Colour(1, 0, 0)
+                        col = Colour(0, 0, 0)
 
                         c0 = self.epamodel.model['coordinates'][data['StartNodeIndex']]
                         x = c0['x']
@@ -115,9 +182,7 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
             ##reset colour data
             pass
 
-
-
-    def buildNodeBuffer(self, index):
+    def buildNodeBuffer(self, valueHolder):
         if self.nodebuffer is None:
             ##create all the geometry required
             self.nodebuffer = visualisation.vertexbuffer.VertexBuffer_POS_COL()
@@ -130,15 +195,16 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
                     for link_index in self.epamodel.model[label]:
                         data = self.epamodel.model[label][link_index]
 
-                        ##val = self.epamodel.simulationRange[self.simulationLabel].get(frame[key][self.simulationLabel])
-                        ##val /= 2.0
-                        ##val += 0.5
-
                         val = 1.0
                         col = Colour(val, val, val, 1)
 
                         centre = glm.vec3(data['Position'][0], data['Position'][1], 0)
                         size = 20
+
+                        if label == epr.NODE_TYPES[0]:
+                            size = 20
+                        else:
+                            size = 40
 
                         self.nodebuffer.SetPosition(centre.x - size, centre.y - size, 0)
                         self.nodebuffer.SetPosition(centre.x + size, centre.y - size, 0)
@@ -159,100 +225,56 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
                         # push colours into nodebuffer
                     self.nodebuffer.commit()
 
-
-            return
-
-            for key in frame:
-                pos = self.epamodel.model['coordinates_lookup'][key]
-
-                val = self.epamodel.simulationRange[self.simulationLabel].get(frame[key][self.simulationLabel])
-                val /= 2.0
-                val += 0.5
-
-                col = Colour(val, val, val, 1)
-
-                centre = glm.vec3(pos['x'],pos['y'],0)
-                size = 20
-
-                self.nodebuffer.SetPosition(centre.x - size, centre.y - size, 0)
-                self.nodebuffer.SetPosition(centre.x + size, centre.y - size, 0)
-                self.nodebuffer.SetPosition(centre.x - size, centre.y + size, 0)
-
-                self.nodebuffer.SetPosition(centre.x + size, centre.y - size, 0)
-                self.nodebuffer.SetPosition(centre.x + size, centre.y + size, 0)
-                self.nodebuffer.SetPosition(centre.x - size, centre.y + size, 0)
-
-                self.nodebuffer.SetColour(col)
-                self.nodebuffer.SetColour(col)
-                self.nodebuffer.SetColour(col)
-
-                self.nodebuffer.SetColour(col)
-                self.nodebuffer.SetColour(col)
-                self.nodebuffer.SetColour(col)
-
-            # push colours into nodebuffer
-            self.nodebuffer.commit()
         else:
+            if valueHolder.update_visualisation == True:
+                valueHolder.update_visualisation = False
+                self.nodebuffer.colour = []
 
-            return
-            self.nodebuffer.colour = []
+                for node_type in epr.NODE_TYPES:
+                    label = epr.NODE_TYPES[node_type]
+                    if label in self.epamodel.model:
+                        for link_index in self.epamodel.model[label]:
+                            data = self.epamodel.model[label][link_index]
 
-            for key in frame:
-                val = self.epamodel.simulationRange[self.simulationLabel].get(frame[key][self.simulationLabel])
+                            col = valueHolder.getcolour(data['Name'])
 
-                col = Colour(val, val, val, 1)
+                            self.nodebuffer.SetColour(col)
+                            self.nodebuffer.SetColour(col)
+                            self.nodebuffer.SetColour(col)
 
-                self.nodebuffer.SetColour(col)
-                self.nodebuffer.SetColour(col)
-                self.nodebuffer.SetColour(col)
+                            self.nodebuffer.SetColour(col)
+                            self.nodebuffer.SetColour(col)
+                            self.nodebuffer.SetColour(col)
 
-                self.nodebuffer.SetColour(col)
-                self.nodebuffer.SetColour(col)
-                self.nodebuffer.SetColour(col)
+                ##commit colour stream
+                data = np.array(self.nodebuffer.colour, dtype=np.float32)
 
-            ##commit colour stream
-            data = np.array(self.nodebuffer.colour, dtype=np.float32)
-
-            glBindBuffer(GL_ARRAY_BUFFER, self.nodebuffer.VBO[1])
-            glBufferData(GL_ARRAY_BUFFER, data.nbytes, data, GL_STATIC_DRAW)
+                glBindBuffer(GL_ARRAY_BUFFER, self.nodebuffer.VBO[1])
+                glBufferData(GL_ARRAY_BUFFER, data.nbytes, data, GL_STATIC_DRAW)
 
     def update(self):
 
-        offsetX = 0##make these self.stuff
-        offsetY = 0
+        ##work out what the simualtion visualisation
+        ##fill everything up with data when it needs it
 
-        keys = pygame.key.get_pressed()  # checking pressed keys
+        self.valueHolder.update(1)
+        self.valueHolder.ticks_per_step = DebugMenu.getChild('Historic Simulation').getChild('sim_speed').getAttrib('value')
 
-        if keys[pygame.K_LEFT]:
-            offsetX -= 1
-
-        if keys[pygame.K_RIGHT]:
-            offsetX += 1
-
-        if keys[pygame.K_UP]:
-            offsetY -= 1
-
-        if keys[pygame.K_DOWN]:
-            offsetY += 1
-
-        return
-        key_count = 0
-        if self.simulationLabel == 'quality':
-            key_count = len(self.epamodel.quality_node_dictionary.keys())
-        else:
-            key_count = len(self.epamodel.hydraulic_node_dictionary.keys())
-
-        self.currentSimulationFrame = int(self.updateTick / self.ticksPerUpdate) % key_count
-        self.buildNodeBuffer(self.currentSimulationFrame)
-
-        self.updateTick += 1
 
     def draw(self, screen_res):
 
+        self.buildNodeBuffer(self.valueHolder)
+
         scale = glm.mat4(1)
-        scale = glm.scale(scale,glm.vec3(800/self.scale, 800/self.scale,1))
+
+        scale_mag = DebugMenu.getChild('Historic Simulation').getChild('scale').getAttrib('value')
+
+        transX = DebugMenu.getChild('Historic Simulation').getChild('trans x').getAttrib('value')
+        transY = DebugMenu.getChild('Historic Simulation').getChild('trans y').getAttrib('value')
+
+        scale = glm.scale(scale,glm.vec3(scale_mag/self.scale, scale_mag/self.scale,1))
         trans = glm.mat4(1.0)
-        trans = glm.ortho(0,screen_res[0],0,screen_res[1]) * scale * glm.translate(trans, glm.vec3(-self.min.x + (self.model_range.x/2),-self.min.y + (self.model_range.y/4),0))
+        trans = glm.ortho(0,screen_res[0],0,screen_res[1]) * scale * glm.translate(trans, glm.vec3(-self.min.x + (self.model_range.x/2)+transX,-self.min.y + (self.model_range.y/2)+transY,0))
 
 
         currentShader = visualisation.shader.shader_lookup['pos_col']
@@ -270,7 +292,31 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
 
         glUseProgram(0)
 
-        return
-        visualisation.TextRender.addText(10, 850, 16, self.epamodel.ToString())
+        day = int(self.valueHolder.key/(24*60*60) )+1
+        hr  = int(self.valueHolder.key / (60 * 60)) % (24)
+        min = int(self.valueHolder.key % 60)
+        tod = 'AM'
 
-        visualisation.TextRender.addText(1000, 850, 16, 'Sim: '+self.simulationLabel + ' Time: ' + str(self.currentSimulationLabel ) )
+        if hr >= 12:
+            tod = 'PM'
+
+        hr %= 12
+        hr += 1
+
+        if min < 15:
+            min = 0
+
+        if min < 30:
+            min = 15
+
+        if min <45:
+            min = 30
+        else:
+            min = 45
+
+
+        text = 'Day ' + str(day) +' '
+        text += str(hr).zfill(2) + ':' + str(min).zfill(2) + ' ' +tod
+        text += ' (' +str(self.valueHolder.key) +')'
+
+        visualisation.TextRender.addText(800, 880, 16, text,'centre')

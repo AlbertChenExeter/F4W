@@ -75,6 +75,9 @@ class TextRenderer:
         if justification == 'right':
             currentX -= rect.w
 
+        if justification == 'centre':
+            currentX -= rect.w/2
+
 
 
         col = Colour(1,1,1,1)
