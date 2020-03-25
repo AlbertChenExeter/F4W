@@ -132,7 +132,7 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
         self.current_nodeMode = 0
         self.current_linkMode = 0
 
-        self.valueHolder = ValueHolder(self.epamodel.inp_proj_result.HydraulicNodes, ColourTable(self.epamodel.inp_proj_result.Range['junction_pressure'], colour_range))
+        self.valueHolder = ValueHolder(self.epamodel.inp_proj_result.HydraulicNodes, ColourTable(self.epamodel.inp_proj_result.Ranges['junction_pressure'], colour_range))
 
         self.buildNodeBuffer(self.valueHolder)
         self.buildLinkBuffer(0)
