@@ -227,5 +227,6 @@ def simulate_df(epanet_proj) -> OutputsDynamic:
         HydraulicNodes=hydraulic_node_dict,
         HydraulicLinks=hydraulic_link_dict,
         QualityNodes=quality_node_dict,
-        QualityLinks=quality_node_dict
+        QualityLinks=quality_link_dict,
+        Ranges=simulation_ranges
     )
