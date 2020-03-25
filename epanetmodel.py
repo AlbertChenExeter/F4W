@@ -180,15 +180,24 @@ class EPAnetModel:
     def simulate_from_inp(self, df_flag: bool):
         if self.inp_proj is None:
             raise RuntimeError('Error: No .inp to simulate')
-        try:
+
+        if False:
+            try:
+                en.open(ph=self.inp_proj, inpFile=self.inp_file,
+                        rptFile=self.rpt_file, outFile=self.out_file)
+                if df_flag:
+                    self.inp_proj_result = simulate_df(self.inp_proj)
+                else:
+                    self.inp_proj_result = simulate_rpt(self.inp_proj)
+            except Exception as err:
+                raise RuntimeError('Error running simulation from .inp file: {}'.format(err))
+        else:
             en.open(ph=self.inp_proj, inpFile=self.inp_file,
                     rptFile=self.rpt_file, outFile=self.out_file)
             if df_flag:
                 self.inp_proj_result = simulate_df(self.inp_proj)
             else:
                 self.inp_proj_result = simulate_rpt(self.inp_proj)
-        except Exception as err:
-            raise RuntimeError('Error running simulation from .inp file: {}'.format(err))
 
     def simulate_from_generated_model(self) -> OutputsDynamic:
         self._populate_project()
