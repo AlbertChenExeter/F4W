@@ -104,9 +104,9 @@ class DebugMenuHistoricVis (DebugMenuOption):
     def __init__(self,name, parent):
         super().__init__(name, parent)
 
-        self.add(DebugMenuOption_Float('scale', self, {'min': 0, 'max': 1600, 'step': 1, 'val': 980}))
-        self.add(DebugMenuOption_Float('trans x', self, {'min': -1000, 'max': 1000, 'step': 1, 'val': -438}))
-        self.add(DebugMenuOption_Float('trans y', self, {'min': -1000, 'max': 1000, 'step': 1, 'val': -1757}))
+        self.add(DebugMenuOption_Float('scale', self, {'min': 0, 'max': 3200, 'step': 1, 'val': 980}))
+        self.add(DebugMenuOption_Float('trans x', self, {'min': -4000, 'max': 4000, 'step': 1, 'val': -438}))
+        self.add(DebugMenuOption_Float('trans y', self, {'min': -4000, 'max': 4000, 'step': 1, 'val': -1757}))
         self.add(DebugMenuOption_Int('sim_speed', self, {'min': 1, 'max': 120, 'step': 1, 'val': 30, 'held_input' : False}))
 
 DebugMenu.add( DebugMenuHistoricVis('Historic Simulation', DebugMenu))
