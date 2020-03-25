@@ -2,7 +2,7 @@ import os
 import click
 import time
 
-from epanetmodel import EPAnetModel
+from epanetmodel import EPAnetModel, SimStatus
 
 @click.command()
 @click.argument('epanet-inp-file', type=click.Path(exists=True))
@@ -24,11 +24,17 @@ def main(epanet_inp_file: str, output_path: str, df: bool):
     network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
     model = EPAnetModel(network_name, epanet_inp_file, output_path)
 
-    # Run simulation with .inp file
-    start_time = time.time()
-    model.simulate_from_inp(df)
-    end_time = time.time()
-    print('\nSimulation time = {} s'.format(end_time - start_time))
+    # # Run simulation with .inp file
+    # model.simulate_from_inp(df)
+
+    # Run step by step hydraulic simulation with .inp file
+    model.init_hyd_from_inp()
+    while model.inp_proj_hyd_status in [
+            SimStatus.initialised, SimStatus.started]:
+        model.simulate_hyd_step_from_inp()
+
+    # print('result from generated model = \n{}'.format(
+    #     model.inp_proj_result))
 
     # model.simulate_from_generated_model()
     # print('result from generated model = \n{}'.format(
