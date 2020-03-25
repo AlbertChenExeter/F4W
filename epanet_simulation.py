@@ -1,5 +1,4 @@
 from collections import namedtuple
-from typing import NamedTuple
 import pandas as pd
 import epanet.toolkit as en
 
@@ -7,8 +6,11 @@ import epanet_project_reader as epr
 import time
 from valuerange import *
 
-OutputsDynamic = namedtuple('OutputsDynamic', ['HydraulicNodes','HydraulicLinks','QualityLinks', 'Ranges'])
-
+OutputsDynamic = namedtuple('OutputsDynamic', [
+    'HydraulicNodes',
+    'QualityNodes',
+    'HydraulicLinks',
+    'QualityLinks'])
 
 
 def simulate_rpt(epanet_proj) -> None:
@@ -38,11 +40,13 @@ def simulate_df(epanet_proj) -> OutputsDynamic:
         'time', 'nodeId', 'quality'])
     hydraulic_links = pd.DataFrame(columns=[
         'time', 'linkId', 'status', 'velocity', 'flow', 'pumpState'])
+    quality_links = pd.DataFrame(columns=[
+        'time', 'linkId', 'quality'])
 
     hydraulic_node_dict = {}
     quality_node_dict = {}
     hydraulic_link_dict = {}
-    simulation_ranges = {}
+    quality_link_dict = {}
 
     simulation_ranges = {}
     simulation_ranges['node_quality'] = ValueRange()
@@ -64,7 +68,7 @@ def simulate_df(epanet_proj) -> OutputsDynamic:
     # Set to pressure driven model
     en.setdemandmodel(ph=epanet_proj, type=en.PDA, pmin=0, 
                       preq=0.1, pexp=0.5)
-    
+
     # Run hydraulic simulation
     en.openH(ph=epanet_proj)
     en.initH(ph=epanet_proj, initFlag=1)
@@ -131,6 +135,8 @@ def simulate_df(epanet_proj) -> OutputsDynamic:
                 ph=epanet_proj, index=i + 1, property=en.FLOW)
             pump_state = en.getlinkvalue(
                 ph=epanet_proj, index=i + 1, property=en.PUMP_STATE)
+            quality = en.getlinkvalue(
+                ph=epanet_proj, index=i + 1, property=en.LINKQUAL)
 
             if True:
                 hydraulic_link_dict[time_step][link_id] = {}
@@ -142,9 +148,7 @@ def simulate_df(epanet_proj) -> OutputsDynamic:
 
                 simulation_ranges['link_flow'].add(flow)
                 simulation_ranges['link_velocity'].add(velocity)
-
                 simulation_ranges['valve_status'].add(status)
-
                 simulation_ranges['pump_state'].add(pump_state)
 
             else:
@@ -187,21 +191,33 @@ def simulate_df(epanet_proj) -> OutputsDynamic:
                         'quality': quality},
                     ignore_index=True)
 
+        quality_link_dict[time_step] = {}
+
+        for i in range(count.Links):
+            link_id = en.getlinkid(ph=epanet_proj, index=i + 1)
+            quality = en.getlinkvalue(
+                ph=epanet_proj, index=i + 1, property=en.LINKQUAL)
+
+            if True:
+                quality_link_dict[time_step][link_id] = {}
+                quality_link_dict[time_step][link_id]['quality'] = quality
+            else:
+                quality_links = quality_links.append(
+                    {'time': time_step,
+                        'linkId': link_id,
+                        'quality': quality},
+                    ignore_index=True)
+
         t = en.nextQ(ph=epanet_proj)
         if t <= 0:
             break
     en.closeQ(ph=epanet_proj)
 
-    print( 'Sim. time: '+ str(time.time() - profile_time) )
+    print('Sim. time: ' + str(time.time() - profile_time))
 
-    return OutputsDynamic(hydraulic_node_dict, hydraulic_link_dict,quality_node_dict,simulation_ranges)
-
-    hydraulic_nodes = pd.DataFrame.from_dict(hydraulic_node_dict, "index")
-    hydraulic_links = pd.DataFrame.from_dict(hydraulic_link_dict, "index")
-    quality_nodes = pd.DataFrame.from_dict(quality_node_dict, "index")
-
-    # Combine hydraulic and quality results
-    result_nodes = pd.concat([hydraulic_nodes, quality_nodes], axis=1)
-    result_nodes = result_nodes.loc[:, ~result_nodes.columns.duplicated()]
-
-    return OutputsDynamic(result_nodes, hydraulic_links)
+    return OutputsDynamic(
+        HydraulicNodes=hydraulic_node_dict,
+        HydraulicLinks=hydraulic_link_dict,
+        QualityNodes=quality_node_dict,
+        QualityLinks=quality_node_dict
+    )
