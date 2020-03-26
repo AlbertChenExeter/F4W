@@ -30,7 +30,7 @@ def set_times(generated_proj, time_data: dict):
     en.settimeparam(generated_proj, en.REPORTSTART, time_data.ReportStart)
     en.settimeparam(generated_proj, en.RULESTEP, time_data.RuleStep)
     en.settimeparam(generated_proj, en.STATISTIC, time_data.Statistic)
-    # en.settimeparam(generated_proj, en.STARTTIME, time_data.StartTime)
+    en.settimeparam(generated_proj, en.STARTTIME, time_data.StartTime)
     return generated_proj
 
 
