@@ -110,7 +110,7 @@ class DebugMenuOption_Float (DebugMenuOption):
         self.value = min(self.value + self.step, self.max)
 
     def getName(self):
-        return self.name +':' + str(self.value)
+        return self.name +':' + str(round(self.value,3))
 
     def getAttrib(self, name):
 
@@ -118,6 +118,19 @@ class DebugMenuOption_Float (DebugMenuOption):
             return self.value
 
         raise
+
+    def setAttrib(self, label, value):
+        if label =='min':
+            self.min = value
+
+        if label =='max':
+            self.max = value
+
+        if label =='step':
+            self.step = value
+
+        if label =='value':
+            self.value = value
 
 
 class DebugMenuOption_Int (DebugMenuOption):
