@@ -36,8 +36,8 @@ def main():
     visualisation.startUp()
 
     # load model
-    epanet_inp_file = 'inputs/WIS309_names_shortened.inp'
-    #epanet_inp_file = 'inputs/d-town.inp'
+    #epanet_inp_file = 'inputs/WIS309_names_shortened.inp'
+    epanet_inp_file = 'inputs/d-town.inp'
     #epanet_inp_file = 'inputs/net1.inp'
     #epanet_inp_file = 'inputs/EXNET.inp'
 

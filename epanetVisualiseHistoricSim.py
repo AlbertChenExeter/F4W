@@ -10,6 +10,7 @@ import epanet_project_reader as epr
 from OpenGL.GL import *
 import numpy as np
 
+import time
 import pygame
 from pygame.locals import *
 
@@ -24,6 +25,7 @@ class ValueHolder:
         self.update_visualisation = False
         self.key = 0
         self.label = data_label
+        self.rebuildVisualisation = True
 
     def update(self, ticks):
         self.ticks += ticks
@@ -38,6 +40,8 @@ class ValueHolder:
 
         if self.frame >= len(self.data):
             self.frame = 0
+
+        self.update_visualisation = True
 
     def key_to_TOD(self):
         day = int(self.key / (24 * 60 * 60)) + 1
@@ -68,8 +72,6 @@ class ValueHolder:
 
         return text
 
-
-
 class JunctionPressure_ValueHolder (ValueHolder):
     def __init__(self,data=None, data_label=None):
         super().__init__(data,data_label)
@@ -95,7 +97,6 @@ class JunctionPressure_ValueHolder (ValueHolder):
 
         except:
             return Colour(0, 0, 0)
-
 
 class JunctionDemandDeficit_ValueHolder (ValueHolder):
     def __init__(self,data=None, data_label=None):
@@ -191,7 +192,6 @@ class Node_TankLevel_ValueHolder (ValueHolder):
         except:
             return Colour(0, 0, 0)
 
-
 class Node_TankVolume_ValueHolder (ValueHolder):
     def __init__(self,data, data_label):
         super().__init__(data,data_label)
@@ -217,8 +217,6 @@ class Node_TankVolume_ValueHolder (ValueHolder):
         except:
             return Colour(0, 0, 0)
 
-
-
 class Link_Velocity_ValueHolder (ValueHolder):
     def __init__(self,data, data_label):
         super().__init__(data,data_label)
@@ -241,7 +239,6 @@ class Link_Velocity_ValueHolder (ValueHolder):
                 return Colour(1, 1, 0)
         except:
             return Colour(0, 0, 0)
-
 
 class Link_Quality_ValueHolder (ValueHolder):
     def __init__(self,data, data_label):
@@ -279,8 +276,6 @@ class None_ValueHolder (ValueHolder):
     def update(self, ticks):
         self.update_visualisation = False
 
-
-
 class DebugMenuHistoricVis (DebugMenuOption):
     def __init__(self,name, parent):
         super().__init__(name, parent)
@@ -290,8 +285,7 @@ class DebugMenuHistoricVis (DebugMenuOption):
         self.add(DebugMenuOption_Float('trans y', self, {'min': -8000, 'max': 8000, 'step': 5, 'val': -1757}))
         self.add(DebugMenuOption_Int('sim_delay', self, {'min': 1, 'max': 120, 'step': 1, 'val': 30, 'held_input' : False}))
 
-DebugMenu.add( DebugMenuHistoricVis('Historic Simulation', DebugMenu))
-
+##DebugMenu.add( DebugMenuHistoricVis('Historic Simulation', DebugMenu))
 
 
 class EpanetVisualiseHistoricSim (epanetvisualisation_base):
@@ -313,19 +307,19 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
         self.current_nodeMode = 0
         self.current_linkMode = 0
 
-        self.node_valueHolder = JunctionPressure_ValueHolder(self.epamodel.inp_proj_result.HydraulicNodes, 'pressure')
-        self.node_valueHolder = JunctionDemandDeficit_ValueHolder(self.epamodel.inp_proj_result.HydraulicNodes, 'demandDeficit')
-        self.node_valueHolder = Quality_ValueHolder(self.epamodel.inp_proj_result.QualityNodes, 'quality')
-        self.node_valueHolder = Node_TankLevel_ValueHolder(self.epamodel.inp_proj_result.HydraulicNodes, 'tankLevel')
+        #self.node_valueHolder = JunctionPressure_ValueHolder(self.epamodel.inp_proj_result.HydraulicNodes, 'pressure')
+       # self.node_valueHolder = JunctionDemandDeficit_ValueHolder(self.epamodel.inp_proj_result.HydraulicNodes, 'demandDeficit')
+        #self.node_valueHolder = Quality_ValueHolder(self.epamodel.inp_proj_result.QualityNodes, 'quality')
+        #self.node_valueHolder = Node_TankLevel_ValueHolder(self.epamodel.inp_proj_result.HydraulicNodes, 'tankLevel')
         self.node_valueHolder = Node_TankVolume_ValueHolder(self.epamodel.inp_proj_result.HydraulicNodes, 'tankVolume')
 
-        self.node_valueHolder = None_ValueHolder()
+        #self.node_valueHolder = None_ValueHolder()
         self.buildNodeBuffer(self.node_valueHolder)
 
         self.link_valueHolder = Link_Flow_ValueHolder(self.epamodel.inp_proj_result.HydraulicLinks, 'flow')
         self.link_valueHolder = Link_Velocity_ValueHolder(self.epamodel.inp_proj_result.HydraulicLinks,'velocity')
-
         self.link_valueHolder = Quality_ValueHolder(self.epamodel.inp_proj_result.QualityLinks, 'quality')
+
         self.link_valueHolder = None_ValueHolder()
         self.buildLinkBuffer(self.link_valueHolder)
 
@@ -333,18 +327,27 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
         DebugMenu.getChild('Historic Simulation').getChild('trans x').setAttrib('value', 0)
         DebugMenu.getChild('Historic Simulation').getChild('trans x').setAttrib('min',-self.model_range.x)
         DebugMenu.getChild('Historic Simulation').getChild('trans x').setAttrib('max', self.model_range.x)
-        DebugMenu.getChild('Historic Simulation').getChild('trans x').setAttrib('step', self.model_range.x/1000)
+        DebugMenu.getChild('Historic Simulation').getChild('trans x').setAttrib('step', self.model_range.x/500)
 
         DebugMenu.getChild('Historic Simulation').getChild('trans y').setAttrib('value', 0)
         DebugMenu.getChild('Historic Simulation').getChild('trans y').setAttrib('min', -self.model_range.y)
         DebugMenu.getChild('Historic Simulation').getChild('trans y').setAttrib('max', self.model_range.y)
-        DebugMenu.getChild('Historic Simulation').getChild('trans y').setAttrib('step', self.model_range.y / 1000)
+        DebugMenu.getChild('Historic Simulation').getChild('trans y').setAttrib('step', self.model_range.y / 500)
 
     def buildLinkBuffer(self, valueHolder):
 
         if self.linkbuffer is None:
             self.linkbuffer = visualisation.vertexbuffer.VertexBuffer_POS_COL()
 
+        if valueHolder.rebuildVisualisation is True:
+            self.linkbuffer.clearCPUData()
+            valueHolder.rebuildVisualisation = False
+
+            v0 = glm.vec3()
+            v1 = glm.vec3()
+            col = Colour(1,1,1)
+
+            t0 = time.time()
             for link_type in epr.LINK_TYPES:
                 label = epr.LINK_TYPES[link_type]
                 if label in self.epamodel.model:
@@ -354,31 +357,43 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
                         col = valueHolder.getcolour(data['Name'])
 
                         c0 = self.epamodel.model['coordinates'][data['StartNodeIndex']]
-                        x = c0['x']
-                        y = c0['y']
+
+                        v0.x = c0['x']
+                        v0.y = c0['y']
 
                         try:
                             j0 = self.epamodel.model['Junction'][data['StartNodeIndex']]
-                            z = j0['elevation']
+                            v0.z = j0['elevation']
                         except:
-                            z = 0
+                            v0.z = 0
 
-                        self.linkbuffer.set(glm.vec3(x, y, 0), col)
+                        self.linkbuffer.set(v0, col)
 
                         c1 = self.epamodel.model['coordinates'][data['EndNodeIndex']]
-                        x = c1['x']
-                        y = c1['y']
+                        v1.x = c1['x']
+                        v1.y = c1['y']
 
                         try:
                             j1 = self.epamodel.model['Junction'][data['EndNodeIndex']]
-                            z = j1['elevation']
+                            v1.z = j1['elevation']
                         except:
-                            z = 0
+                            v1.z = 0
 
-                        self.linkbuffer.set(glm.vec3(x, y, 0), col)
+                        self.linkbuffer.set(glm.vec3(v1.x, v1.y, 0), col)
+
+                        if label == epr.LINK_TYPES[2]: #pump
+                            pass
+
+                        if label == epr.LINK_TYPES[3] :  # valve 3,4,5,6,7,8
+                            pass
+
 
             self.linkbuffer.commit()
+            print('build link vert time:' + str((time.time() - t0) * 1000) + ' ' + str(self.linkbuffer.vertCount()))
         else:
+
+            t0 = time.time()
+
             if valueHolder.update_visualisation == True:
                 valueHolder.update_visualisation = False
                 self.linkbuffer.colour = []
@@ -400,12 +415,18 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
                 glBindBuffer(GL_ARRAY_BUFFER, self.linkbuffer.VBO[1])
                 glBufferData(GL_ARRAY_BUFFER, data.nbytes, data, GL_STATIC_DRAW)
 
+            ##print('colour link vert time:' + str((time.time() - t0) * 1000))
+
     def buildNodeBuffer(self, valueHolder):
         if self.nodebuffer is None:
             ##create all the geometry required
             self.nodebuffer = visualisation.vertexbuffer.VertexBuffer_POS_COL()
 
-            col = Colour(1,1,1,1)
+        if valueHolder.rebuildVisualisation is True:
+            valueHolder.rebuildVisualisation = False
+            self.nodebuffer.clearCPUData()
+
+            t0 = time.time()
 
             for node_type in epr.NODE_TYPES:
                 label = epr.NODE_TYPES[node_type]
@@ -440,7 +461,11 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
                         # push colours into nodebuffer
                     self.nodebuffer.commit()
 
+            print('build node vert time:' + str((time.time() - t0) * 1000))
         else:
+
+            t0 = time.time()
+
             if valueHolder.update_visualisation == True:
                 valueHolder.update_visualisation = False
                 self.nodebuffer.colour = []
@@ -466,6 +491,8 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
 
                 glBindBuffer(GL_ARRAY_BUFFER, self.nodebuffer.VBO[1])
                 glBufferData(GL_ARRAY_BUFFER, data.nbytes, data, GL_STATIC_DRAW)
+
+            ##print('colour node vert time:' + str((time.time() - t0) * 1000))
 
     def update(self):
 
@@ -497,6 +524,7 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
         trans = glm.ortho(0,screen_res[0],0,screen_res[1]) * scale * trans
 
 
+
         currentShader = visualisation.shader.shader_lookup['pos_col']
         uniTrans = currentShader.getUniform('projection')
 
@@ -513,3 +541,66 @@ class EpanetVisualiseHistoricSim (epanetvisualisation_base):
         glUseProgram(0)
 
         visualisation.TextRender.addText(800, 880, 16, self.node_valueHolder.key_to_TOD(), 'centre')
+
+        mouse = glm.vec2(pygame.mouse.get_pos()[0], 900-pygame.mouse.get_pos()[1])
+
+        ##visualisation.TextRender.addText(mouse.x, mouse.y, 10, str(round(mouse.x,0)) +':'+str(round(mouse.y,0)), 'centre')
+
+        node_types = [2,1,0]
+        for node_type in node_types: #epr.NODE_TYPES:
+            label = epr.NODE_TYPES[node_type]
+            if label in self.epamodel.model:
+                for link_index in self.epamodel.model[label]:
+                    data = self.epamodel.model[label][link_index]
+
+                    centre = glm.vec4(data['Position'][0], data['Position'][1], 0,1)
+
+                    pos = trans * centre
+
+                    pos.x += 1
+                    pos.y += 1
+
+                    pos.x *= 1600/2
+                    pos.y *= 900/2
+
+                    dist = glm.length(mouse - glm.vec2(pos.x,pos.y))
+
+                    if  dist < 5:
+                        visualisation.TextRender.addText(pos.x, pos.y, 8, label+ data['Name'], 'centre')
+                        return
+
+        v0 = glm.vec2()
+        v1 = glm.vec2()
+
+        for link_type in epr.LINK_TYPES:
+            label = epr.LINK_TYPES[link_type]
+            if label in self.epamodel.model:
+                for link_index in self.epamodel.model[label]:
+                    data = self.epamodel.model[label][link_index]
+
+                    c0 = self.epamodel.model['coordinates'][data['StartNodeIndex']]
+                    c1 = self.epamodel.model['coordinates'][data['EndNodeIndex']]
+
+                    v0.x = c0['x']
+                    v0.y = c0['y']
+
+                    v1.x = c1['x']
+                    v1.y = c1['y']
+
+                    centre = glm.vec4(v0.x +(v1.x - v0.x)/2, v0.y +(v1.y - v0.y)/2,0,1)
+
+                    pos = trans * centre
+
+                    pos.x += 1
+                    pos.y += 1
+
+                    pos.x *= 1600 / 2
+                    pos.y *= 900 / 2
+
+                    dist = glm.length(mouse - glm.vec2(pos.x, pos.y))
+
+                    if dist < 10:
+                        visualisation.TextRender.addText(pos.x, pos.y, 8, label+ data['Name'], 'centre')
+                        return
+
+

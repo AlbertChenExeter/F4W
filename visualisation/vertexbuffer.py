@@ -8,6 +8,9 @@ class VertexBuffer:
     def __init__(self):
         pass
 
+    def clearCPUData(self):
+        self.position = []
+
 
 class VertexBuffer_POS (VertexBuffer):
     def __init__(self):
@@ -31,6 +34,10 @@ class VertexBuffer_POS_COL(VertexBuffer):
         self.position = []
         self.colour = []
         self.VBO = glGenBuffers(2)
+
+    def clearCPUData(self):
+        self.position = []
+        self.colour = []
 
     def set(self,pos,col):
         self.SetPosition(pos.x,pos.y, pos.z)

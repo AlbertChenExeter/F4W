@@ -142,6 +142,12 @@ class DebugMenuOption_Int (DebugMenuOption):
         self.step = int(dict['step'])
         self.value = int(dict['val'])
 
+        if 'wrap_value' in dict:
+            self.wrap_value = bool(dict['wrap_value'])
+        else:
+            self.wrap_value = False
+
+
         if 'held_input' in dict:
             self.allow_held_input = bool(dict['held_input'])
         else:
@@ -150,11 +156,19 @@ class DebugMenuOption_Int (DebugMenuOption):
     def onLeft(self, held=False):
 
         if (held == True and self.allow_held_input) or held == False:
-            self.value = max(self.value - self.step, self.min)
+
+            if self.wrap_value == True and self.value is self.min:
+                self.value = self.max
+            else:
+                self.value = max(self.value - self.step, self.min)
 
     def onRight(self, held=False):
         if (held == True and self.allow_held_input) or held == False:
-            self.value = min(self.value + self.step, self.max)
+
+            if self.wrap_value == True and self.value is self.max:
+                self.value = self.min
+            else:
+                self.value = min(self.value + self.step, self.max)
 
     def getName(self):
         return self.name +':' + str(self.value)
@@ -165,3 +179,64 @@ class DebugMenuOption_Int (DebugMenuOption):
             return self.value
 
         raise
+
+class DebugMenuOption_Bool (DebugMenuOption):
+    def __init__(self,name,parent = None, dict=None):
+        super().__init__(name,parent,dict)
+
+        self.value = bool(dict['val'])
+
+        if 'held_input' in dict:
+            self.allow_held_input = bool(dict['held_input'])
+        else:
+            self.allow_held_input = True
+
+    def onLeft(self, held=False):
+        if held == False:
+            self.value = False
+
+    def onRight(self, held=False):
+        if held == False:
+            self.value = True
+
+    def getName(self):
+        return self.name +':' + str(self.value)
+
+class DebugMenuOption_List (DebugMenuOption):
+    def __init__(self,name,parent = None, dict=None):
+        super().__init__(name,parent,dict)
+
+        self.list = []
+        self.min = 0
+        self.max = 0
+        self.value = 0
+        self.step = 1
+
+        if 'list' in dict:
+            self.list = dict['list']
+
+        if 'held_input' in dict:
+            self.allow_held_input = bool(dict['held_input'])
+        else:
+            self.allow_held_input = True
+
+        if 'current_entry' in dict:
+            self.value = int(dict['current_entry'])
+
+    def onLeft(self, held=False):
+        if (held == True and self.allow_held_input) or held == False:
+            self.value = max(self.value - self.step, self.min)
+
+    def onRight(self, held=False):
+        if (held == True and self.allow_held_input) or held == False:
+
+            if self.list is not None:
+                self.max = len(self.list)-1
+                self.value = min(self.value + self.step, self.max)
+
+    def getName(self):
+        return self.name +':' + str(self.get_current_entry() )
+
+
+    def get_current_entry(self):
+        return self.list[self.value]
