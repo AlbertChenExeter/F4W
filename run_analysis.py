@@ -20,25 +20,29 @@ def main(epanet_inp_file: str, output_path: str, df: bool):
     dictionaries.
     Save all results in specified OUTPUT_PATH"""
 
-    # Generate python dictionaries from .inp file
+    # 1. Generate python dictionaries from .inp file
     network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
     model = EPAnetModel(network_name, epanet_inp_file, output_path)
 
-    # # Run simulation with .inp file
-    # model.simulate_from_inp(df)
+    # 2. Run simulation with .inp file
+    model.simulate_from_inp(df)
 
-    # Run step by step hydraulic simulation with .inp file
-    model.init_hyd_from_inp()
-    while model.inp_proj_hyd_status in [
-            SimStatus.initialised, SimStatus.started]:
-        model.simulate_hyd_step_from_inp()
+    # # Alternatively, run step by step hydraulic simulation with .inp file
+    # model.init_hyd_from_inp()
+    # while model.inp_proj_hyd_status in [
+    #         SimStatus.initialised, SimStatus.started]:
+    #     model.simulate_hyd_step_from_inp()
 
-    # print('result from generated model = \n{}'.format(
-    #     model.inp_proj_result))
+    print('result from inp file = \n{}'.format(
+        model.inp_proj_result))
 
-    # model.simulate_from_generated_model()
-    # print('result from generated model = \n{}'.format(
-    #     model.generated_proj_result))
+    # 3. Generate network in EPANET project using data from Python dictionaries
+    model.populate_project()
+
+    # 4. Run simulation using network generated from Python dictionaries
+    model.simulate_from_generated_model()
+    print('result from generated model = \n{}'.format(
+        model.generated_proj_result))
 
 
 if __name__ == "__main__":

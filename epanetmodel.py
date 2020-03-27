@@ -263,10 +263,13 @@ class EPAnetModel:
                 self.inp_proj_result = simulate_rpt(self.inp_proj)
 
     def simulate_from_generated_model(self) -> OutputsDynamic:
-        self._populate_project()
-        return None
+        if self.generated_proj is None:
+            raise RuntimeError(
+                'Error: No model generated. Use populate_project() before '
+                'attempting simulation')
+        self.generated_proj_result = simulate_df(self.generated_proj)
 
-    def _populate_project(self):
+    def populate_project(self):
         units_type = int(self.model['Options'].FlowUnits)
         head_loss_type = int(self.model['Options'].HeadLossFormula)
         self.generated_proj = en.createproject()
