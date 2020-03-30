@@ -47,7 +47,7 @@ class TextRenderer:
                 if currentX > rect.w:
                     rect.w = currentX;
 
-                currentY += size
+                currentY += (size+2)
 
                 if currentY > rect.h:
                     rect.h = currentY;
@@ -87,7 +87,7 @@ class TextRenderer:
                 currentX += size
             if ch =='\n':
                 currentX = x
-                currentY -= size
+                currentY -= (size+2)
 
             if ch >' ' and ord(ch) <= 127:
 
