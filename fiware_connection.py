@@ -1,6 +1,7 @@
 import sys
 import requests
 from requests.exceptions import HTTPError
+import json
 
 
 GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
@@ -28,6 +29,9 @@ def get_access_token(client_id: str, client_secret: str) -> str:
 
 
 def create_entity(access_token: str, data: str):
+    # Delete entity if already exists
+    delete_entity(access_token, json.loads(data)['id'])
+    # POST new entity
     url = '{}/ngsi-ld/v1/entities'.format(GATEWAY_SERVER)
     headers = {
         'Content-Type': 'application/json',
@@ -66,11 +70,13 @@ def delete_entity(access_token: str, id: str):
             )
         response.raise_for_status()
     except HTTPError as http_err:
-        print('HTTP error occurred: {}'.format(http_err))
+        # print('HTTP error occurred: {}'.format(http_err))
+        return
     except Exception as err:
         print('Other error occurred: {}'.format(err))
     else:
-        print('Success! Entity deleted\n')
+        # print('Success! Entity deleted\n')
+        return
 
 
 def retrieve_entity(access_token: str, id: str) -> str:

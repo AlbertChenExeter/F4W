@@ -8,6 +8,7 @@ import epanet_project_writer as epw
 from epanet_simulation import simulate_df, simulate_rpt, OutputsDynamic
 import epanet_simulation as es
 import fiware_connection as fc
+import ngsi_ld_data_model as nldm
 
 
 class SimStatus(Enum):
@@ -457,7 +458,7 @@ class EPAnetModel:
             # 'Times': '_post_times',
             # 'Options': '_post_options',
             # 'Junction': '_post_junctions',
-            # 'Reservoir': '_post_reservoirs',
+            'Reservoir': '_post_reservoirs',
             # 'Tank': '_post_tanks',
             # 'CheckValvePipe': '_post_valves',
             # 'Pipe': '_post_pipes',
@@ -469,35 +470,33 @@ class EPAnetModel:
             # 'TCValve': '_post_valves',
             # 'GPValve': '_post_valves',
             'Pattern': '_post_patterns',
-            # 'Curve': '_post_curves'
+            'Curve': '_post_curves'
         }
         method_name = method_names.get(component_type)
         if method_name:
-            print('Posting {}'.format(component_type))
+            print('Posting {}s'.format(component_type))
             method = getattr(self, method_name)
             return method(access_token, component_type)
 
     def _post_patterns(self, access_token: str, component_type: str):
         for index in self.model[component_type]:
             data = self.model[component_type][index]
-            entity_id = 'urn:ngsi-ld:{}:{}'.format(
-                component_type, data['Name'])
-            data_model_dict = {
-                'id': entity_id,
-                'type': component_type,
-                'multipliers': {
-                    'type': 'Property',
-                    'value': data['Values'],
-                    'unitCode': 'C62'   # C62 = no unit
-                    },
-                '@context': ['https://schema.lab.fiware.org/ld/context']
-            }
-            data_model_json = json.dumps(data_model_dict)
-            print('\ndata_model_json = \n{}\n'.format(data_model_json))
-            # Delete entities if already exist
-            fc.delete_entity(access_token, entity_id)
-            # POST new entities
-            fc.create_entity(access_token, data_model_json)
+            data_json = nldm.json_ld_pattern(data)
+            fc.create_entity(access_token, data_json)
+
+    def _post_curves(self, access_token: str, component_type: str):
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            data_json = nldm.json_ld_curve(data)
+            fc.create_entity(access_token, data_json)
+
+    def _post_reservoirs(self, access_token: str, component_type: str):
+        flow_units = self.model['Options'].FlowUnits
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            data_json = nldm.json_ld_reservoir(data, flow_units)
+            print('\ndata_json = \n{}\n'.format(data_json))
+            fc.create_entity(access_token, data_json)
 
     def _post_junctions(self, access_token: str, component_type: str):
         options_data = self.model['Options']
@@ -660,28 +659,10 @@ class EPAnetModel:
             raise RuntimeError(
                 'Error: No model available to post. Load model from .inp file '
                 'before attempting to generate and post entities')
-        # Get access token
         access_token = fc.get_access_token(client_id, client_secret)
-        # Generate JSON-LD for entities
         for component in self.model:
             self._post_components(access_token, component)
 
-
-        # entity_id = 'urn:ngsi-ld:Beekeeper:3D7E6C75-D6A6-4986-B0FE-397C75926'
-        # entity_type = 'Beekeeper'
-        # entity_name_value = 'Franck'
-        # temp_data_dict = {'id': entity_id,
-        #                   'type': entity_type,
-        #                   'name': {'type': 'Property',
-        #                            'value': entity_name_value},
-        #                   '@context': ['https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/shared-jsonld-contexts/egm.jsonld',
-        #                                'https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/apic/jsonld-contexts/apic.jsonld',
-        #                                'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld']}
-        # temp_data_json = json.dumps(temp_data_dict)
-        # # Delete entities if already exist
-        # fc.delete_entity(access_token, entity_id)
-        # # POST new entities
-        # fc.create_entity(access_token, temp_data_json)
 
     # def get_network_model(self, client_id: str, client_secret: str):
     #     # Get entities in JSON-LD format
