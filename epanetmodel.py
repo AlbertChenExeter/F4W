@@ -1,11 +1,13 @@
 import epanet.toolkit as en
 from typing import Optional
 from enum import Enum
+import json
 
 import epanet_project_reader as epr
 import epanet_project_writer as epw
 from epanet_simulation import simulate_df, simulate_rpt, OutputsDynamic
 import epanet_simulation as es
+import fiware_connection as fc
 
 
 class SimStatus(Enum):
@@ -24,7 +26,7 @@ class EPAnetModel:
         self.inp_file = filename
         self.rpt_file = '{}/{}.rpt'.format(output_path, self.name)
         self.out_file = '{}/{}.out'.format(output_path, self.name)
-        self.model = {}
+        self.model = None
         self.inp_proj_result = None
         self.generated_proj_result = None
         self.inp_proj = None
@@ -265,11 +267,15 @@ class EPAnetModel:
     def simulate_from_generated_model(self) -> OutputsDynamic:
         if self.generated_proj is None:
             raise RuntimeError(
-                'Error: No model generated. Use populate_project() before '
+                'Error: No model loaded. Use populate_project() before '
                 'attempting simulation')
         self.generated_proj_result = simulate_df(self.generated_proj)
 
     def populate_project(self):
+        if self.model is None:
+            raise RuntimeError(
+                'Error: No model generated. Load model from .inp file or '
+                'FIWARE before attempting to generate a project')
         units_type = int(self.model['Options'].FlowUnits)
         head_loss_type = int(self.model['Options'].HeadLossFormula)
         self.generated_proj = en.createproject()
@@ -445,3 +451,240 @@ class EPAnetModel:
             self.generated_proj = epw.add_tank_data(
                 self.generated_proj, data, curves
             )
+
+    def _post_components(self, access_token: str, component_type: str):
+        method_names = {
+            # 'Times': '_post_times',
+            # 'Options': '_post_options',
+            # 'Junction': '_post_junctions',
+            # 'Reservoir': '_post_reservoirs',
+            # 'Tank': '_post_tanks',
+            # 'CheckValvePipe': '_post_valves',
+            # 'Pipe': '_post_pipes',
+            # 'Pump': '_post_pumps',
+            # 'PRValve': '_post_valves',
+            # 'PSValve': '_post_valves',
+            # 'PBValve': '_post_valves',
+            # 'FCValve': '_post_valves',
+            # 'TCValve': '_post_valves',
+            # 'GPValve': '_post_valves',
+            'Pattern': '_post_patterns',
+            # 'Curve': '_post_curves'
+        }
+        method_name = method_names.get(component_type)
+        if method_name:
+            print('Posting {}'.format(component_type))
+            method = getattr(self, method_name)
+            return method(access_token, component_type)
+
+    def _post_patterns(self, access_token: str, component_type: str):
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            entity_id = 'urn:ngsi-ld:{}:{}'.format(
+                component_type, data['Name'])
+            data_model_dict = {
+                'id': entity_id,
+                'type': component_type,
+                'multipliers': {
+                    'type': 'Property',
+                    'value': data['Values'],
+                    'unitCode': 'C62'   # C62 = no unit
+                    },
+                '@context': ['https://schema.lab.fiware.org/ld/context']
+            }
+            data_model_json = json.dumps(data_model_dict)
+            print('\ndata_model_json = \n{}\n'.format(data_model_json))
+            # Delete entities if already exist
+            fc.delete_entity(access_token, entity_id)
+            # POST new entities
+            fc.create_entity(access_token, data_model_json)
+
+    def _post_junctions(self, access_token: str, component_type: str):
+        options_data = self.model['Options']
+        print('\noptions_data = \n{}\n'.format(options_data))
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            entity_id = 'urn:ngsi-ld:{}:{}'.format(
+                component_type, data['Name'])
+            data_model_dict = {
+                'id': entity_id,
+                'type': component_type,
+                'location': {
+                    'type': 'GeoProperty',
+                    'coordinates': data['Position']
+                },
+                'elevation': {
+                    'type': 'Property',
+                    'value': data['Elevation'],
+                    'unitCode': 'xxx'
+                    },
+                'demandCategory': {
+                    'type': 'Property',
+                    'value': 'xxx',
+                    'baseDemand': {
+                        'type': 'Property',
+                        'value': data['BaseDemand'],
+                        'unitCode': 'xxx'
+                    },
+                    'demandPattern': {
+                        'type': 'Relationship',
+                        'object': 'urn:ngsi-ld:Pattern:{}'.format(
+                            data['DemandPattern'])
+                    }
+                },
+                'initialQuality': {
+                    'type': 'Property',
+                    'value': data['InitQuality'],
+                    'unitCode': 'xxx'
+                },
+                'emitterCoefficient': {
+                    'type': 'Property',
+                    'value': data['Emitter'],
+                    'unitCode': 'xxx'
+                },
+                '@context': ['https://schema.lab.fiware.org/ld/context']
+            }
+            if data['SourceType']:
+                data_model_dict['sourceCategory'] = {
+                    'type': 'Property',
+                    'value': 'xxx',
+                    'sourceType': {
+                        'type': 'Property',
+                        'value': data['SourceType'],
+                    },
+                    'sourceQuality': {
+                        'type': 'Property',
+                        'value': data['SourceQuality'],
+                        'unitCode': 'xxx'
+                    },
+                    'sourcePattern': {
+                        'type': 'Relationship',
+                        'object': 'urn:ngsi-ld:Pattern:{}'.format(
+                            data['SourcePattern'])
+                    }
+                }
+
+            print('\ndata_model_dict = \n{}\n'.format(data_model_dict))
+            data_model_json = json.dumps(data_model_dict)
+            # Delete entities if already exist
+            fc.delete_entity(access_token, entity_id)
+            # POST new entities
+            fc.create_entity(access_token, data_model_json)
+
+    def _post_pipes(self, access_token: str, component_type: str):
+        options_data = self.model['Options']
+        print('\noptions_data = \n{}\n'.format(options_data))
+        for index in self.model[component_type]:
+            data = self.model[component_type][index]
+            data_model_dict = {
+                'id': 'urn:ngsi-ld:{}:{}'.format(component_type, data['Name']),
+                'type': component_type,
+                'initialStatus': {
+                    'type': 'Property',
+                    'value': data['InitStatus']
+                    },
+                # 'status': {
+                #     'type': 'Property',
+                #     'value': data['InitStatus']
+                #     },
+                'length': {
+                    'type': 'Property',
+                    'value': data['Length'],
+                    'unitCode': 'xxx'
+                    },
+                'diameter': {
+                    'type': 'Property',
+                    'value': data['Diameter'],
+                    'unitCode': 'xxx'
+                    },
+                'roughness': {
+                    'type': 'Property',
+                    'value': data['Roughness'],
+                    'unitCode': 'xxx'
+                    },
+                'minorLoss': {
+                    'type': 'Property',
+                    'value': data['MinorLossCoeff'],
+                    'unitCode': 'xxx'
+                    },
+                'tag': {
+                    'type': 'Property',
+                    'value': 'xxx'
+                    },
+                'description': {
+                    'type': 'Property',
+                    'value': 'xxx'
+                    },
+                # Need to find node type for start and end node and replace in
+                # startsAt and endsAt
+                'startsAt': {
+                    'type': 'Property',
+                    'value': 'urn:ngsi-ld:{}:{}'.format(
+                        'Node', data['StartNodeID']),
+                    },
+                'endsAt': {
+                    'type': 'Property',
+                    'value': 'urn:ngsi-ld:{}:{}'.format(
+                        'Node', data['EndNodeID']),
+                    },
+                'bulkCoeff': {
+                    'type': 'Property',
+                    'value': options_data.BulkOrder,
+                    'unitCode': 'xxx'
+                    },
+                'wallCoeff': {
+                    'type': 'Property',
+                    'value': options_data.WallOrder,
+                    'unitCode': 'xxx'
+                    },
+                '@context': ['https://schema.lab.fiware.org/ld/context']
+            }
+            print('\ndata_model_dict = \n{}\n'.format(data_model_dict))
+
+            # en.addlink(
+            #     ph=self.generated_proj,
+            #     id=data['Name'],
+            #     linkType=type_index,
+            #     fromNode=data['StartNodeID'],
+            #     toNode=data['EndNodeID']
+            # )
+            # index_new = en.getlinkindex(self.generated_proj, data['Name'])
+            # self.model[component_type][index]['IndexNew'] = index_new
+            # self.generated_proj = epw.add_link_data(
+            #     self.generated_proj,
+            #     self.model[component_type][index]
+            # )
+
+    def post_network_model(self, client_id: str, client_secret: str):
+        if self.model is None:
+            raise RuntimeError(
+                'Error: No model available to post. Load model from .inp file '
+                'before attempting to generate and post entities')
+        # Get access token
+        access_token = fc.get_access_token(client_id, client_secret)
+        # Generate JSON-LD for entities
+        for component in self.model:
+            self._post_components(access_token, component)
+
+
+        # entity_id = 'urn:ngsi-ld:Beekeeper:3D7E6C75-D6A6-4986-B0FE-397C75926'
+        # entity_type = 'Beekeeper'
+        # entity_name_value = 'Franck'
+        # temp_data_dict = {'id': entity_id,
+        #                   'type': entity_type,
+        #                   'name': {'type': 'Property',
+        #                            'value': entity_name_value},
+        #                   '@context': ['https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/shared-jsonld-contexts/egm.jsonld',
+        #                                'https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/apic/jsonld-contexts/apic.jsonld',
+        #                                'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld']}
+        # temp_data_json = json.dumps(temp_data_dict)
+        # # Delete entities if already exist
+        # fc.delete_entity(access_token, entity_id)
+        # # POST new entities
+        # fc.create_entity(access_token, temp_data_json)
+
+    # def get_network_model(self, client_id: str, client_secret: str):
+    #     # Get entities in JSON-LD format
+
+
+    #     # Process JSON-LD

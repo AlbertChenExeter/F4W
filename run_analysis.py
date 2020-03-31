@@ -1,6 +1,5 @@
 import os
 import click
-import time
 
 from epanetmodel import EPAnetModel, SimStatus
 
@@ -8,7 +7,8 @@ from epanetmodel import EPAnetModel, SimStatus
 @click.argument('epanet-inp-file', type=click.Path(exists=True))
 @click.argument('output-path')
 @click.option('--df/--no-df', default=False)
-def main(epanet_inp_file: str, output_path: str, df: bool):
+@click.option('--fiware/--no-fiware', default=False)
+def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
     """
     1. Generate python dictionaries from .inp file,
     EPANET_INP_FILENAME
@@ -33,16 +33,26 @@ def main(epanet_inp_file: str, output_path: str, df: bool):
     #         SimStatus.initialised, SimStatus.started]:
     #     model.simulate_hyd_step_from_inp()
 
-    print('result from inp file = \n{}'.format(
-        model.inp_proj_result))
+    # print('result from inp file = \n{}'.format(
+    #     model.inp_proj_result))
 
     # 3. Generate network in EPANET project using data from Python dictionaries
     model.populate_project()
 
     # 4. Run simulation using network generated from Python dictionaries
     model.simulate_from_generated_model()
-    print('result from generated model = \n{}'.format(
-        model.generated_proj_result))
+    # print('result from generated model = \n{}'.format(
+    #     model.generated_proj_result))
+
+    # 5. Create JSON-LD, store entities, retrieve entities, convert JSON-LD
+    # back to Python dictionaries, run simulation using network generated
+    # from Python dictionaries
+    if fiware:
+        # client_id = click.prompt('Enter client id', type=str)
+        # client_secret = click.prompt('Enter client secret', type=str)
+        client_id = 'f4w-unexe-cs'
+        client_secret = '29583d22-df05-417a-8950-03f524dad40e'
+        model.post_network_model(client_id, client_secret)
 
 
 if __name__ == "__main__":
