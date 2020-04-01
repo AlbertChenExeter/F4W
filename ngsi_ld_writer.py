@@ -62,19 +62,6 @@ STATUSES = {
     1: 'OPEN',
 }
 
-# FLOW_UNITS = {
-#     0: 'CFS',            # EPANET CFS (Cubic feet per second)
-#     1: 'GPM',              # EPANET GPM (Gallons per minute)
-#     2: 'MGD',          # EPANET MGD (Million gallons per day)
-#     3: 'IMGD',         # EPANET IMGD (Imperial million gallons per day)
-#     4: 'AFD',         # EPANET AFD (Acre-feet per day)
-#     5: 'LPS',         # EPANET LPS (Liters per second)
-#     6: 'LPM',         # EPANET LPM (Liters per minute)
-#     7: 'MLD',         # EPANET MLD (Million liters per day)
-#     8: 'CMH',         # EPANET CMH (Cubic meters per hour)
-#     9: 'CMD',         # EPANET CMD (Cubic meters per day)
-# }
-
 
 STANDARD_UNITS = {
     'Concentration': 'M1',              # mg/l
@@ -502,4 +489,66 @@ def json_ld_pipe(data: dict, options: Options) -> json:
             },
         '@context': ['https://schema.lab.fiware.org/ld/context']
     }
+    return json.dumps(data_model_dict)
+
+
+def json_ld_pump(data: dict, options: Options) -> json:
+    flow_units = options.FlowUnits
+    conversion_factors = get_unit_conversion_factors(flow_units)
+    entity_id = 'urn:ngsi-ld:Pump:{}'.format(data['Name'])
+    data_model_dict = {
+        'id': entity_id,
+        'type': 'Pump',
+        'initialStatus': {
+            'type': 'Property',
+            'value': STATUSES[data['InitStatus']]
+            },
+        'speed': {
+            'type': 'Property',
+            'value': data['InitSetting'],
+            'unitCode': 'C62'
+            },
+        'startsAt': {
+            'type': 'Property',
+            'object': 'urn:ngsi-ld:{}:{}'.format(
+                NODE_TYPES[data['StartNodeType']], data['StartNodeID'])
+            },
+        'endsAt': {
+            'type': 'Property',
+            'object': 'urn:ngsi-ld:{}:{}'.format(
+                NODE_TYPES[data['EndNodeType']], data['EndNodeID'])
+            },
+        'energyPrice': {
+            'type': 'Property',
+            'value': data['ECost'],
+            'unitCode': 'C62'
+            },
+        '@context': ['https://schema.lab.fiware.org/ld/context']
+    }
+    if data['PowerRating'] > 0:
+        data_model_dict['power'] = {
+            'type': 'Property',
+            'value': data['PowerRating'] * conversion_factors.Power,
+            'unitCode': STANDARD_UNITS['Power']
+        }
+    if data['PatternName']:
+        data_model_dict['pumpPattern'] = {
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:Pattern:{}'.format(data['PatternName'])
+        }
+    if data['HCurveName']:
+        data_model_dict['pumpCurve'] = {
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:Curve:{}'.format(data['HCurveName'])
+        }
+    if data['ECurveName']:
+        data_model_dict['efficCurve'] = {
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:Curve:{}'.format(data['ECurveName'])
+        }
+    if data['EPatternName']:
+        data_model_dict['energyPattern'] = {
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:Pattern:{}'.format(data['EPatternName'])
+        }
     return json.dumps(data_model_dict)

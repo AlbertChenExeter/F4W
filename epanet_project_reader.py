@@ -382,6 +382,26 @@ def get_link_valve_data(
 def get_link_pump_data(
         epanet_proj, index: int) -> dict:
     common_data = _get_link_common_data(epanet_proj, index)
+    pattern_index = int(en.getlinkvalue(epanet_proj, index, en.LINKPATTERN))
+    if pattern_index > 0:
+        pattern_name = en.getpatternid(epanet_proj, pattern_index)
+    else:
+        pattern_name = None
+    h_curve_index = int(en.getlinkvalue(epanet_proj, index, en.PUMP_HCURVE))
+    if h_curve_index > 0:
+        h_curve_name = en.getcurveid(epanet_proj, h_curve_index)
+    else:
+        h_curve_name = None
+    e_curve_index = int(en.getlinkvalue(epanet_proj, index, en.PUMP_ECURVE))
+    if e_curve_index > 0:
+        e_curve_name = en.getcurveid(epanet_proj, e_curve_index)
+    else:
+        e_curve_name = None
+    e_pattern_index = int(en.getlinkvalue(epanet_proj, index, en.PUMP_EPAT))
+    if e_pattern_index > 0:
+        e_pattern_name = en.getpatternid(epanet_proj, e_pattern_index)
+    else:
+        e_pattern_name = None
     return {
         'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
@@ -395,10 +415,14 @@ def get_link_pump_data(
         'KBulk': common_data.KBulk,
         'KWall': common_data.KWall,
         'InitSetting': en.getlinkvalue(epanet_proj, index, en.INITSETTING),
-        'Pattern': en.getlinkvalue(epanet_proj, index, en.LINKPATTERN),
+        'Pattern': pattern_index,
+        'PatternName': pattern_name,
         'PowerRating': en.getlinkvalue(epanet_proj, index, en.PUMP_POWER),
-        'HCurveIndex': en.getlinkvalue(epanet_proj, index, en.PUMP_HCURVE),
-        'ECurveIndex': en.getlinkvalue(epanet_proj, index, en.PUMP_ECURVE),
+        'HCurveIndex': h_curve_index,
+        'HCurveName': h_curve_name,
+        'ECurveIndex': e_curve_index,
+        'ECurveName': e_curve_name,
         'ECost': en.getlinkvalue(epanet_proj, index, en.PUMP_ECOST),
-        'EPattern': en.getlinkvalue(epanet_proj, index, en.PUMP_EPAT)
+        'EPattern': e_pattern_index,
+        'EPatternName': e_pattern_name
     }

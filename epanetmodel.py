@@ -462,7 +462,7 @@ class EPAnetModel:
             'Tank': 'json_ld_tank',
             # 'CheckValvePipe': 'json_ld_valve',
             'Pipe': 'json_ld_pipe',
-            # 'Pump': 'json_ld_pump',
+            'Pump': 'json_ld_pump',
             # 'PRValve': 'json_ld_valve',
             # 'PSValve': 'json_ld_valve',
             # 'PBValve': 'json_ld_valve',
