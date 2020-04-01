@@ -1,5 +1,6 @@
 import sys
 import os
+import zlib
 
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import time
@@ -45,7 +46,7 @@ class MyServer(BaseHTTPRequestHandler):
 			##package up response
 			try:
 				response['msg'] = 'sent model:' + queries['name'][0]
-				response['payload'] = model_library[queries['name'][0]]
+				response['payload'] = model_library[queries['name'][0]]['raw_model']
 				response['success'] = True
 			except:
 				response['msg'] = 'data jsonification failed'
@@ -69,6 +70,13 @@ class MyServer(BaseHTTPRequestHandler):
 
 			return ##end of  GET<model> request
 
+		if 'compressed' in result.path:
+			try:
+				self.wfile.write(model_library[queries['name'][0]]['compressed_model'])
+			except:
+				print('packet sending failing!')
+
+			return
 
 	def do_POST(self):
 
@@ -101,19 +109,20 @@ def main():
 	model = EPAnetModel(network_name, epanet_inp_file)
 	model.simulate_from_inp(True)
 
+	served_model = {}
+	served_model['model'] = model.model
+	served_model['simulation'] = {}
+	served_model['simulation']['HydraulicNodes'] = model.inp_proj_result.HydraulicNodes
+	served_model['simulation']['QualityNodes']   = model.inp_proj_result.QualityNodes
+	served_model['simulation']['HydraulicLinks'] = model.inp_proj_result.HydraulicLinks
+	served_model['simulation']['QualityLinks']   = model.inp_proj_result.QualityLinks
+	served_model['simulation']['Ranges']         = model.inp_proj_result.Ranges
+
 	model_library[network_name] = {}
-	model_library[network_name]['model'] = model.model
-	model_library[network_name]['simulation'] = {}
+	model_library[network_name]['raw_model'] = served_model
+	model_library[network_name]['compressed_model'] = zlib.compress(json.dumps(served_model).encode(),-1)
 
-	model_library[network_name]['simulation']['HydraulicNodes'] = model.inp_proj_result.HydraulicNodes
-	model_library[network_name]['simulation']['QualityNodes']   = model.inp_proj_result.QualityNodes
-	model_library[network_name]['simulation']['HydraulicLinks'] = model.inp_proj_result.HydraulicLinks
-	model_library[network_name]['simulation']['QualityLinks']   = model.inp_proj_result.QualityLinks
-	model_library[network_name]['simulation']['Ranges']         = model.inp_proj_result.Ranges
-
-	data = json.dumps(model_library[network_name])
-
-	unpack = json.loads(data)
+	result = zlib.decompress(model_library[network_name]['compressed_model'])
 
 	myServer = HTTPServer((hostName, hostPort), MyServer)
 
