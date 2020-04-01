@@ -1,5 +1,6 @@
 from typing import NamedTuple, Union
 import json
+import numpy as np
 
 from epanet_project_writer import level
 from epanet_project_reader import Options, NODE_TYPES
@@ -57,9 +58,20 @@ MIXING_MODELS = {
 }
 
 
+VALVE_TYPES = {
+    3: 'PRV',
+    4: 'PSV',
+    5: 'PBV',
+    6: 'FCV',
+    7: 'TCV',
+    8: 'GPV',
+}
+
+
 STATUSES = {
     0: 'CLOSED',
     1: 'OPEN',
+    2: 'CV'
 }
 
 
@@ -184,22 +196,27 @@ def json_ld_pattern(data: dict, options: Options) -> json:
 
 
 def json_ld_curve(data: dict, options: Options) -> json:
+    # Return None if curve is a generic type (i.e. unused)
+    if data['Type'] == 4:
+        return None
     entity_id = 'urn:ngsi-ld:Curve:{}'.format(data['Name'])
     flow_units = options.FlowUnits
     conversion_factors = get_unit_conversion_factors(flow_units)
+    x_array = np.asarray(data['XValues'])
+    y_array = np.asarray(data['YValues'])
     if data['Type'] == 0:
-        x_data = data['XValues'] * conversion_factors.Elevation
+        x_data = x_array * conversion_factors.Elevation
         x_unit = STANDARD_UNITS['Elevation']
-        y_data = data['YValues'] * conversion_factors.Volume
+        y_data = y_array * conversion_factors.Volume
         y_unit = STANDARD_UNITS['Volume']
     else:
-        x_data = data['XValues'] * conversion_factors.Flow
+        x_data = x_array * conversion_factors.Flow
         x_unit = STANDARD_UNITS['Flow']
         if data['Type'] == 3:
-            y_data = data['YValues']
+            y_data = y_array
             y_unit = 'C62'
         else:
-            y_data = data['YValues'] * conversion_factors.Elevation
+            y_data = y_array * conversion_factors.Elevation
             y_unit = STANDARD_UNITS['Elevation']
     data_model_dict = {
         'id': entity_id,
@@ -210,12 +227,12 @@ def json_ld_curve(data: dict, options: Options) -> json:
         },
         'xData': {
             'type': 'Property',
-            'value': x_data,
+            'value': list(x_data),
             'unitCode': x_unit
         },
         'yData': {
             'type': 'Property',
-            'value': y_data,
+            'value': list(y_data),
             'unitCode': y_unit
         },
         '@context': ['https://schema.lab.fiware.org/ld/context']
@@ -449,6 +466,10 @@ def json_ld_pipe(data: dict, options: Options) -> json:
         roughness_conversion = conversion_factors.RoughnessCoeffOther
         roughness_units = STANDARD_UNITS['RoughnessCoeffOther']
     entity_id = 'urn:ngsi-ld:Pipe:{}'.format(data['Name'])
+    
+    if data['InitStatus'] == 2:
+        print(data)
+    
     data_model_dict = {
         'id': entity_id,
         'type': 'Pipe',
@@ -551,4 +572,67 @@ def json_ld_pump(data: dict, options: Options) -> json:
             'type': 'Relationship',
             'object': 'urn:ngsi-ld:Pattern:{}'.format(data['EPatternName'])
         }
+    return json.dumps(data_model_dict)
+
+
+def json_ld_valve(data: dict, options: Options) -> json:
+    flow_units = options.FlowUnits
+    conversion_factors = get_unit_conversion_factors(flow_units)
+    # headloss_type = options.HeadLossFormula
+    # if headloss_type == 2:
+    #     roughness_conversion = conversion_factors.RoughnessCoeffDW
+    #     roughness_units = STANDARD_UNITS['RoughnessCoeffDW']
+    # else:
+    #     roughness_conversion = conversion_factors.RoughnessCoeffOther
+    #     roughness_units = STANDARD_UNITS['RoughnessCoeffOther']
+    entity_id = 'urn:ngsi-ld:Valve:{}'.format(data['Name'])
+    data_model_dict = {
+        'id': entity_id,
+        'type': 'Valve',
+        'initialStatus': {
+            'type': 'Property',
+            'value': STATUSES[data['InitStatus']]
+            },
+        'diameter': {
+            'type': 'Property',
+            'value': data['Diameter'] * conversion_factors.DiameterPipes,
+            'unitCode': STANDARD_UNITS['DiameterPipes']
+            },
+        'valveType': {
+            'type': 'Property',
+            'value': VALVE_TYPES[data['LinkType']]
+            },
+        
+        
+        
+        
+        
+        'length': {
+            'type': 'Property',
+            'value': data['Length'] * conversion_factors.Length,
+            'unitCode': STANDARD_UNITS['Length']
+            },
+        'roughness': {
+            'type': 'Property',
+            'value': data['Roughness'] * roughness_conversion,
+            'unitCode': roughness_units
+            },
+        'minorLoss': {
+            'type': 'Property',
+            'value': data[
+                'MinorLossCoeff'] * conversion_factors.MinorLossCoeff,
+            'unitCode': STANDARD_UNITS['MinorLossCoeff']
+            },
+        'startsAt': {
+            'type': 'Property',
+            'value': 'urn:ngsi-ld:{}:{}'.format(
+                NODE_TYPES[data['StartNodeType']], data['StartNodeID']),
+            },
+        'endsAt': {
+            'type': 'Property',
+            'value': 'urn:ngsi-ld:{}:{}'.format(
+                NODE_TYPES[data['EndNodeType']], data['EndNodeID']),
+            },
+        '@context': ['https://schema.lab.fiware.org/ld/context']
+    }
     return json.dumps(data_model_dict)

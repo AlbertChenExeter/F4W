@@ -102,52 +102,55 @@ def add_pipe_data(generated_proj, pipe_data: dict):
         rough=pipe_data['Roughness'],
         mloss=pipe_data['MinorLossCoeff']
     )
-    en.setlinkvalue(
-        ph=generated_proj,
-        index=pipe_data['IndexNew'],
-        property=en.INITSTATUS,
-        value=pipe_data['InitStatus']
-    )
+    # Set initial status if not a check valve pipe
+    if pipe_data['LinkType'] == 1:
+        en.setlinkvalue(
+            ph=generated_proj,
+            index=pipe_data['IndexNew'],
+            property=en.INITSTATUS,
+            value=pipe_data['InitStatus']
+        )
     return generated_proj
 
 
-def add_valve_data(generated_proj, pump_data: dict):
+def add_valve_data(generated_proj, valve_data: dict):
     en.setlinkvalue(
         ph=generated_proj,
-        index=pump_data['IndexNew'],
+        index=valve_data['IndexNew'],
         property=en.LENGTH,
-        value=pump_data['Length']
+        value=valve_data['Length']
     )
     en.setlinkvalue(
         ph=generated_proj,
-        index=pump_data['IndexNew'],
+        index=valve_data['IndexNew'],
         property=en.DIAMETER,
-        value=pump_data['Diameter']
+        value=valve_data['Diameter']
     )
     en.setlinkvalue(
         ph=generated_proj,
-        index=pump_data['IndexNew'],
+        index=valve_data['IndexNew'],
         property=en.ROUGHNESS,
-        value=pump_data['Roughness']
+        value=valve_data['Roughness']
     )
-    if pump_data['MinorLossCoeff'] != 0:
+    if valve_data['MinorLossCoeff'] != 0:
         en.setlinkvalue(
             ph=generated_proj,
-            index=pump_data['IndexNew'],
+            index=valve_data['IndexNew'],
             property=en.MINORLOSS,
-            value=pump_data['MinorLossCoeff']
+            value=valve_data['MinorLossCoeff']
         )
-    en.setlinkvalue(
-        ph=generated_proj,
-        index=pump_data['IndexNew'],
-        property=en.INITSETTING,
-        value=pump_data['InitSetting']
-    )
+    if valve_data['InitSetting'] >= 0:
+        en.setlinkvalue(
+            ph=generated_proj,
+            index=valve_data['IndexNew'],
+            property=en.INITSETTING,
+            value=valve_data['InitSetting']
+        )
     return generated_proj
 
 
 def add_pump_data(generated_proj, pump_data: dict,
-                  patterns: dict):
+                  curves: dict):
     en.setlinkvalue(
         ph=generated_proj,
         index=pump_data['IndexNew'],
@@ -162,7 +165,7 @@ def add_pump_data(generated_proj, pump_data: dict,
     )
     index_h_curve_old = pump_data['HCurveIndex']
     if index_h_curve_old != 0:
-        index_h_curve_new = patterns[
+        index_h_curve_new = curves[
             index_h_curve_old]['IndexNew']
         en.setheadcurveindex(
             ph=generated_proj,

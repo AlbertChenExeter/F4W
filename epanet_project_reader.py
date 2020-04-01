@@ -47,7 +47,8 @@ LinkCommonData = NamedTuple('LinkCommonData', [
     ('EndNodeType', str),
     ('InitStatus', int),
     ('KBulk', float),
-    ('KWall', float)
+    ('KWall', float),
+    ('LinkType', int)
 ])
 
 
@@ -240,7 +241,8 @@ def _get_link_common_data(
         EndNodeType=en.getnodetype(epanet_proj, link_node_indices[1]),
         InitStatus=en.getlinkvalue(epanet_proj, index, en.INITSTATUS),
         KBulk=en.getlinkvalue(epanet_proj, index, en.KBULK),
-        KWall=en.getlinkvalue(epanet_proj, index, en.KWALL)
+        KWall=en.getlinkvalue(epanet_proj, index, en.KWALL),
+        LinkType=en.getlinktype(epanet_proj, index)
     )
 
 
@@ -273,6 +275,10 @@ def get_node_junction_data(
         epanet_proj, index: int) -> dict:
     common_data = _get_node_common_data(epanet_proj, index)
     pattern_index = int(en.getnodevalue(epanet_proj, index, en.PATTERN))
+    if pattern_index > 0:
+        pattern_name = en.getpatternid(epanet_proj, pattern_index)
+    else:
+        pattern_name = None
     return {
         'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
@@ -285,7 +291,7 @@ def get_node_junction_data(
         'SourceType': common_data.SourceType,
         'BaseDemand': en.getnodevalue(epanet_proj, index, en.BASEDEMAND),
         'DemandPattern': pattern_index,
-        'DemandPatternName': en.getpatternid(epanet_proj, pattern_index),
+        'DemandPatternName': pattern_name,
         'Emitter': en.getnodevalue(epanet_proj, index, en.EMITTER)
     }
 
@@ -352,7 +358,8 @@ def get_link_pipe_data(
         'Length': en.getlinkvalue(epanet_proj, index, en.LENGTH),
         'Diameter': en.getlinkvalue(epanet_proj, index, en.DIAMETER),
         'Roughness': en.getlinkvalue(epanet_proj, index, en.ROUGHNESS),
-        'MinorLossCoeff': en.getlinkvalue(epanet_proj, index, en.MINORLOSS)
+        'MinorLossCoeff': en.getlinkvalue(epanet_proj, index, en.MINORLOSS),
+        'LinkType': common_data.LinkType
     }
 
 
@@ -375,7 +382,8 @@ def get_link_valve_data(
         'Diameter': en.getlinkvalue(epanet_proj, index, en.DIAMETER),
         'Roughness': en.getlinkvalue(epanet_proj, index, en.ROUGHNESS),
         'MinorLossCoeff': en.getlinkvalue(epanet_proj, index, en.MINORLOSS),
-        'InitSetting': en.getlinkvalue(epanet_proj, index, en.INITSETTING)
+        'InitSetting': en.getlinkvalue(epanet_proj, index, en.INITSETTING),
+        'LinkType': common_data.LinkType
     }
 
 
@@ -424,5 +432,6 @@ def get_link_pump_data(
         'ECurveName': e_curve_name,
         'ECost': en.getlinkvalue(epanet_proj, index, en.PUMP_ECOST),
         'EPattern': e_pattern_index,
-        'EPatternName': e_pattern_name
+        'EPatternName': e_pattern_name,
+        'LinkType': common_data.LinkType
     }

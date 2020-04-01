@@ -174,7 +174,7 @@ class EPAnetModel:
             'Junction': '_populate_junctions',
             'Reservoir': '_populate_reservoirs',
             'Tank': '_populate_tanks',
-            'CheckValvePipe': '_populate_valves',
+            'CheckValvePipe': '_populate_pipes',
             'Pipe': '_populate_pipes',
             'Pump': '_populate_pumps',
             'PRValve': '_populate_valves',
@@ -294,7 +294,7 @@ class EPAnetModel:
             'Junction': '_generate_junctions',
             'Reservoir': '_generate_reservoirs',
             'Tank': '_generate_tanks',
-            'CheckValvePipe': '_generate_valves',
+            'CheckValvePipe': '_generate_pipes',
             'Pipe': '_generate_pipes',
             'Pump': '_generate_pumps',
             'PRValve': '_generate_valves',
@@ -406,9 +406,9 @@ class EPAnetModel:
         self._create_links(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
-            patterns = self.model['Pattern']
+            curves = self.model['Curve']
             self.generated_proj = epw.add_pump_data(
-                self.generated_proj, data, patterns
+                self.generated_proj, data, curves
             )
 
     def _create_nodes(self, component_type: str):
@@ -460,7 +460,7 @@ class EPAnetModel:
             'Junction': 'json_ld_junction',
             'Reservoir': 'json_ld_reservoir',
             'Tank': 'json_ld_tank',
-            # 'CheckValvePipe': 'json_ld_valve',
+            'CheckValvePipe': 'json_ld_pipe',
             'Pipe': 'json_ld_pipe',
             'Pump': 'json_ld_pump',
             # 'PRValve': 'json_ld_valve',
@@ -480,8 +480,9 @@ class EPAnetModel:
             for index in self.model[component_type]:
                 data = self.model[component_type][index]
                 data_json = method(data, options)
-                print('\ndata_json = \n{}\n'.format(data_json))
-                # fc.create_entity(access_token, data_json)
+                # print('\ndata_json = \n{}\n'.format(data_json))
+                # if data_json:
+                #     fc.create_entity(access_token, data_json)
 
     def post_network_model(self, client_id: str, client_secret: str):
         if self.model is None:
