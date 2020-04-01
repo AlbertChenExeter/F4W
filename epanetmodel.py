@@ -461,7 +461,7 @@ class EPAnetModel:
             'Reservoir': 'json_ld_reservoir',
             'Tank': 'json_ld_tank',
             # 'CheckValvePipe': 'json_ld_valve',
-            # 'Pipe': 'json_ld_pipe',
+            'Pipe': 'json_ld_pipe',
             # 'Pump': 'json_ld_pump',
             # 'PRValve': 'json_ld_valve',
             # 'PSValve': 'json_ld_valve',
@@ -476,96 +476,12 @@ class EPAnetModel:
         if method_name:
             print('Posting {}s'.format(component_type))
             method = getattr(nlw, method_name)
-            flow_units = self.model['Options'].FlowUnits
+            options = self.model['Options']
             for index in self.model[component_type]:
                 data = self.model[component_type][index]
-                data_json = method(data, flow_units)
+                data_json = method(data, options)
                 print('\ndata_json = \n{}\n'.format(data_json))
                 # fc.create_entity(access_token, data_json)
-
-    def _post_pipes(self, access_token: str, component_type: str):
-        options_data = self.model['Options']
-        print('\noptions_data = \n{}\n'.format(options_data))
-        for index in self.model[component_type]:
-            data = self.model[component_type][index]
-            data_model_dict = {
-                'id': 'urn:ngsi-ld:{}:{}'.format(component_type, data['Name']),
-                'type': component_type,
-                'initialStatus': {
-                    'type': 'Property',
-                    'value': data['InitStatus']
-                    },
-                # 'status': {
-                #     'type': 'Property',
-                #     'value': data['InitStatus']
-                #     },
-                'length': {
-                    'type': 'Property',
-                    'value': data['Length'],
-                    'unitCode': 'xxx'
-                    },
-                'diameter': {
-                    'type': 'Property',
-                    'value': data['Diameter'],
-                    'unitCode': 'xxx'
-                    },
-                'roughness': {
-                    'type': 'Property',
-                    'value': data['Roughness'],
-                    'unitCode': 'xxx'
-                    },
-                'minorLoss': {
-                    'type': 'Property',
-                    'value': data['MinorLossCoeff'],
-                    'unitCode': 'xxx'
-                    },
-                'tag': {
-                    'type': 'Property',
-                    'value': 'xxx'
-                    },
-                'description': {
-                    'type': 'Property',
-                    'value': 'xxx'
-                    },
-                # Need to find node type for start and end node and replace in
-                # startsAt and endsAt
-                'startsAt': {
-                    'type': 'Property',
-                    'value': 'urn:ngsi-ld:{}:{}'.format(
-                        'Node', data['StartNodeID']),
-                    },
-                'endsAt': {
-                    'type': 'Property',
-                    'value': 'urn:ngsi-ld:{}:{}'.format(
-                        'Node', data['EndNodeID']),
-                    },
-                'bulkCoeff': {
-                    'type': 'Property',
-                    'value': options_data.BulkOrder,
-                    'unitCode': 'xxx'
-                    },
-                'wallCoeff': {
-                    'type': 'Property',
-                    'value': options_data.WallOrder,
-                    'unitCode': 'xxx'
-                    },
-                '@context': ['https://schema.lab.fiware.org/ld/context']
-            }
-            print('\ndata_model_dict = \n{}\n'.format(data_model_dict))
-
-            # en.addlink(
-            #     ph=self.generated_proj,
-            #     id=data['Name'],
-            #     linkType=type_index,
-            #     fromNode=data['StartNodeID'],
-            #     toNode=data['EndNodeID']
-            # )
-            # index_new = en.getlinkindex(self.generated_proj, data['Name'])
-            # self.model[component_type][index]['IndexNew'] = index_new
-            # self.generated_proj = epw.add_link_data(
-            #     self.generated_proj,
-            #     self.model[component_type][index]
-            # )
 
     def post_network_model(self, client_id: str, client_secret: str):
         if self.model is None:
