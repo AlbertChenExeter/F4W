@@ -8,7 +8,7 @@ import epanet_project_writer as epw
 from epanet_simulation import simulate_df, simulate_rpt, OutputsDynamic
 import epanet_simulation as es
 import fiware_connection as fc
-import ngsi_ld_data_model as nldm
+import ngsi_ld_writer as nlw
 
 
 class SimStatus(Enum):
@@ -457,118 +457,31 @@ class EPAnetModel:
         method_names = {
             # 'Times': '_post_times',
             # 'Options': '_post_options',
-            # 'Junction': '_post_junctions',
-            'Reservoir': '_post_reservoirs',
-            # 'Tank': '_post_tanks',
-            # 'CheckValvePipe': '_post_valves',
-            # 'Pipe': '_post_pipes',
-            # 'Pump': '_post_pumps',
-            # 'PRValve': '_post_valves',
-            # 'PSValve': '_post_valves',
-            # 'PBValve': '_post_valves',
-            # 'FCValve': '_post_valves',
-            # 'TCValve': '_post_valves',
-            # 'GPValve': '_post_valves',
-            'Pattern': '_post_patterns',
-            'Curve': '_post_curves'
+            'Junction': 'json_ld_junction',
+            'Reservoir': 'json_ld_reservoir',
+            'Tank': 'json_ld_tank',
+            # 'CheckValvePipe': 'json_ld_valve',
+            # 'Pipe': 'json_ld_pipe',
+            # 'Pump': 'json_ld_pump',
+            # 'PRValve': 'json_ld_valve',
+            # 'PSValve': 'json_ld_valve',
+            # 'PBValve': 'json_ld_valve',
+            # 'FCValve': 'json_ld_valve',
+            # 'TCValve': 'json_ld_valve',
+            # 'GPValve': 'json_ld_valve',
+            'Pattern': 'json_ld_pattern',
+            'Curve': 'json_ld_curve'
         }
         method_name = method_names.get(component_type)
         if method_name:
             print('Posting {}s'.format(component_type))
-            method = getattr(self, method_name)
-            return method(access_token, component_type)
-
-    def _post_patterns(self, access_token: str, component_type: str):
-        for index in self.model[component_type]:
-            data = self.model[component_type][index]
-            data_json = nldm.json_ld_pattern(data)
-            fc.create_entity(access_token, data_json)
-
-    def _post_curves(self, access_token: str, component_type: str):
-        for index in self.model[component_type]:
-            data = self.model[component_type][index]
-            data_json = nldm.json_ld_curve(data)
-            fc.create_entity(access_token, data_json)
-
-    def _post_reservoirs(self, access_token: str, component_type: str):
-        flow_units = self.model['Options'].FlowUnits
-        for index in self.model[component_type]:
-            data = self.model[component_type][index]
-            data_json = nldm.json_ld_reservoir(data, flow_units)
-            print('\ndata_json = \n{}\n'.format(data_json))
-            fc.create_entity(access_token, data_json)
-
-    def _post_junctions(self, access_token: str, component_type: str):
-        options_data = self.model['Options']
-        print('\noptions_data = \n{}\n'.format(options_data))
-        for index in self.model[component_type]:
-            data = self.model[component_type][index]
-            entity_id = 'urn:ngsi-ld:{}:{}'.format(
-                component_type, data['Name'])
-            data_model_dict = {
-                'id': entity_id,
-                'type': component_type,
-                'location': {
-                    'type': 'GeoProperty',
-                    'coordinates': data['Position']
-                },
-                'elevation': {
-                    'type': 'Property',
-                    'value': data['Elevation'],
-                    'unitCode': 'xxx'
-                    },
-                'demandCategory': {
-                    'type': 'Property',
-                    'value': 'xxx',
-                    'baseDemand': {
-                        'type': 'Property',
-                        'value': data['BaseDemand'],
-                        'unitCode': 'xxx'
-                    },
-                    'demandPattern': {
-                        'type': 'Relationship',
-                        'object': 'urn:ngsi-ld:Pattern:{}'.format(
-                            data['DemandPattern'])
-                    }
-                },
-                'initialQuality': {
-                    'type': 'Property',
-                    'value': data['InitQuality'],
-                    'unitCode': 'xxx'
-                },
-                'emitterCoefficient': {
-                    'type': 'Property',
-                    'value': data['Emitter'],
-                    'unitCode': 'xxx'
-                },
-                '@context': ['https://schema.lab.fiware.org/ld/context']
-            }
-            if data['SourceType']:
-                data_model_dict['sourceCategory'] = {
-                    'type': 'Property',
-                    'value': 'xxx',
-                    'sourceType': {
-                        'type': 'Property',
-                        'value': data['SourceType'],
-                    },
-                    'sourceQuality': {
-                        'type': 'Property',
-                        'value': data['SourceQuality'],
-                        'unitCode': 'xxx'
-                    },
-                    'sourcePattern': {
-                        'type': 'Relationship',
-                        'object': 'urn:ngsi-ld:Pattern:{}'.format(
-                            data['SourcePattern'])
-                    }
-                }
-
-            print('\ndata_model_dict = \n{}\n'.format(data_model_dict))
-            data_model_json = json.dumps(data_model_dict)
-            # Delete entities if already exist
-            fc.delete_entity(access_token, entity_id)
-            # POST new entities
-            fc.create_entity(access_token, data_model_json)
+            method = getattr(nlw, method_name)
+            flow_units = self.model['Options'].FlowUnits
+            for index in self.model[component_type]:
+                data = self.model[component_type][index]
+                data_json = method(data, flow_units)
+                print('\ndata_json = \n{}\n'.format(data_json))
+                # fc.create_entity(access_token, data_json)
 
     def _post_pipes(self, access_token: str, component_type: str):
         options_data = self.model['Options']

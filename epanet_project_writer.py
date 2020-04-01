@@ -12,7 +12,7 @@ def make_array(values):
     return dbl_arr
 
 
-def _level(diameter: float, volume: float,
+def level(diameter: float, volume: float,
            volume_curve: Optional[np.array]):
     # Need to update to use volume curve if provided
     radius = diameter / 2
@@ -240,7 +240,7 @@ def add_reservoir_data(generated_proj, reservoir_data: dict,
 def add_tank_data(generated_proj, tank_data: dict,
                   curves: dict):
     index_volume_curve_old = tank_data['VolumeCurveIndex']
-    init_level = _level(
+    init_level = level(
         diameter=tank_data['Diameter'],
         volume=tank_data['InitVolume'],
         volume_curve=index_volume_curve_old

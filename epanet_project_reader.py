@@ -57,6 +57,7 @@ NodeCommonData = NamedTuple('NodeCommonData', [
     ('InitQuality', float),
     ('SourceQuality', float),
     ('SourcePattern', int),
+    ('SourcePatternName', str),
     ('SourceType', int)
 ])
 
@@ -243,11 +244,13 @@ def _get_node_common_data(
         epanet_proj, index: int) -> NodeCommonData:
     try:
         source_quality = en.getnodevalue(epanet_proj, index, en.SOURCEQUAL)
-        source_pattern = en.getnodevalue(epanet_proj, index, en.SOURCEPAT)
+        source_pattern = int(en.getnodevalue(epanet_proj, index, en.SOURCEPAT))
+        source_pattern_name = en.getpatternid(epanet_proj, source_pattern)
         source_type = en.getnodevalue(epanet_proj, index, en.SOURCETYPE)
     except:
         source_quality = None
         source_pattern = None
+        source_pattern_name = None
         source_type = None
     return NodeCommonData(
         IndexNew=None,
@@ -257,6 +260,7 @@ def _get_node_common_data(
         InitQuality=en.getnodevalue(epanet_proj, index, en.INITQUAL),
         SourceQuality=source_quality,
         SourcePattern=source_pattern,
+        SourcePatternName=source_pattern_name,
         SourceType=source_type
     )
 
@@ -264,6 +268,7 @@ def _get_node_common_data(
 def get_node_junction_data(
         epanet_proj, index: int) -> dict:
     common_data = _get_node_common_data(epanet_proj, index)
+    pattern_index = int(en.getnodevalue(epanet_proj, index, en.PATTERN))
     return {
         'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
@@ -272,9 +277,11 @@ def get_node_junction_data(
         'InitQuality': common_data.InitQuality,
         'SourceQuality': common_data.SourceQuality,
         'SourcePattern': common_data.SourcePattern,
+        'SourcePatternName': common_data.SourcePatternName,
         'SourceType': common_data.SourceType,
         'BaseDemand': en.getnodevalue(epanet_proj, index, en.BASEDEMAND),
-        'DemandPattern': en.getnodevalue(epanet_proj, index, en.PATTERN),
+        'DemandPattern': pattern_index,
+        'DemandPatternName': en.getpatternid(epanet_proj, pattern_index),
         'Emitter': en.getnodevalue(epanet_proj, index, en.EMITTER)
     }
 
@@ -290,6 +297,7 @@ def get_node_reservoir_data(
         'InitQuality': common_data.InitQuality,
         'SourceQuality': common_data.SourceQuality,
         'SourcePattern': common_data.SourcePattern,
+        'SourcePatternName': common_data.SourcePatternName,
         'SourceType': common_data.SourceType
     }
 
@@ -305,6 +313,7 @@ def get_node_tank_data(
         'InitQuality': common_data.InitQuality,
         'SourceQuality': common_data.SourceQuality,
         'SourcePattern': common_data.SourcePattern,
+        'SourcePatternName': common_data.SourcePatternName,
         'SourceType': common_data.SourceType,
         'InitVolume': en.getnodevalue(epanet_proj, index, en.INITVOLUME),
         'MaxVolume': en.getnodevalue(epanet_proj, index, en.MAXVOLUME),
