@@ -43,14 +43,21 @@ class MyServer(BaseHTTPRequestHandler):
 		response['payload'] = None
 
 		##GET<model> request
+		if 'anim_headers' in result.path:
+			self.GET_anim_headers(queries)
+			return
+
+		if 'get_anim_frame' in result.path:
+			self.GET_anim_frame(queries)
+			return
 		if 'model' in result.path:
 			##package up response
 			try:
 				response['msg'] = 'sent model:' + queries['name'][0]
-				response['payload'] = model_library[queries['name'][0]]['raw_model']
+				response['payload'] = model_library[queries['name'][0]]['raw_model']['model']
 				response['success'] = True
 			except:
-				response['msg'] = 'data jsonification failed'
+				response['msg'] = 'failed to find model'
 				response['success'] = False
 				response['payload'] = None
 
@@ -90,6 +97,31 @@ class MyServer(BaseHTTPRequestHandler):
 		print( "POST: ", post_data)
 		print(json.loads(post_data))
 
+	def GET_anim_headers(self,queries):
+		## return the key names from simulation.whatever
+		keys = list(model_library[queries['name'][0]]['raw_model']['simulation']['HydraulicNodes'])
+
+		self.wfile.write(json.dumps(keys).encode())
+		print("GET_anim_headers:" + 'sent data')
+
+	def GET_anim_frame(self,queries):
+		##return anim frame
+		print("GET_anim_frame:" + queries['frame'][0])
+
+		data = {}
+		data['key']   = int(queries['frame'][0])
+		data['HydraulicNodes'] = model_library[queries['name'][0]]['raw_model']['simulation']['HydraulicNodes'][int(queries['frame'][0])]
+		data['QualityNodes'] = model_library[queries['name'][0]]['raw_model']['simulation']['QualityNodes'][int(queries['frame'][0])]
+		data['HydraulicLinks'] = model_library[queries['name'][0]]['raw_model']['simulation']['HydraulicLinks'][int(queries['frame'][0])]
+		data['QualityLinks'] = model_library[queries['name'][0]]['raw_model']['simulation']['QualityLinks'][int(queries['frame'][0])]
+
+		data_to_send = json.dumps(data).encode()
+
+		print(len(data_to_send))
+
+		self.wfile.write(data_to_send)
+
+
 def main():
 	hostName = ''
 	# hostName = '167.172.49.166'
@@ -121,9 +153,10 @@ def main():
 
 	model_library[network_name] = {}
 	model_library[network_name]['raw_model'] = served_model
-	model_library[network_name]['compressed_model'] = zlib.compress(json.dumps(served_model).encode(),-1)
 
-	result = zlib.decompress(model_library[network_name]['compressed_model'])
+	if False:
+		model_library[network_name]['compressed_model'] = zlib.compress(json.dumps(served_model).encode(),-1)
+		result = zlib.decompress(model_library[network_name]['compressed_model'])
 
 	myServer = HTTPServer((hostName, hostPort), MyServer)
 
