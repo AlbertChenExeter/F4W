@@ -1,11 +1,14 @@
 import epanet.toolkit as en
 from typing import Optional
 from enum import Enum
+import json
 
 import epanet_project_reader as epr
 import epanet_project_writer as epw
 from epanet_simulation import simulate_df, simulate_rpt, OutputsDynamic
 import epanet_simulation as es
+import fiware_connection as fc
+import ngsi_ld_writer as nlw
 
 
 class SimStatus(Enum):
@@ -24,7 +27,7 @@ class EPAnetModel:
         self.inp_file = filename
         self.rpt_file = '{}/{}.rpt'.format(output_path, self.name)
         self.out_file = '{}/{}.out'.format(output_path, self.name)
-        self.model = {}
+        self.model = None
         self.inp_proj_result = None
         self.generated_proj_result = None
         self.inp_proj = None
@@ -171,7 +174,7 @@ class EPAnetModel:
             'Junction': '_populate_junctions',
             'Reservoir': '_populate_reservoirs',
             'Tank': '_populate_tanks',
-            'CheckValvePipe': '_populate_valves',
+            'CheckValvePipe': '_populate_pipes',
             'Pipe': '_populate_pipes',
             'Pump': '_populate_pumps',
             'PRValve': '_populate_valves',
@@ -263,10 +266,17 @@ class EPAnetModel:
                 self.inp_proj_result = simulate_rpt(self.inp_proj)
 
     def simulate_from_generated_model(self) -> OutputsDynamic:
-        self._populate_project()
-        return None
+        if self.generated_proj is None:
+            raise RuntimeError(
+                'Error: No model loaded. Use populate_project() before '
+                'attempting simulation')
+        self.generated_proj_result = simulate_df(self.generated_proj)
 
-    def _populate_project(self):
+    def populate_project(self):
+        if self.model is None:
+            raise RuntimeError(
+                'Error: No model generated. Load model from .inp file or '
+                'FIWARE before attempting to generate a project')
         units_type = int(self.model['Options'].FlowUnits)
         head_loss_type = int(self.model['Options'].HeadLossFormula)
         self.generated_proj = en.createproject()
@@ -284,7 +294,7 @@ class EPAnetModel:
             'Junction': '_generate_junctions',
             'Reservoir': '_generate_reservoirs',
             'Tank': '_generate_tanks',
-            'CheckValvePipe': '_generate_valves',
+            'CheckValvePipe': '_generate_pipes',
             'Pipe': '_generate_pipes',
             'Pump': '_generate_pumps',
             'PRValve': '_generate_valves',
@@ -396,9 +406,9 @@ class EPAnetModel:
         self._create_links(component_type)
         for index in self.model[component_type]:
             data = self.model[component_type][index]
-            patterns = self.model['Pattern']
+            curves = self.model['Curve']
             self.generated_proj = epw.add_pump_data(
-                self.generated_proj, data, patterns
+                self.generated_proj, data, curves
             )
 
     def _create_nodes(self, component_type: str):
@@ -442,3 +452,50 @@ class EPAnetModel:
             self.generated_proj = epw.add_tank_data(
                 self.generated_proj, data, curves
             )
+
+    def _post_components(self, access_token: str, component_type: str):
+        method_names = {
+            # 'Times': '_post_times',
+            # 'Options': '_post_options',
+            'Junction': 'json_ld_junction',
+            'Reservoir': 'json_ld_reservoir',
+            'Tank': 'json_ld_tank',
+            'CheckValvePipe': 'json_ld_pipe',
+            'Pipe': 'json_ld_pipe',
+            'Pump': 'json_ld_pump',
+            # 'PRValve': 'json_ld_valve',
+            # 'PSValve': 'json_ld_valve',
+            # 'PBValve': 'json_ld_valve',
+            # 'FCValve': 'json_ld_valve',
+            # 'TCValve': 'json_ld_valve',
+            # 'GPValve': 'json_ld_valve',
+            'Pattern': 'json_ld_pattern',
+            'Curve': 'json_ld_curve'
+        }
+        method_name = method_names.get(component_type)
+        if method_name:
+            print('Posting {}s'.format(component_type))
+            method = getattr(nlw, method_name)
+            options = self.model['Options']
+            for index in self.model[component_type]:
+                data = self.model[component_type][index]
+                data_json = method(data, options)
+                # print('\ndata_json = \n{}\n'.format(data_json))
+                # if data_json:
+                #     fc.create_entity(access_token, data_json)
+
+    def post_network_model(self, client_id: str, client_secret: str):
+        if self.model is None:
+            raise RuntimeError(
+                'Error: No model available to post. Load model from .inp file '
+                'before attempting to generate and post entities')
+        access_token = fc.get_access_token(client_id, client_secret)
+        for component in self.model:
+            self._post_components(access_token, component)
+
+
+    # def get_network_model(self, client_id: str, client_secret: str):
+    #     # Get entities in JSON-LD format
+
+
+    #     # Process JSON-LD
