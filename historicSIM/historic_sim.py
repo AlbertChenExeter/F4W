@@ -17,8 +17,8 @@ from pygame.locals import *
 from debugmenu import *
 
 class DebugMenuOption_HistSimDetail(DebugMenuOption):
-    def __init__(self,name,parent = None, dict=None):
-        super().__init__(name,parent,dict)
+    def __init__(self,name, dict=None):
+        super().__init__(name,dict)
 
         self.text = ''
 
@@ -35,17 +35,17 @@ class HistoricSIM_DebugMenu (DebugMenuOption):
     def __init__(self,name, parent):
         super().__init__(name, parent)
 
-        self.add(DebugMenuOption_Float('scale', self, {'min': 0, 'max': 3200, 'step': 1, 'val': 980}))
-        self.add(DebugMenuOption_Float('trans x', self, {'min': -8000, 'max': 8000, 'step': 5, 'val': -438}))
-        self.add(DebugMenuOption_Float('trans y', self, {'min': -8000, 'max': 8000, 'step': 5, 'val': -1757}))
-        self.add(DebugMenuOption_Int('sim_delay', self, {'min': 1, 'max': 120, 'step': 1, 'val': 30, 'held_input' : False}))
-        self.add(DebugMenuOption_Bool('picking', self, {'val': False}))
-        self.add(DebugMenuOption_List('play_mode', self, {'list': ['play','step','single_step'], 'current_entry': 2, 'held_input': False}))
-        self.add(DebugMenuOption_Int('step_keyframe', self, {'min': 0, 'max': 120, 'step': 1, 'val': 0, 'held_input': True, 'wrap_value' : True}))
+        self.add(DebugMenuOption_Float('scale',  {'min': 0, 'max': 3200, 'step': 1, 'val': 980}))
+        self.add(DebugMenuOption_Float('trans x',  {'min': -8000, 'max': 8000, 'step': 5, 'val': -438}))
+        self.add(DebugMenuOption_Float('trans y',  {'min': -8000, 'max': 8000, 'step': 5, 'val': -1757}))
+        self.add(DebugMenuOption_Int('sim_delay',  {'min': 1, 'max': 120, 'step': 1, 'val': 30, 'held_input' : False}))
+        self.add(DebugMenuOption_Bool('picking',  {'val': False}))
+        self.add(DebugMenuOption_List('play_mode',  {'list': ['play','step','single_step'], 'current_entry': 2, 'held_input': False}))
+        self.add(DebugMenuOption_Int('step_keyframe',  {'min': 0, 'max': 120, 'step': 1, 'val': 0, 'held_input': True, 'wrap_value' : True}))
 
-        self.add(DebugMenuOption_List('node_mode', self, {'list': [], 'current_entry':0, 'held_input': False}))
-        self.add(DebugMenuOption_List('link_mode', self, {'list': [], 'current_entry':0, 'held_input': False}))
-        self.add(DebugMenuOption_HistSimDetail('selected_node', self))
+        self.add(DebugMenuOption_List('node_mode',  {'list': [], 'current_entry':0, 'held_input': False}))
+        self.add(DebugMenuOption_List('link_mode',  {'list': [], 'current_entry':0, 'held_input': False}))
+        self.add(DebugMenuOption_HistSimDetail('selected_node'))
 
 
 

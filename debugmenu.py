@@ -1,9 +1,9 @@
 import math
 
 class DebugMenuOption:
-    def __init__(self, name, parent=None, dict=None):
+    def __init__(self, name, dict=None):
         self.children = []
-        self.parent = parent
+        self.parent = None
         self.name = name
         self.currentOption = 0
 
@@ -95,8 +95,8 @@ class DebugMenuOption:
 DebugMenu = DebugMenuOption('Root Menu')
 
 class DebugMenuOption_Float (DebugMenuOption):
-    def __init__(self,name,parent = None, dict=None):
-        super().__init__(name,parent,dict)
+    def __init__(self,name, dict=None):
+        super().__init__(name,dict)
 
         self.min = float(dict['min'])
         self.max = float(dict['max'])
@@ -134,8 +134,8 @@ class DebugMenuOption_Float (DebugMenuOption):
 
 
 class DebugMenuOption_Int (DebugMenuOption):
-    def __init__(self,name,parent = None, dict=None):
-        super().__init__(name,parent,dict)
+    def __init__(self,name, dict=None):
+        super().__init__(name,dict)
 
         self.min = int(dict['min'])
         self.max = int(dict['max'])
@@ -181,8 +181,8 @@ class DebugMenuOption_Int (DebugMenuOption):
         raise
 
 class DebugMenuOption_Bool (DebugMenuOption):
-    def __init__(self,name,parent = None, dict=None):
-        super().__init__(name,parent,dict)
+    def __init__(self,name, dict=None):
+        super().__init__(name,dict)
 
         self.value = bool(dict['val'])
 
@@ -203,8 +203,8 @@ class DebugMenuOption_Bool (DebugMenuOption):
         return self.name +':' + str(self.value)
 
 class DebugMenuOption_List (DebugMenuOption):
-    def __init__(self,name,parent = None, dict=None):
-        super().__init__(name,parent,dict)
+    def __init__(self,name, dict=None):
+        super().__init__(name,dict)
 
         self.list = []
         self.min = 0
@@ -240,3 +240,18 @@ class DebugMenuOption_List (DebugMenuOption):
 
     def get_current_entry(self):
         return self.list[self.value]
+
+class DebugMenuOption_Text(DebugMenuOption):
+    def __init__(self,name, dict=None):
+        super().__init__(name,dict)
+
+        self.text = ''
+
+    def onLeft(self, held=False):
+        pass
+
+    def onRight(self, held=False):
+        pass
+
+    def getName(self):
+        return self.text

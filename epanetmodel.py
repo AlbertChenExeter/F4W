@@ -213,13 +213,22 @@ class EPAnetModel:
         self.inp_proj = es.finish_hyd_simulation(self.inp_proj)
         self.inp_proj_hyd_status = SimStatus.closed
 
-    def simulate_hyd_step_from_inp(self):
+    def simulate_hyd_step_from_inp(self, clear_previous_data=False):
         if self.inp_proj_hyd_status == SimStatus.none:
             raise RuntimeError('Error: Hydraulic simulation not initialised. '
                                'Use init_hyd_from_inp()')
         if self.inp_proj_hyd_status in [SimStatus.finished, SimStatus.closed]:
             raise RuntimeError('Error: Hydraulic simulation already finished '
                                'and/or closed')
+
+        ##delete existing simulation data to stop memory consumption
+        if clear_previous_data is True:
+                self.inp_proj_result = OutputsDynamic(
+                    HydraulicNodes={},
+                    HydraulicLinks={},
+                    QualityNodes={}, QualityLinks={}, Ranges=self.inp_proj_result.Ranges
+                )
+
         [self.inp_proj,
          self.inp_proj_t,
          hydraulic_node_dict,
