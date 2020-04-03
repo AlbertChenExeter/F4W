@@ -153,31 +153,6 @@ class SimVisualiser (epanetvisualisation_base):
         key_list = list(self.epamodel.inp_proj_result.HydraulicNodes)
         self.keyframe_controller = KeyframeController(key_list)
 
-        lookup_25_to_100 = [
-            [25,Colour(0,0,1)],
-            [50, Colour(0, 1, 1)],
-            [75, Colour(0, 1, 0)],
-            [100, Colour(1, 1, 0)],
-            [float('inf'), Colour(1, 0, 0)],
-        ]
-
-        lookup_01_to_2 = [
-            [0.01,Colour(0,0,1)],
-            [0.1, Colour(0, 1, 1)],
-            [1, Colour(0, 1, 0)],
-            [2, Colour(1, 1, 0)],
-            [float('inf'), Colour(1, 0, 0)],
-        ]
-
-        lookup_quality = [
-            [2, Colour(0, 0, 1)],
-            [6, Colour(0, 1, 1)],
-            [12, Colour(0, 1, 0)],
-            [24, Colour(1, 1, 0)],
-            [float('inf'), Colour(1, 0, 0)],
-        ]
-
-
         self.node_datasources = {}
         self.node_datasources['none'] = DataSource(None,None, [[float('inf'), Colour(1, 0, 0)]])
 
