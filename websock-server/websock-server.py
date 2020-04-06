@@ -13,7 +13,7 @@ socket_lookup = {}
 my_server = None
 
 def on_data_receive(client, data):
-	print('on_data_receive:' + str(client) +':' + str(data))
+	print('on_data_receive:' + str(data))
 
 	if socket_lookup[client].inp_proj_hyd_status not in [SimStatus.finished, SimStatus.closed]:
 		socket_lookup[client].simulate_hyd_step_from_inp(True)
@@ -25,10 +25,11 @@ def on_data_receive(client, data):
 	packet['data']['HyrdaulicLinks'] = socket_lookup[client].inp_proj_result.HydraulicLinks
 
 	global my_server
+	print('sending packet:' + packet['header']);
 	my_server.send(client, json.dumps(packet))
 
 def on_connection_open(client):
-	print('on_connection_open:' + str(client))
+	print('on_connection_open:')
 
 	epanet_inp_file = '../inputs/d-town.inp'
 	network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
@@ -39,6 +40,7 @@ def on_connection_open(client):
 	packet['header'] = 'network'
 	packet['data'] = socket_lookup[client].model
 
+	print('sending packet:' + packet['header']);
 	my_server.send(client, json.dumps(packet))
 
 def on_error(exception):
