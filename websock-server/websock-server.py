@@ -6,11 +6,74 @@ import socket
 
 from websock import WebSocketServer
 
+import asyncio
+import websockets
+
 
 from epanetmodel import *
 
 socket_lookup = {}
 my_server = None
+
+import zlib
+
+from urllib.parse import quote, unquote
+import base64
+
+def js_encode_uri_component(data):
+	return quote(data, safe='~()*!.\'')
+
+
+def js_decode_uri_component(data):
+	return unquote(data)
+
+
+def js_string_to_byte(data):
+	return bytes(data, 'iso-8859-1')
+
+
+def js_bytes_to_string(data):
+	return data.decode('iso-8859-1')
+
+
+def js_btoa(data):
+	return base64.b64encode(data)
+
+
+def js_atob(data):
+	return base64.b64decode(data)
+
+def pako_deflate(data):
+	compress  = zlib.compressobj(zlib.Z_DEFAULT_COMPRESSION, zlib.DEFLATED, 15,memLevel=8, strategy=zlib.Z_DEFAULT_STRATEGY)
+	##compressed_data = compress.compress(js_string_to_byte(js_encode_uri_component(data)))
+	compressed_data = compress.compress(js_string_to_byte(data))
+	compressed_data += compress.flush()
+	return compressed_data
+
+def pako_inflate(data):
+	decompress = zlib.decompressobj(15)
+	decompressed_data = decompress.decompress(data)
+	decompressed_data += decompress.flush()
+	return decompressed_data
+
+def send_data(client, packet):
+	global my_server
+
+	data = json.dumps(packet)
+	print('sending packet:' + packet['header'] +' ' + str(len(data)));
+
+	compressed_data = str(pako_deflate(data))
+
+	print('compression:' + str(len(compressed_data)))
+
+	##my_server.send(client, data)
+	##my_server.send(client, compressed_data)
+	my_bytes = bytearray()
+	my_bytes.append(123)
+	my_bytes.append(125)
+
+	my_server.send(client, my_bytes)
+
 
 def on_data_receive(client, data):
 	print('on_data_receive:' + str(data))
@@ -27,9 +90,8 @@ def on_data_receive(client, data):
 	packet['data']['HyrdaulicNodes'] = socket_lookup[client].inp_proj_result.HydraulicNodes
 	packet['data']['HyrdaulicLinks'] = socket_lookup[client].inp_proj_result.HydraulicLinks
 
-	global my_server
-	print('sending packet:' + packet['header']);
-	my_server.send(client, json.dumps(packet))
+	send_data(client,packet)
+
 
 def on_connection_open(client):
 	print('on_connection_open:')
@@ -43,8 +105,7 @@ def on_connection_open(client):
 	packet['header'] = 'network'
 	packet['data'] = socket_lookup[client].model
 
-	print('sending packet:' + packet['header']);
-	my_server.send(client, json.dumps(packet))
+	send_data(client, packet)
 
 def on_error(exception):
 	print('on_error:' + str(exception))
@@ -56,6 +117,61 @@ def on_connection_close(client):
 
 def on_server_destruct():
 	print('on destruct')
+
+
+async def websockets_server(websocket, path):
+
+	running = True
+	while running:
+		##read a message ...
+		try:
+			client_msg = await websocket.recv()
+		except Exception as e:
+			print('Lost client:' +repr(e) )
+			running = False
+
+		if running:
+			print('got:' + client_msg)
+
+			##dispatch it ...
+			if client_msg == 'get network':
+				epanet_inp_file = '../inputs/d-town.inp'
+				network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
+				socket_lookup[websocket] = EPAnetModel(network_name, epanet_inp_file)
+				socket_lookup[websocket].init_hyd_from_inp()
+
+				packet = {}
+				packet['header'] = 'network'
+				packet['data'] = socket_lookup[websocket].model
+
+				data = json.dumps(packet)
+				print('uncompressed size:' + str(len(data)))
+				compressed_data = pako_deflate(data)
+				print('compressed size:' + str(len(compressed_data)))
+				original_data = pako_inflate(compressed_data)
+
+				await websocket.send(compressed_data)
+
+			if client_msg == 'give me some data':
+				if socket_lookup[websocket].inp_proj_hyd_status not in [SimStatus.finished, SimStatus.closed]:
+					socket_lookup[websocket].simulate_hyd_step_from_inp(True)
+				else:
+					##restart simulation?
+					socket_lookup[websocket].init_hyd_from_inp()
+
+				packet = {}
+				packet['header'] = 'sim'
+				packet['data'] = {}
+				packet['data']['HyrdaulicNodes'] = socket_lookup[websocket].inp_proj_result.HydraulicNodes
+				packet['data']['HyrdaulicLinks'] = socket_lookup[websocket].inp_proj_result.HydraulicLinks
+
+				data = json.dumps(packet)
+				print('uncompressed size:' + str(len(data)))
+				compressed_data = pako_deflate(data)
+				print('compressed size:' + str(len(compressed_data)))
+				original_data = pako_inflate(compressed_data)
+
+				await websocket.send(compressed_data)
 
 def main():
 	hostName = 'localhost'
@@ -69,10 +185,16 @@ def main():
 			hostPort = int(sys.argv[2])
 
 	try:
-		global my_server
-		my_server = WebSocketServer(hostName,hostPort, on_data_receive=on_data_receive, on_connection_open=on_connection_open, on_error=on_error, on_connection_close=on_connection_close, on_server_destruct=on_server_destruct)
-		my_server.server.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
-		my_server.serve_forever()
+		##global my_server
+		##my_server = WebSocketServer(hostName,hostPort, on_data_receive=on_data_receive, on_connection_open=on_connection_open, on_error=on_error, on_connection_close=on_connection_close, on_server_destruct=on_server_destruct)
+		##my_server.server.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+		##my_server.serve_forever()
+
+		start_server = websockets.serve(websockets_server,hostName,hostPort)
+
+		asyncio.get_event_loop().run_until_complete(start_server)
+		asyncio.get_event_loop().run_forever()
+
 	except KeyboardInterrupt:
 		pass
 
