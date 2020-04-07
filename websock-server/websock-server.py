@@ -17,6 +17,9 @@ def on_data_receive(client, data):
 
 	if socket_lookup[client].inp_proj_hyd_status not in [SimStatus.finished, SimStatus.closed]:
 		socket_lookup[client].simulate_hyd_step_from_inp(True)
+	else:
+		##restart simulation?
+		socket_lookup[client].init_hyd_from_inp()
 
 	packet = {}
 	packet['header'] = 'sim'
