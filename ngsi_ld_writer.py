@@ -465,11 +465,7 @@ def json_ld_pipe(data: dict, options: Options) -> json:
     else:
         roughness_conversion = conversion_factors.RoughnessCoeffOther
         roughness_units = STANDARD_UNITS['RoughnessCoeffOther']
-    entity_id = 'urn:ngsi-ld:Pipe:{}'.format(data['Name'])
-    
-    if data['InitStatus'] == 2:
-        print(data)
-    
+    entity_id = 'urn:ngsi-ld:Pipe:{}'.format(data['Name'])   
     data_model_dict = {
         'id': entity_id,
         'type': 'Pipe',
@@ -578,13 +574,15 @@ def json_ld_pump(data: dict, options: Options) -> json:
 def json_ld_valve(data: dict, options: Options) -> json:
     flow_units = options.FlowUnits
     conversion_factors = get_unit_conversion_factors(flow_units)
-    # headloss_type = options.HeadLossFormula
-    # if headloss_type == 2:
-    #     roughness_conversion = conversion_factors.RoughnessCoeffDW
-    #     roughness_units = STANDARD_UNITS['RoughnessCoeffDW']
-    # else:
-    #     roughness_conversion = conversion_factors.RoughnessCoeffOther
-    #     roughness_units = STANDARD_UNITS['RoughnessCoeffOther']
+    if data['LinkType'] <= 5:
+        setting_value = data['Setting'] * conversion_factors.Pressure
+        setting_units = STANDARD_UNITS['Setting']
+    elif data['LinkType'] == 6:
+        setting_value = data['Setting'] * conversion_factors.Flow
+        setting_units = STANDARD_UNITS['Flow']
+    else:
+        setting_value = data['Setting']
+        setting_units = 'C62'
     entity_id = 'urn:ngsi-ld:Valve:{}'.format(data['Name'])
     data_model_dict = {
         'id': entity_id,
@@ -602,20 +600,10 @@ def json_ld_valve(data: dict, options: Options) -> json:
             'type': 'Property',
             'value': VALVE_TYPES[data['LinkType']]
             },
-        
-        
-        
-        
-        
-        'length': {
+        'setting': {
             'type': 'Property',
-            'value': data['Length'] * conversion_factors.Length,
-            'unitCode': STANDARD_UNITS['Length']
-            },
-        'roughness': {
-            'type': 'Property',
-            'value': data['Roughness'] * roughness_conversion,
-            'unitCode': roughness_units
+            'value': setting_value,
+            'unitCode': setting_units
             },
         'minorLoss': {
             'type': 'Property',

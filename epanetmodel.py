@@ -472,24 +472,24 @@ class EPAnetModel:
             'CheckValvePipe': 'json_ld_pipe',
             'Pipe': 'json_ld_pipe',
             'Pump': 'json_ld_pump',
-            # 'PRValve': 'json_ld_valve',
-            # 'PSValve': 'json_ld_valve',
-            # 'PBValve': 'json_ld_valve',
-            # 'FCValve': 'json_ld_valve',
-            # 'TCValve': 'json_ld_valve',
-            # 'GPValve': 'json_ld_valve',
+            'PRValve': 'json_ld_valve',
+            'PSValve': 'json_ld_valve',
+            'PBValve': 'json_ld_valve',
+            'FCValve': 'json_ld_valve',
+            'TCValve': 'json_ld_valve',
+            'GPValve': 'json_ld_valve',
             'Pattern': 'json_ld_pattern',
             'Curve': 'json_ld_curve'
         }
         method_name = method_names.get(component_type)
         if method_name:
-            print('Posting {}s'.format(component_type))
+            print('\n\n\n\nPosting {}s'.format(component_type))
             method = getattr(nlw, method_name)
             options = self.model['Options']
             for index in self.model[component_type]:
                 data = self.model[component_type][index]
                 data_json = method(data, options)
-                # print('\ndata_json = \n{}\n'.format(data_json))
+                print('\ndata_json = \n{}'.format(data_json))
                 # if data_json:
                 #     fc.create_entity(access_token, data_json)
 

@@ -13,7 +13,7 @@ def make_array(values):
 
 
 def level(diameter: float, volume: float,
-           volume_curve: Optional[np.array]):
+          volume_curve: Optional[np.array]):
     # Need to update to use volume curve if provided
     radius = diameter / 2
     area = math.pi * radius**2
