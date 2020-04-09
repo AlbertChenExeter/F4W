@@ -91,8 +91,8 @@ STANDARD_UNITS = {
     'MinorLossCoeff': 'C62',            # unitless
     'Power': 'KWT',                     # kW
     'Pressure': 'MTR',                  # meters
-    'ReactionCoeffBulk': 'xxx',         # 
-    'ReactionCoeffWall0Order': 'xxx',   # mass/m2/day (mass in mg, as in concentration?)
+    'ReactionCoeffBulk': 'E91',         # 1/d
+    'ReactionCoeffWall0Order': 'RRC',   # mg/m2/day (not a CEFACT unit code but proposed in spec)
     'ReactionCoeffWall1Order': 'xxx',   # m/day
     'RoughnessCoeffDW': 'MMT',          # mm
     'RoughnessCoeffOther': 'C62',       # unitless
@@ -255,7 +255,10 @@ def json_ld_reservoir(data: dict, options: Options) -> json:
         'type': 'Reservoir',
         'location': {
             'type': 'GeoProperty',
-            'coordinates': data['Position'],
+            'value': {
+                'type': 'Point',
+                'coordinates': data['Position'],
+            }
         },
         'reservoirHead': {
             'type': 'Property',
@@ -305,7 +308,10 @@ def json_ld_junction(data: dict, options: Options) -> json:
         'type': 'Junction',
         'location': {
             'type': 'GeoProperty',
-            'coordinates': data['Position'],
+            'value': {
+                'type': 'Point',
+                'coordinates': data['Position'],
+            }
         },
         'elevation': {
             'type': 'Property',
@@ -380,7 +386,10 @@ def json_ld_tank(data: dict, options: Options) -> json:
         'type': 'Tank',
         'location': {
             'type': 'GeoProperty',
-            'coordinates': data['Position'],
+            'value': {
+                'type': 'Point',
+                'coordinates': data['Position'],
+            }
         },
         'elevation': {
             'type': 'Property',
