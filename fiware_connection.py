@@ -18,13 +18,11 @@ def get_access_token(client_id: str, client_secret: str) -> str:
             )
         response.raise_for_status()
     except HTTPError as http_err:
-        print('HTTP error occurred: {}'.format(http_err))
+        raise RuntimeError('HTTP error occurred: {}'.format(http_err))
     except Exception as err:
-        print('Other error occurred: {}'.format(err))
+        raise RuntimeError('Other error occurred: {}'.format(err))
     else:
-        access_token = response.json()['access_token']
-        print('Access token acquired')
-    return access_token
+        return response.json()['access_token']
 
 
 def create_entity(access_token: str, data: str):
@@ -47,9 +45,9 @@ def create_entity(access_token: str, data: str):
             )
         response.raise_for_status()
     except HTTPError as http_err:
-        print('HTTP error occurred: {}'.format(http_err))
+        raise RuntimeError('HTTP error occurred: {}'.format(http_err))
     except Exception as err:
-        print('Other error occurred: {}'.format(err))
+        raise RuntimeError('Other error occurred: {}'.format(err))
     else:
         print('{} created'.format(json.loads(data)['id']))
 

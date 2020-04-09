@@ -1,3 +1,5 @@
+from typing import Union
+
 import fiware_connection as fc
 import epanet_project_reader as epr
 
@@ -16,6 +18,21 @@ def pipe_type_from_entity(pipe: list) -> list:
     if init_status == 2:
         return [0, 'CheckValvePipe']
     return [1, 'Pipe']
+
+
+def object_name_if_exists(
+        entity: dict, name: str) -> Union[None, 'str']:
+    if name in entity:
+        object_id = entity[name]['object']
+        return name_from_id(object_id)
+    return None
+
+
+def value_if_exists(
+        entity: dict, name: str) -> Union[None, 'str']:
+    if name in entity:
+        return entity[name]['value']
+    return None
 
 
 def model_from_fiware(client_id: str, client_secret: str) -> dict:
@@ -61,6 +78,38 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
         wall_order = 0
     else:
         wall_order = 1
+    # Get pumps and store associated data
+    pumps = fc.retrieve_entities(access_token, 'Pump')
+    for pump in pumps:
+        # Initialise
+        link_count += 1
+        start_node_id = pump['startsAt']['object']
+        end_node_id = pump['endsAt']['object']
+        model['Pump'][link_count] = {
+            'IndexNew': None,
+            'Name': name_from_id(pump['id']),
+            'StartNodeIndex': None,     # Don't know before nodes have been created
+            'EndNodeIndex': None,     # Don't know before nodes have been created
+            'StartNodeID': name_from_id(start_node_id),
+            'EndNodeID': name_from_id(end_node_id),
+            'StartNodeType': type_from_id(start_node_id),
+            'EndNodeType': type_from_id(end_node_id),
+            'InitStatus': pump['initialStatus']['value'],
+            'KBulk': None,
+            'KWall': None,
+            'InitSetting': pump['speed']['value'],
+            'Pattern': None,   # Don't pattern index before paterns have been created
+            'PatternName': object_name_if_exists(pump, 'pumpPattern'),
+            'PowerRating': value_if_exists(pump, 'power'),
+            'HCurveIndex': None,   # Don't pattern index before paterns have been created
+            'HCurveName': object_name_if_exists(pump, 'pumpCurve'),
+            'ECurveIndex': None,   # Don't pattern index before paterns have been created
+            'ECurveName': object_name_if_exists(pump, 'efficCurve'),
+            'ECost': pump['energyPrice']['value'],
+            'EPattern': None,   # Don't pattern index before paterns have been created
+            'EPatternName': object_name_if_exists(pump, 'energyPattern'),
+            'LinkType': type_from_id(pump['id'])[0]
+        }
 
     # Determine from units etc.
     model['Options'] = epr.Options(
