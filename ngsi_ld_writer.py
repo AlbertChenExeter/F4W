@@ -92,8 +92,8 @@ STANDARD_UNITS = {
     'Power': 'KWT',                     # kW
     'Pressure': 'MTR',                  # meters
     'ReactionCoeffBulk': 'xxx',         # 
-    'ReactionCoeffWall0Order': 'xxx',   # 
-    'ReactionCoeffWall1Order': 'xxx',   # 
+    'ReactionCoeffWall0Order': 'xxx',   # mass/m2/day (mass in mg, as in concentration?)
+    'ReactionCoeffWall1Order': 'xxx',   # m/day
     'RoughnessCoeffDW': 'MMT',          # mm
     'RoughnessCoeffOther': 'C62',       # unitless
     'SourceMassInjection': 'xxx',       # 
@@ -133,8 +133,8 @@ def get_unit_conversion_factors(flow_units_int):
         length = 1
         power = 1
         pressure = 1
-        reaction_coeff_wall_0order = 'mass/sq-m/day'
-        reaction_coeff_wall_1order = 'm/day'
+        reaction_coeff_wall_0order = 1
+        reaction_coeff_wall_1order = 1
         roughness_coeff_dw = 1
         velocity = 1
         volume = 1
@@ -146,8 +146,8 @@ def get_unit_conversion_factors(flow_units_int):
         length = 0.3048                     # feet to meters
         power = 1 / 1.341                   # hp to kW
         pressure = 0.70324961490205         # psi to meters
-        reaction_coeff_wall_0order = 'mass/sq-ft/day'
-        reaction_coeff_wall_1order = 'ft/day'
+        reaction_coeff_wall_0order = 1 / (0.3048 ** 2)  # mass/sq-ft/day to mass/sq-m/day
+        reaction_coeff_wall_1order = 0.3048  # ft/day to m/day
         roughness_coeff_dw = 0.3048         # millifeet to mm
         velocity = 0.3048                   # ft/s to m/s
         volume = 0.3048 ** 3                # ft3 to m3
@@ -190,7 +190,10 @@ def json_ld_pattern(data: dict, options: Options) -> json:
             'value': data['Values'],
             'unitCode': 'C62'   # C62 = no unit
             },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context',
+            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+        ]
     }
     return json.dumps(data_model_dict)
 
@@ -235,7 +238,10 @@ def json_ld_curve(data: dict, options: Options) -> json:
             'value': list(y_data),
             'unitCode': y_unit
         },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context',
+            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+        ]
     }
     return json.dumps(data_model_dict)
 
@@ -262,7 +268,10 @@ def json_ld_reservoir(data: dict, options: Options) -> json:
                 'InitQuality'] * conversion_factors.Concentration,
             'unitCode': STANDARD_UNITS['Concentration']
         },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context',
+            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+        ]
     }
     if data['SourceType']:
         data_model_dict['sourceCategory'] = {
@@ -328,7 +337,10 @@ def json_ld_junction(data: dict, options: Options) -> json:
             'value': data['Emitter'] * conversion_factors.EmitterCoeff,
             'unitCode': STANDARD_UNITS['EmitterCoeff']
         },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context',
+            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+        ]
     }
     if data['SourceType']:
         data_model_dict['sourceCategory'] = {
@@ -420,12 +432,10 @@ def json_ld_tank(data: dict, options: Options) -> json:
             'value': data['KBulk'] * conversion_factors.ReactionCoeffBulk,
             'unitCode': STANDARD_UNITS['ReactionCoeffBulk']
         },
-        # 'emitterCoefficient': {
-        #     'type': 'Property',
-        #     'value': data['Emitter'] * conversion_factors.EmitterCoeff,
-        #     'unitCode': STANDARD_UNITS['EmitterCoeff']
-        # },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context',
+            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+        ]
     }
     if data['VolumeCurveIndex'] != 0:
         data_model_dict['volumeCurve'] = {
@@ -465,7 +475,15 @@ def json_ld_pipe(data: dict, options: Options) -> json:
     else:
         roughness_conversion = conversion_factors.RoughnessCoeffOther
         roughness_units = STANDARD_UNITS['RoughnessCoeffOther']
-    entity_id = 'urn:ngsi-ld:Pipe:{}'.format(data['Name'])   
+    wall_order = options.WallOrder
+    if wall_order == 0:
+        wall_coeff_conversion = conversion_factors.ReactionCoeffWall0Order
+        wall_coeff_units = STANDARD_UNITS['ReactionCoeffWall0Order']
+    else:
+        wall_coeff_conversion = conversion_factors.ReactionCoeffWall1Order
+        wall_coeff_units = STANDARD_UNITS['ReactionCoeffWall1Order']
+
+    entity_id = 'urn:ngsi-ld:Pipe:{}'.format(data['Name'])
     data_model_dict = {
         'id': entity_id,
         'type': 'Pipe',
@@ -482,6 +500,17 @@ def json_ld_pipe(data: dict, options: Options) -> json:
             'type': 'Property',
             'value': data['Diameter'] * conversion_factors.DiameterPipes,
             'unitCode': STANDARD_UNITS['DiameterPipes']
+            },
+        'wallCoeff': {
+            'type': 'Property',
+            'value': data['KWall'] * wall_coeff_conversion,
+            'unitCode': wall_coeff_units
+            },
+        'bulkCoeff': {
+            'type': 'Property',
+            'value': data[
+                'KBulk'] * conversion_factors.ReactionCoeffBulk,
+            'unitCode': STANDARD_UNITS['ReactionCoeffBulk']
             },
         'roughness': {
             'type': 'Property',
@@ -504,7 +533,10 @@ def json_ld_pipe(data: dict, options: Options) -> json:
             'value': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['EndNodeType']], data['EndNodeID']),
             },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context',
+            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+        ]
     }
     return json.dumps(data_model_dict)
 
@@ -540,7 +572,10 @@ def json_ld_pump(data: dict, options: Options) -> json:
             'value': data['ECost'],
             'unitCode': 'C62'
             },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context',
+            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+        ]
     }
     if data['PowerRating'] > 0:
         data_model_dict['power'] = {
@@ -575,13 +610,13 @@ def json_ld_valve(data: dict, options: Options) -> json:
     flow_units = options.FlowUnits
     conversion_factors = get_unit_conversion_factors(flow_units)
     if data['LinkType'] <= 5:
-        setting_value = data['Setting'] * conversion_factors.Pressure
-        setting_units = STANDARD_UNITS['Setting']
+        setting_value = data['InitSetting'] * conversion_factors.Pressure
+        setting_units = STANDARD_UNITS['Pressure']
     elif data['LinkType'] == 6:
-        setting_value = data['Setting'] * conversion_factors.Flow
+        setting_value = data['InitSetting'] * conversion_factors.Flow
         setting_units = STANDARD_UNITS['Flow']
     else:
-        setting_value = data['Setting']
+        setting_value = data['InitSetting']
         setting_units = 'C62'
     entity_id = 'urn:ngsi-ld:Valve:{}'.format(data['Name'])
     data_model_dict = {
@@ -621,6 +656,9 @@ def json_ld_valve(data: dict, options: Options) -> json:
             'value': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['EndNodeType']], data['EndNodeID']),
             },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context',
+            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+        ]
     }
     return json.dumps(data_model_dict)

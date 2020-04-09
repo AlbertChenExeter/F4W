@@ -490,8 +490,8 @@ class EPAnetModel:
                 data = self.model[component_type][index]
                 data_json = method(data, options)
                 print('\ndata_json = \n{}'.format(data_json))
-                # if data_json:
-                #     fc.create_entity(access_token, data_json)
+                if data_json:
+                    fc.create_entity(access_token, data_json)
 
     def post_network_model(self, client_id: str, client_secret: str):
         if self.model is None:
