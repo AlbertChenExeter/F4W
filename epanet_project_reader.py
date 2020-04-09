@@ -112,6 +112,22 @@ Times = NamedTuple('Times', [
 ])
 
 
+def empty_model_dict():
+    model = {}
+    model['coordinates'] = {}
+    model['Pattern'] = {}
+    model['Curve'] = {}
+    model['Control'] = {}
+    model['Rule'] = {}
+    model['Options'] = {}
+    model['Times'] = {}
+    for key in NODE_TYPES:
+        model[NODE_TYPES[key]] = {}
+    for key in LINK_TYPES:
+        model[LINK_TYPES[key]] = {}
+    return model
+
+
 def get_times(epanet_proj) -> Times:
     return Times(
         Duration=en.gettimeparam(epanet_proj, en.DURATION),

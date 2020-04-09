@@ -1,0 +1,97 @@
+import fiware_connection as fc
+import epanet_project_reader as epr
+
+
+def name_from_id(entity_id: list) -> str:
+    #  Change to count from start and combine elements in case id contains ':'
+    return entity_id.split(':')[-1]
+
+
+def type_from_id(entity_id: list) -> str:
+    return entity_id.split(':')[2]
+
+
+def pipe_type_from_entity(pipe: list) -> list:
+    init_status = pipe['initialStatus']['value']
+    if init_status == 2:
+        return [0, 'CheckValvePipe']
+    return [1, 'Pipe']
+
+
+def model_from_fiware(client_id: str, client_secret: str) -> dict:
+    access_token = fc.get_access_token(client_id, client_secret)
+    model = epr.empty_model_dict()
+
+    ## Get links
+    link_count = 0
+    # Get pipes and store associated data
+    pipes = fc.retrieve_entities(access_token, 'Pipe')
+    for pipe in pipes:
+        # Initialise
+        link_count += 1
+        # Need to determine whether it's a pipe or check valve pipe
+        pipe_type = pipe_type_from_entity(pipe)[1]
+        start_node_id = pipe['startsAt']['object']
+        end_node_id = pipe['endsAt']['object']
+        model[pipe_type][link_count] = {
+            'IndexNew': None,
+            'Name': name_from_id(pipe['id']),
+            'StartNodeIndex': None,     # Don't know before nodes have been created
+            'EndNodeIndex': None,       # Don't know before nodes have been created
+            'StartNodeID': name_from_id(start_node_id),
+            'EndNodeID': name_from_id(end_node_id),
+            'StartNodeType': type_from_id(start_node_id),
+            'EndNodeType': type_from_id(end_node_id),
+            'InitStatus': pipe['initialStatus']['value'],
+            'KBulk': pipe['bulkCoeff']['value'],
+            'KWall': pipe['wallCoeff']['value'],
+            'Length': pipe['length']['value'],
+            'Diameter': pipe['diameter']['value'],
+            'Roughness': pipe['roughness']['value'],
+            'MinorLossCoeff': pipe['minorLoss']['value'],
+            'LinkType': pipe_type_from_entity(pipe)[0]
+        }
+    roughness_units = pipes[0]['roughness']['unitCode']
+    if roughness_units == 'MMT':
+        headloss_type = 2
+    else:
+        headloss_type = 1   # Could actually be 1 or 3, but can't distinguish from data model
+    wall_coeff_units = pipes[0]['wallCoeff']['unitCode']
+    if wall_coeff_units == 'RRC':
+        wall_order = 0
+    else:
+        wall_order = 1
+
+    # Determine from units etc.
+    model['Options'] = epr.Options(
+        FlowUnits=None,
+        Trials=None,
+        Accuracy=None,
+        Tolerance=None,
+        EmitterExponent=None,
+        GlobalDemandMultiplier=None,
+        HeadError=None,
+        FlowChange=None,
+        HeadLossFormula=headloss_type,
+        GlobalEfficiency=None,
+        GlobalEnergyPrice=None,
+        GlobalEnergyPatternIndex=None,
+        DemandCharge=None,
+        SpecificGravity=None,
+        SpecificViscosity=None,
+        Unbalanced=None,
+        CheckFreq=None,
+        MaxCheck=None,
+        DampLimit=None,
+        SpecificDiffusivity=None,
+        BulkOrder=None,
+        WallOrder=wall_order,
+        TankOrder=None,
+        ConcenLimit=None,
+        QualityType=None,
+        ChemName=None,
+        ChemUnits=None,
+        TraceNodeIndex=None,
+    )
+
+    return model

@@ -13,7 +13,7 @@ def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
     1. Generate python dictionaries from .inp file,
     EPANET_INP_FILENAME
     2. Run simulation using .inp file, EPANET_INP_FILENAME,
-    extracting all results into dataframe if --df specified.    
+    extracting all results into dataframe if --df specified.
     3. Generate network in EPANET project using data from
     Python dictionaries
     4. Run simulation using network generated from Python
@@ -42,17 +42,23 @@ def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
     # 4. Run simulation using network generated from Python dictionaries
     model.simulate_from_generated_model()
     # print('result from generated model = \n{}'.format(
-    #     model.generated_proj_result))
+    #     model.epanet_model_proj_result))
 
     # 5. Create JSON-LD, store entities, retrieve entities, convert JSON-LD
     # back to Python dictionaries, run simulation using network generated
     # from Python dictionaries
     if fiware:
+        # 5a. Get client ID and secret for FIWARE connection
         # client_id = click.prompt('Enter client id', type=str)
         # client_secret = click.prompt('Enter client secret', type=str)
         client_id = 'f4w-unexe-cs'
         client_secret = '29583d22-df05-417a-8950-03f524dad40e'
+
+        # 5b. Create JSON-LD and store entities
         model.post_network_model(client_id, client_secret)
+
+        # 5c. Retrieve entities
+        model.get_network_model(client_id, client_secret)
 
 
 if __name__ == "__main__":
