@@ -533,13 +533,13 @@ def json_ld_pipe(data: dict, options: Options) -> json:
             'unitCode': STANDARD_UNITS['MinorLossCoeff']
             },
         'startsAt': {
-            'type': 'Property',
-            'value': 'urn:ngsi-ld:{}:{}'.format(
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['StartNodeType']], data['StartNodeID']),
             },
         'endsAt': {
-            'type': 'Property',
-            'value': 'urn:ngsi-ld:{}:{}'.format(
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['EndNodeType']], data['EndNodeID']),
             },
         '@context': [
@@ -567,12 +567,12 @@ def json_ld_pump(data: dict, options: Options) -> json:
             'unitCode': 'C62'
             },
         'startsAt': {
-            'type': 'Property',
+            'type': 'Relationship',
             'object': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['StartNodeType']], data['StartNodeID'])
             },
         'endsAt': {
-            'type': 'Property',
+            'type': 'Relationship',
             'object': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['EndNodeType']], data['EndNodeID'])
             },
@@ -656,13 +656,13 @@ def json_ld_valve(data: dict, options: Options) -> json:
             'unitCode': STANDARD_UNITS['MinorLossCoeff']
             },
         'startsAt': {
-            'type': 'Property',
-            'value': 'urn:ngsi-ld:{}:{}'.format(
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['StartNodeType']], data['StartNodeID']),
             },
         'endsAt': {
-            'type': 'Property',
-            'value': 'urn:ngsi-ld:{}:{}'.format(
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['EndNodeType']], data['EndNodeID']),
             },
         '@context': [
