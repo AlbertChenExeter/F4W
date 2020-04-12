@@ -475,7 +475,6 @@ class EPAnetModel:
         method_name = method_names.get(component_type)
         if method_name:
             print('\nPosting {}s'.format(component_type))
-            fc.delete_entities(access_token, component_type)
             method = getattr(nlw, method_name)
             options = self.epanet_model['Options']
             for index in self.epanet_model[component_type]:
@@ -491,6 +490,7 @@ class EPAnetModel:
                 'Error: No model available to post. Load model from .inp file '
                 'before attempting to generate and post entities')
         access_token = fc.get_access_token(client_id, client_secret)
+        fc.delete_network(access_token)
         for component in self.epanet_model:
             self._post_components(access_token, component)
 

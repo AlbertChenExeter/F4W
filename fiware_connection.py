@@ -77,6 +77,13 @@ def delete_entity(access_token: str, entity_id: str):
         return
 
 
+def delete_network(access_token: str):
+    print('Deleting previously stored network entities')
+    for entity_type in ['Junction', 'Reservoir', 'Tank', 'Pipe', 'Pump',
+                           'Valve', 'Pattern', 'Curve']:
+        delete_entities(access_token, entity_type)
+
+
 def delete_entities(access_token: str, entity_type: str):
     entities = retrieve_entities(access_token, entity_type)
     for entity in entities:
