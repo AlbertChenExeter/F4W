@@ -330,7 +330,7 @@ def json_ld_junction(data: dict, options: Options) -> json:
                 'type': 'Relationship',
                 'object': 'urn:ngsi-ld:Pattern:{}'.format(
                     data['DemandPatternName'])
-            }       
+            }
         },
         'initialQuality': {
             'type': 'Property',
@@ -368,6 +368,7 @@ def json_ld_junction(data: dict, options: Options) -> json:
                     data['SourcePatternName'])
             }
         }
+    print('\njunction data=\n', json.dumps(data_model_dict))
     return json.dumps(data_model_dict)
 
 

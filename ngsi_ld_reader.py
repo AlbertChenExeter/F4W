@@ -2,6 +2,7 @@ from typing import Union
 
 import fiware_connection as fc
 import epanet_project_reader as epr
+import ngsi_ld_writer as nlw
 
 
 def name_from_id(entity_id: list) -> str:
@@ -20,6 +21,14 @@ def pipe_type_from_entity(pipe: list) -> list:
     return [1, 'Pipe']
 
 
+def valve_type_from_entity(valve: list) -> list:
+    type_ngsi_ld = valve['valveType']['value']
+    types_ngsi_ld_rev = {v: k for k, v in nlw.VALVE_TYPES.items()}
+    type_index = types_ngsi_ld_rev[type_ngsi_ld]
+    type_name = epr.LINK_TYPES[type_index]
+    return [type_index, type_name]
+
+
 def object_name_if_exists(
         entity: dict, name: str) -> Union[None, 'str']:
     if name in entity:
@@ -36,6 +45,8 @@ def value_if_exists(
 
 
 def model_from_fiware(client_id: str, client_secret: str) -> dict:
+    print('\n\nReading network data from FIWARE')
+    
     access_token = fc.get_access_token(client_id, client_secret)
     model = epr.empty_model_dict()
 
@@ -109,6 +120,35 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
             'EPattern': None,   # Don't pattern index before paterns have been created
             'EPatternName': object_name_if_exists(pump, 'energyPattern'),
             'LinkType': type_from_id(pump['id'])[0]
+        }
+    # Get valves and store associated data
+    valves = fc.retrieve_entities(access_token, 'Valve')
+    # print('\nvalves = \n', valves)
+    for valve in valves:
+        # print('\nvalve = \n', valve)
+        # Initialise
+        link_count += 1
+        start_node_id = valve['startsAt']['object']
+        end_node_id = valve['endsAt']['object']
+        valve_type = valve_type_from_entity(valve)
+        model[valve_type[0]][link_count] = {
+            'IndexNew': None,
+            'Name': name_from_id(valve['id']),
+            'StartNodeIndex':  None,     # Don't know before nodes have been created
+            'EndNodeIndex':  None,     # Don't know before nodes have been created
+            'StartNodeID': name_from_id(start_node_id),
+            'EndNodeID': name_from_id(end_node_id),
+            'StartNodeType': type_from_id(start_node_id),
+            'EndNodeType': type_from_id(end_node_id),
+            'InitStatus': valve['initialStatus']['value'],
+            'KBulk': None,  # only used for pipes
+            'KWall': None,  # only used for pipes
+            'Length': valve['length']['value'],
+            'Diameter': valve['diameter']['value'],
+            'Roughness': None,
+            'MinorLossCoeff':  valve['minorLoss']['value'],
+            'InitSetting': valve['setting']['value'],
+            'LinkType': valve_type[1]
         }
 
     # Determine from units etc.
