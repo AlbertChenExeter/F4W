@@ -46,7 +46,7 @@ def value_if_exists(
 
 def model_from_fiware(client_id: str, client_secret: str) -> dict:
     print('\n\nReading network data from FIWARE')
-    
+
     access_token = fc.get_access_token(client_id, client_secret)
     model = epr.empty_model_dict()
 
@@ -143,7 +143,7 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
             'InitStatus': valve['initialStatus']['value'],
             'KBulk': None,  # only used for pipes
             'KWall': None,  # only used for pipes
-            'Length': valve['length']['value'],
+            'Length': None,  # only used for pipes
             'Diameter': valve['diameter']['value'],
             'Roughness': None,
             'MinorLossCoeff':  valve['minorLoss']['value'],

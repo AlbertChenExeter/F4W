@@ -325,11 +325,6 @@ def json_ld_junction(data: dict, options: Options) -> json:
                 'type': 'Property',
                 'value': data['BaseDemand'] * conversion_factors.Demand,
                 'unitCode': STANDARD_UNITS['Demand']
-            },
-            'demandPattern': {
-                'type': 'Relationship',
-                'object': 'urn:ngsi-ld:Pattern:{}'.format(
-                    data['DemandPatternName'])
             }
         },
         'initialQuality': {
@@ -348,6 +343,12 @@ def json_ld_junction(data: dict, options: Options) -> json:
             'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
         ]
     }
+    if data['DemandPatternName']:
+        data_model_dict['demandCategory']['demandPattern'] = {
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:Pattern:{}'.format(
+                data['DemandPatternName'])
+        }
     if data['SourceType']:
         data_model_dict['sourceCategory'] = {
             'type': 'Property',
@@ -368,7 +369,6 @@ def json_ld_junction(data: dict, options: Options) -> json:
                     data['SourcePatternName'])
             }
         }
-    print('\njunction data=\n', json.dumps(data_model_dict))
     return json.dumps(data_model_dict)
 
 
