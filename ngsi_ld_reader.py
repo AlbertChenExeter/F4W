@@ -131,7 +131,7 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
         start_node_id = valve['startsAt']['object']
         end_node_id = valve['endsAt']['object']
         valve_type = valve_type_from_entity(valve)
-        model[valve_type[0]][link_count] = {
+        model[valve_type[1]][link_count] = {
             'IndexNew': None,
             'Name': name_from_id(valve['id']),
             'StartNodeIndex':  None,     # Don't know before nodes have been created
@@ -148,7 +148,7 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
             'Roughness': None,
             'MinorLossCoeff':  valve['minorLoss']['value'],
             'InitSetting': valve['setting']['value'],
-            'LinkType': valve_type[1]
+            'LinkType': valve_type[0]
         }
 
     # Determine from units etc.
