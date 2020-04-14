@@ -135,8 +135,8 @@ async def websockets_server(websocket, path):
 
 			##dispatch it ...
 			if client_msg == 'get network':
-				##epanet_inp_file = '../inputs/d-town.inp'
-				epanet_inp_file = '../inputs/WIS309_names_shortened.inp'
+				epanet_inp_file = '../inputs/d-town.inp'
+				##epanet_inp_file = '../inputs/WIS309_names_shortened.inp'
 				##epanet_inp_file = '../inputs/EXNET.inp'
 				network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
 				socket_lookup[websocket] = EPAnetModel(network_name, epanet_inp_file)
