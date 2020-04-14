@@ -30,9 +30,14 @@ def valve_type_from_entity(valve: list) -> list:
 
 
 def object_name_if_exists(
-        entity: dict, name: str) -> Union[None, 'str']:
-    if name in entity:
-        object_id = entity[name]['object']
+        entity: dict, name: str, category: Union[None, str] = None
+        ) -> Union[None, 'str']:
+    if category:
+        data = entity[category]
+    else:
+        data = entity
+    if name in data:
+        object_id = data[name]['object']
         return name_from_id(object_id)
     return None
 
@@ -49,6 +54,40 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
 
     access_token = fc.get_access_token(client_id, client_secret)
     model = epr.empty_model_dict()
+
+    # Get patterns and store associated data
+    pattern_count = 0
+    patterns = fc.retrieve_entities(access_token, 'Pattern')
+    for pattern in patterns:
+        pattern_count += 1
+        values = pattern['multipliers']['value']
+        model['Pattern'][pattern_count] = {
+            'Name': name_from_id(pattern['id']),
+            'Length': len(values),
+            'Values': values
+        }
+
+    # Get curves and store associated data
+    curve_count = 0
+    curves = fc.retrieve_entities(access_token, 'Curve')
+    for curve in curves:
+        curve_count += 1
+        x_values = curve['xData']['value']
+        y_values = curve['yData']['value']
+        try:
+            length = len(x_values)
+        except TypeError:
+            length = 1
+        curve_type = curve['curveType']['value']
+        curve_types_ngsi_ld_rev = {v: k for k, v in nlw.CURVE_TYPES.items()}
+        model['Curve'][curve_count] = {
+            'IndexNew': None,
+            'Name': name_from_id(curve['id']),
+            'Length': length,
+            'XValues': x_values,
+            'YValues': y_values,
+            'Type': curve_types_ngsi_ld_rev[curve_type]
+        }
 
     ## Get links
     link_count = 0
@@ -149,6 +188,32 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
             'MinorLossCoeff':  valve['minorLoss']['value'],
             'InitSetting': valve['setting']['value'],
             'LinkType': valve_type[0]
+        }
+
+
+    ## Get nodes
+    node_count = 0
+    # Get junctions and store associated data
+    junctions = fc.retrieve_entities(access_token, 'Junction')
+    print('\njunctions = \n', junctions)
+    for junction in junctions:
+        # Initialise
+        print('\njunction = \n', junction)
+        node_count += 1
+        model['Junction'][node_count] = {
+            'IndexNew': None,
+            'Name': name_from_id(junction['id']),
+            # 'Position': junction['location']['value']['coordinates'],
+            'Elevation': junction['elevation']['value'],
+            'InitQuality': junction['initialQuality']['value'],
+            'SourceQuality': object_name_if_exists(junction, 'sourceQuality'),
+            'SourcePattern': None,
+            'SourcePatternName': object_name_if_exists(junction, 'sourcePattern'),
+            'SourceType': object_name_if_exists(junction, 'sourceCategory'),
+            'BaseDemand': junction['demandCategory']['baseDemand']['value'],
+            'DemandPattern': None,
+            'DemandPatternName': object_name_if_exists(junction, 'demandPattern', 'demandCategory'),
+            'Emitter': junction['emitterCoefficient']['value']
         }
 
     # Determine from units etc.
