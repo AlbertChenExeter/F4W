@@ -450,7 +450,7 @@ def json_ld_tank(data: dict, options: Options) -> json:
     if data['VolumeCurveIndex'] != 0:
         data_model_dict['volumeCurve'] = {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:Curve:{}'.format(data['VolumeCurveIndex'])
+            'object': 'urn:ngsi-ld:Curve:{}'.format(data['VolumeCurveName'])
         }
     if data['SourceType']:
         data_model_dict['sourceCategory'] = {

@@ -32,7 +32,7 @@ def valve_type_from_entity(valve: list) -> list:
 def object_name_if_exists(
         entity: dict, name: str, category: Union[None, str] = None
         ) -> Union[None, 'str']:
-    if category:
+    if category and category in entity:
         data = entity[category]
     else:
         data = entity
@@ -43,9 +43,14 @@ def object_name_if_exists(
 
 
 def value_if_exists(
-        entity: dict, name: str) -> Union[None, 'str']:
-    if name in entity:
-        return entity[name]['value']
+        entity: dict, name: str, category: Union[None, str] = None
+        ) -> Union[None, 'str']:
+    if category and category in entity:
+        data = entity[category]
+    else:
+        data = entity
+    if name in data:
+        return data[name]['value']
     return None
 
 
@@ -193,6 +198,55 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
 
     ## Get nodes
     node_count = 0
+    # Get reservoirs and store associated data
+    reservoirs = fc.retrieve_entities(access_token, 'Reservoir')
+    print('\nreservoirs = \n', reservoirs)
+    for reservoir in reservoirs:
+        # Initialise
+        print('\nreservoir = \n', reservoir)
+        node_count += 1
+        model['Reservoir'][node_count] = {
+            'IndexNew': None,
+            'Name': name_from_id(reservoir['id']),
+            # 'Position': reservoir['location']['value']['coordinates'],
+            'Elevation': reservoir['reservoirHead']['value'],
+            'InitQuality': reservoir['initialQuality']['value'],
+            'SourceQuality': value_if_exists(reservoir, 'sourceQuality', 'sourceCategory'),
+            'SourcePattern': None,
+            'SourcePatternName': object_name_if_exists(reservoir, 'SourcePatternName', 'sourceCategory'),
+            'SourceType': value_if_exists(reservoir, 'SourceType', 'sourceCategory'),  # Need to convert
+        }
+    # Get tanks and store associated data
+    tanks = fc.retrieve_entities(access_token, 'Tank')
+    print('\ntanks = \n', tanks)
+    for tank in tanks:
+        # Initialise
+        print('\ntank = \n', tank)
+        node_count += 1
+        model['Tank'][node_count] = {
+            'IndexNew': None,
+            'Name': name_from_id(tank['id']),
+            # 'Position': tank['location']['value']['coordinates'],
+            'Elevation': tank['elevation']['value'],
+            'InitQuality': tank['initialQuality']['value'],
+            'SourceQuality': value_if_exists(tank, 'sourceQuality', 'sourceCategory'),
+            'SourcePattern': None,
+            'SourcePatternName': object_name_if_exists(tank, 'SourcePatternName', 'sourceCategory'),
+            'SourceType': value_if_exists(tank, 'SourceType', 'sourceCategory'),  # Need to convert
+            'InitVolume': None,     # Need to determine from tank['initLevel']['value']
+            'MaxVolume': None,
+            'MinLevel': tank['minLevel']['value'],
+            'MaxLevel': tank['maxLevel']['value'],
+            'Diameter': tank['nominalDiameter']['value'],
+            'MinVolume': tank['minVolume']['value'],
+            'VolumeCurveIndex': None,
+            'VolumeCurveName': object_name_if_exists(tank, 'volumeCurve'),
+            'CanOverflow': None,
+            'MixModel': tank['mixingModel']['value'],   # Need to convert to number
+            'MixZoneVolume': None,
+            'MixFraction': tank['mixingFraction']['value'],
+            'KBulk': tank['bulkReactionCoefficient']['value']
+        }
     # Get junctions and store associated data
     junctions = fc.retrieve_entities(access_token, 'Junction')
     print('\njunctions = \n', junctions)
@@ -206,10 +260,10 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
             # 'Position': junction['location']['value']['coordinates'],
             'Elevation': junction['elevation']['value'],
             'InitQuality': junction['initialQuality']['value'],
-            'SourceQuality': object_name_if_exists(junction, 'sourceQuality'),
+            'SourceQuality': value_if_exists(junction, 'sourceQuality', 'sourceCategory'),
             'SourcePattern': None,
-            'SourcePatternName': object_name_if_exists(junction, 'sourcePattern'),
-            'SourceType': object_name_if_exists(junction, 'sourceCategory'),
+            'SourcePatternName': object_name_if_exists(junction, 'sourcePattern', 'sourceCategory'),
+            'SourceType': value_if_exists(junction, 'SourceType', 'sourceCategory'),  # Need to convert
             'BaseDemand': junction['demandCategory']['baseDemand']['value'],
             'DemandPattern': None,
             'DemandPatternName': object_name_if_exists(junction, 'demandPattern', 'demandCategory'),

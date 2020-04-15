@@ -26,8 +26,8 @@ def get_access_token(client_id: str, client_secret: str) -> str:
 
 
 def create_entity(access_token: str, data: str):
-    # Delete entity if already exists
-    delete_entity(access_token, json.loads(data)['id'])
+    # # Delete entity if already exists
+    # delete_entity(access_token, json.loads(data)['id'])
     # POST new entity
     url = '{}/ngsi-ld/v1/entities'.format(GATEWAY_SERVER)
     headers = {
@@ -50,6 +50,7 @@ def create_entity(access_token: str, data: str):
         raise RuntimeError('Other error occurred: {}'.format(err))
     else:
         print('{} created'.format(json.loads(data)['id']))
+        # print('using ', data)
 
 
 def delete_entity(access_token: str, entity_id: str):
