@@ -6,8 +6,7 @@ import ngsi_ld_writer as nlw
 
 
 def name_from_id(entity_id: list) -> str:
-    #  Change to count from start and combine elements in case id contains ':'
-    return entity_id.split(':')[-1]
+    return entity_id.split(':')[4]
 
 
 def type_from_id(entity_id: list) -> str:

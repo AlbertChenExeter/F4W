@@ -477,9 +477,10 @@ class EPAnetModel:
             print('\nPosting {}s'.format(component_type))
             method = getattr(nlw, method_name)
             options = self.epanet_model['Options']
+            network_name = self.name
             for index in self.epanet_model[component_type]:
                 data = self.epanet_model[component_type][index]
-                data_json = method(data, options)
+                data_json = method(data, options, network_name)
                 # print('\ndata_json = \n{}'.format(data_json))
                 if data_json:
                     fc.create_entity(access_token, data_json)
