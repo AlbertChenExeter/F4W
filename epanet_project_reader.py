@@ -331,6 +331,11 @@ def get_node_reservoir_data(
 def get_node_tank_data(
         epanet_proj, index: int) -> dict:
     common_data = _get_node_common_data(epanet_proj, index)
+    volume_curve_index = int(en.getnodevalue(epanet_proj, index, en.VOLCURVE))
+    if volume_curve_index > 0:
+        volume_curve_name = en.getcurveid(epanet_proj, volume_curve_index)
+    else:
+        volume_curve_name = None
     return {
         'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
@@ -347,7 +352,8 @@ def get_node_tank_data(
         'MaxLevel': en.getnodevalue(epanet_proj, index, en.MAXLEVEL),
         'Diameter': en.getnodevalue(epanet_proj, index, en.TANKDIAM),
         'MinVolume': en.getnodevalue(epanet_proj, index, en.MINVOLUME),
-        'VolumeCurveIndex': en.getnodevalue(epanet_proj, index, en.VOLCURVE),
+        'VolumeCurveIndex': volume_curve_index,
+        'VolumeCurveName': volume_curve_name,
         'CanOverflow': en.getnodevalue(epanet_proj, index, en.CANOVERFLOW),
         'MixModel': en.getnodevalue(epanet_proj, index, en.MIXMODEL),
         'MixZoneVolume': en.getnodevalue(epanet_proj, index, en.MIXZONEVOL),
