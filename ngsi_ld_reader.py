@@ -53,234 +53,201 @@ def value_if_exists(
     return None
 
 
-def model_from_fiware(client_id: str, client_secret: str) -> dict:
-    print('\n\nReading network data from FIWARE')
+def pattern_dict(pattern_ngsi_ld: dict) -> dict:
+    values = pattern_ngsi_ld['multipliers']['value']
+    return {
+        'Name': name_from_id(pattern_ngsi_ld['id']),
+        'Length': len(values),
+        'Values': values
+    }
 
-    access_token = fc.get_access_token(client_id, client_secret)
-    model = epr.empty_model_dict()
 
-    # Get patterns and store associated data
-    pattern_count = 0
-    patterns = fc.retrieve_entities(access_token, 'Pattern')
-    for pattern in patterns:
-        pattern_count += 1
-        values = pattern['multipliers']['value']
-        model['Pattern'][pattern_count] = {
-            'Name': name_from_id(pattern['id']),
-            'Length': len(values),
-            'Values': values
-        }
+def curve_dict(curve_ngsi_ld: dict) -> dict:
+    x_values = curve_ngsi_ld['xData']['value']
+    y_values = curve_ngsi_ld['yData']['value']
+    try:
+        length = len(x_values)
+    except TypeError:
+        length = 1
+    curve_type = curve_ngsi_ld['curveType']['value']
+    curve_types_ngsi_ld_rev = {v: k for k, v in nlw.CURVE_TYPES.items()}
+    return {
+        # 'IndexNew': None,
+        'Name': name_from_id(curve_ngsi_ld['id']),
+        'Length': length,
+        'XValues': x_values,
+        'YValues': y_values,
+        'Type': curve_types_ngsi_ld_rev[curve_type]
+    }
 
-    # Get curves and store associated data
-    curve_count = 0
-    curves = fc.retrieve_entities(access_token, 'Curve')
-    for curve in curves:
-        curve_count += 1
-        x_values = curve['xData']['value']
-        y_values = curve['yData']['value']
-        try:
-            length = len(x_values)
-        except TypeError:
-            length = 1
-        curve_type = curve['curveType']['value']
-        curve_types_ngsi_ld_rev = {v: k for k, v in nlw.CURVE_TYPES.items()}
-        model['Curve'][curve_count] = {
-            'IndexNew': None,
-            'Name': name_from_id(curve['id']),
-            'Length': length,
-            'XValues': x_values,
-            'YValues': y_values,
-            'Type': curve_types_ngsi_ld_rev[curve_type]
-        }
 
-    # # Get links
-    link_count = 0
-    # Get pipes and store associated data
-    pipes = fc.retrieve_entities(access_token, 'Pipe')
-    for pipe in pipes:
-        # Initialise
-        link_count += 1
-        # Need to determine whether it's a pipe or check valve pipe
-        pipe_type = pipe_type_from_entity(pipe)[1]
-        start_node_id = pipe['startsAt']['object']
-        end_node_id = pipe['endsAt']['object']
-        model[pipe_type][link_count] = {
-            'IndexNew': None,
-            'Name': name_from_id(pipe['id']),
-            'StartNodeIndex': None,     # Don't know before nodes created
-            'EndNodeIndex': None,       # Don't know before nodes created
-            'StartNodeID': name_from_id(start_node_id),
-            'EndNodeID': name_from_id(end_node_id),
-            'StartNodeType': type_from_id(start_node_id),
-            'EndNodeType': type_from_id(end_node_id),
-            'InitStatus': pipe['initialStatus']['value'],
-            'KBulk': pipe['bulkCoeff']['value'],
-            'KWall': pipe['wallCoeff']['value'],
-            'Length': pipe['length']['value'],
-            'Diameter': pipe['diameter']['value'],
-            'Roughness': pipe['roughness']['value'],
-            'MinorLossCoeff': pipe['minorLoss']['value'],
-            'LinkType': pipe_type_from_entity(pipe)[0]
-        }
-    roughness_units = pipes[0]['roughness']['unitCode']
+def pipe_dict(pipe_ngsi_ld: dict) -> dict:
+    start_node_id = pipe_ngsi_ld['startsAt']['object']
+    end_node_id = pipe_ngsi_ld['endsAt']['object']
+    return {
+        # 'IndexNew': None,
+        'Name': name_from_id(pipe_ngsi_ld['id']),
+        # 'StartNodeIndex': None,     # Don't know before nodes created
+        # 'EndNodeIndex': None,       # Don't know before nodes created
+        'StartNodeID': name_from_id(start_node_id),
+        'EndNodeID': name_from_id(end_node_id),
+        'StartNodeType': type_from_id(start_node_id),
+        'EndNodeType': type_from_id(end_node_id),
+        'InitStatus': pipe_ngsi_ld['initialStatus']['value'],
+        'KBulk': pipe_ngsi_ld['bulkCoeff']['value'],
+        'KWall': pipe_ngsi_ld['wallCoeff']['value'],
+        'Length': pipe_ngsi_ld['length']['value'],
+        'Diameter': pipe_ngsi_ld['diameter']['value'],
+        'Roughness': pipe_ngsi_ld['roughness']['value'],
+        'MinorLossCoeff': pipe_ngsi_ld['minorLoss']['value'],
+        'LinkType': pipe_type_from_entity(pipe_ngsi_ld)[0]
+    }
+
+
+def pump_dict(pump_ngsi_ld: dict) -> dict:
+    start_node_id = pump_ngsi_ld['startsAt']['object']
+    end_node_id = pump_ngsi_ld['endsAt']['object']
+    return {
+        # 'IndexNew': None,
+        'Name': name_from_id(pump_ngsi_ld['id']),
+        # 'StartNodeIndex': None,     # Don't know before nodes created
+        # 'EndNodeIndex': None,     # Don't know before nodes created
+        'StartNodeID': name_from_id(start_node_id),
+        'EndNodeID': name_from_id(end_node_id),
+        'StartNodeType': type_from_id(start_node_id),
+        'EndNodeType': type_from_id(end_node_id),
+        'InitStatus': pump_ngsi_ld['initialStatus']['value'],
+        # 'KBulk': None,
+        # 'KWall': None,
+        'InitSetting': pump_ngsi_ld['speed']['value'],
+        # 'Pattern': None,   # Don't pattern index before paterns created
+        'PatternName': object_name_if_exists(pump_ngsi_ld, 'pumpPattern'),
+        'PowerRating': value_if_exists(pump_ngsi_ld, 'power'),
+        # 'HCurveIndex': None,   # Don't pattern index before paterns reated
+        'HCurveName': object_name_if_exists(pump_ngsi_ld, 'pumpCurve'),
+        # 'ECurveIndex': None,   # Don't pattern index before paterns created
+        'ECurveName': object_name_if_exists(pump_ngsi_ld, 'efficCurve'),
+        'ECost': pump_ngsi_ld['energyPrice']['value'],
+        # 'EPattern': None,   # Don't know pattern index before patterns created
+        'EPatternName': object_name_if_exists(pump_ngsi_ld, 'energyPattern'),
+        'LinkType': type_from_id(pump_ngsi_ld['id'])[0]
+    }
+
+
+def valve_dict(valve_ngsi_ld: dict) -> dict:
+    start_node_id = valve_ngsi_ld['startsAt']['object']
+    end_node_id = valve_ngsi_ld['endsAt']['object']
+    valve_type = valve_type_from_entity(valve_ngsi_ld)
+    return {
+        # 'IndexNew': None,
+        'Name': name_from_id(valve_ngsi_ld['id']),
+        # 'StartNodeIndex':  None,     # Don't know before nodes created
+        # 'EndNodeIndex':  None,     # Don't know before nodes created
+        'StartNodeID': name_from_id(start_node_id),
+        'EndNodeID': name_from_id(end_node_id),
+        'StartNodeType': type_from_id(start_node_id),
+        'EndNodeType': type_from_id(end_node_id),
+        'InitStatus': valve_ngsi_ld['initialStatus']['value'],
+        # 'KBulk': None,  # only used for pipes
+        # 'KWall': None,  # only used for pipes
+        # 'Length': None,  # only used for pipes
+        'Diameter': valve_ngsi_ld['diameter']['value'],
+        # 'Roughness': None,
+        'MinorLossCoeff':  valve_ngsi_ld['minorLoss']['value'],
+        'InitSetting': valve_ngsi_ld['setting']['value'],
+        'LinkType': valve_type[0]
+    }
+
+
+def reservoir_dict(reservoir_ngsi_ld: dict) -> dict:
+    return {
+        # 'IndexNew': None,
+        'Name': name_from_id(reservoir_ngsi_ld['id']),
+        'Position': reservoir_ngsi_ld['location']['value']['coordinates'],
+        'Elevation': reservoir_ngsi_ld['reservoirHead']['value'],
+        'InitQuality': reservoir_ngsi_ld['initialQuality']['value'],
+        'SourceQuality': value_if_exists(
+            reservoir_ngsi_ld, 'sourceQuality', 'sourceCategory'),
+        # 'SourcePattern': None,
+        'SourcePatternName': object_name_if_exists(
+            reservoir_ngsi_ld, 'SourcePatternName', 'sourceCategory'),
+        'SourceType': value_if_exists(
+            reservoir_ngsi_ld, 'SourceType', 'sourceCategory'),  # Need to convert
+    }
+
+
+def tank_dict(tank_ngsi_ld: dict) -> dict:
+    return {
+        # 'IndexNew': None,
+        'Name': name_from_id(tank_ngsi_ld['id']),
+        'Position': tank_ngsi_ld['location']['value']['coordinates'],
+        'Elevation': tank_ngsi_ld['elevation']['value'],
+        'InitQuality': tank_ngsi_ld['initialQuality']['value'],
+        'SourceQuality': value_if_exists(
+            tank_ngsi_ld, 'sourceQuality', 'sourceCategory'),
+        # 'SourcePattern': None,
+        'SourcePatternName': object_name_if_exists(
+            tank_ngsi_ld, 'SourcePatternName', 'sourceCategory'),
+        'SourceType': value_if_exists(
+            tank_ngsi_ld, 'SourceType', 'sourceCategory'),  # Need to convert
+        'InitVolume': None,  # Need to determine from tank initLevel
+        # 'MaxVolume': None,
+        'MinLevel': tank_ngsi_ld['minLevel']['value'],
+        'MaxLevel': tank_ngsi_ld['maxLevel']['value'],
+        'Diameter': tank_ngsi_ld['nominalDiameter']['value'],
+        'MinVolume': tank_ngsi_ld['minVolume']['value'],
+        # 'VolumeCurveIndex': None,
+        'VolumeCurveName': object_name_if_exists(tank_ngsi_ld, 'volumeCurve'),
+        # 'CanOverflow': None,
+        'MixModel': tank_ngsi_ld['mixingModel']['value'],  # Need to convert
+        # 'MixZoneVolume': None,
+        'MixFraction': tank_ngsi_ld['mixingFraction']['value'],
+        'KBulk': tank_ngsi_ld['bulkReactionCoefficient']['value']
+    }
+
+
+def junction_dict(junction_ngsi_ld: dict) -> dict:
+    return {
+        # 'IndexNew': None,
+        'Name': name_from_id(junction_ngsi_ld['id']),
+        'Position': junction_ngsi_ld['location']['value']['coordinates'],
+        'Elevation': junction_ngsi_ld['elevation']['value'],
+        'InitQuality': junction_ngsi_ld['initialQuality']['value'],
+        'SourceQuality': value_if_exists(
+            junction_ngsi_ld, 'sourceQuality', 'sourceCategory'),
+        # 'SourcePattern': None,
+        'SourcePatternName': object_name_if_exists(
+            junction_ngsi_ld, 'sourcePattern', 'sourceCategory'),
+        'SourceType': value_if_exists(
+            junction_ngsi_ld, 'SourceType', 'sourceCategory'),  # Need to convert
+        'BaseDemand': junction_ngsi_ld['demandCategory']['baseDemand']['value'],
+        # 'DemandPattern': None,
+        'DemandPatternName': object_name_if_exists(
+            junction_ngsi_ld, 'demandPattern', 'demandCategory'),
+        'Emitter': junction_ngsi_ld['emitterCoefficient']['value']
+    }
+
+
+def headloss_type_from_pipe(pipe_ngsi_ld: dict) -> int:
+    roughness_units = pipe_ngsi_ld['roughness']['unitCode']
     if roughness_units == 'MMT':
-        headloss_type = 2
+        return 2    # EN_DW (Darcy-Weisbach)
     else:
-        headloss_type = 1   # Could actually be 1 or 3, but can't distinguish
-    wall_coeff_units = pipes[0]['wallCoeff']['unitCode']
+        # Could be 1 (EN_HW) or 3 (EN_CM), but can't distinguish
+        return 1    # EN_HW (Hazen-Williams)
+
+
+def wall_order_from_pipe(pipe_ngsi_ld: dict) -> int:
+    wall_coeff_units = pipe_ngsi_ld['wallCoeff']['unitCode']
     if wall_coeff_units == 'RRC':
-        wall_order = 0
+        return 0
     else:
-        wall_order = 1
-    # Get pumps and store associated data
-    pumps = fc.retrieve_entities(access_token, 'Pump')
-    for pump in pumps:
-        # Initialise
-        link_count += 1
-        start_node_id = pump['startsAt']['object']
-        end_node_id = pump['endsAt']['object']
-        model['Pump'][link_count] = {
-            'IndexNew': None,
-            'Name': name_from_id(pump['id']),
-            'StartNodeIndex': None,     # Don't know before nodes created
-            'EndNodeIndex': None,     # Don't know before nodes created
-            'StartNodeID': name_from_id(start_node_id),
-            'EndNodeID': name_from_id(end_node_id),
-            'StartNodeType': type_from_id(start_node_id),
-            'EndNodeType': type_from_id(end_node_id),
-            'InitStatus': pump['initialStatus']['value'],
-            'KBulk': None,
-            'KWall': None,
-            'InitSetting': pump['speed']['value'],
-            'Pattern': None,   # Don't pattern index before paterns created
-            'PatternName': object_name_if_exists(pump, 'pumpPattern'),
-            'PowerRating': value_if_exists(pump, 'power'),
-            'HCurveIndex': None,   # Don't pattern index before paterns reated
-            'HCurveName': object_name_if_exists(pump, 'pumpCurve'),
-            'ECurveIndex': None,   # Don't pattern index before paterns created
-            'ECurveName': object_name_if_exists(pump, 'efficCurve'),
-            'ECost': pump['energyPrice']['value'],
-            'EPattern': None,   # Don't pattern index before paterns created
-            'EPatternName': object_name_if_exists(pump, 'energyPattern'),
-            'LinkType': type_from_id(pump['id'])[0]
-        }
-    # Get valves and store associated data
-    valves = fc.retrieve_entities(access_token, 'Valve')
-    # print('\nvalves = \n', valves)
-    for valve in valves:
-        # print('\nvalve = \n', valve)
-        # Initialise
-        link_count += 1
-        start_node_id = valve['startsAt']['object']
-        end_node_id = valve['endsAt']['object']
-        valve_type = valve_type_from_entity(valve)
-        model[valve_type[1]][link_count] = {
-            'IndexNew': None,
-            'Name': name_from_id(valve['id']),
-            'StartNodeIndex':  None,     # Don't know before nodes created
-            'EndNodeIndex':  None,     # Don't know before nodes created
-            'StartNodeID': name_from_id(start_node_id),
-            'EndNodeID': name_from_id(end_node_id),
-            'StartNodeType': type_from_id(start_node_id),
-            'EndNodeType': type_from_id(end_node_id),
-            'InitStatus': valve['initialStatus']['value'],
-            'KBulk': None,  # only used for pipes
-            'KWall': None,  # only used for pipes
-            'Length': None,  # only used for pipes
-            'Diameter': valve['diameter']['value'],
-            'Roughness': None,
-            'MinorLossCoeff':  valve['minorLoss']['value'],
-            'InitSetting': valve['setting']['value'],
-            'LinkType': valve_type[0]
-        }
+        return 1
 
-    # # Get nodes
-    node_count = 0
-    # Get reservoirs and store associated data
-    reservoirs = fc.retrieve_entities(access_token, 'Reservoir')
-    # print('\nreservoirs = \n', reservoirs)
-    for reservoir in reservoirs:
-        # Initialise
-        # print('\nreservoir = \n', reservoir)
-        node_count += 1
-        model['Reservoir'][node_count] = {
-            'IndexNew': None,
-            'Name': name_from_id(reservoir['id']),
-            'Position': reservoir['location']['value']['coordinates'],
-            'Elevation': reservoir['reservoirHead']['value'],
-            'InitQuality': reservoir['initialQuality']['value'],
-            'SourceQuality': value_if_exists(
-                reservoir, 'sourceQuality', 'sourceCategory'),
-            'SourcePattern': None,
-            'SourcePatternName': object_name_if_exists(
-                reservoir, 'SourcePatternName', 'sourceCategory'),
-            'SourceType': value_if_exists(
-                reservoir, 'SourceType', 'sourceCategory'),  # Need to convert
-        }
-    # Get tanks and store associated data
-    tanks = fc.retrieve_entities(access_token, 'Tank')
-    # print('\ntanks = \n', tanks)
-    for tank in tanks:
-        # Initialise
-        # print('\ntank = \n', tank)
-        node_count += 1
-        model['Tank'][node_count] = {
-            'IndexNew': None,
-            'Name': name_from_id(tank['id']),
-            'Position': tank['location']['value']['coordinates'],
-            'Elevation': tank['elevation']['value'],
-            'InitQuality': tank['initialQuality']['value'],
-            'SourceQuality': value_if_exists(
-                tank, 'sourceQuality', 'sourceCategory'),
-            'SourcePattern': None,
-            'SourcePatternName': object_name_if_exists(
-                tank, 'SourcePatternName', 'sourceCategory'),
-            'SourceType': value_if_exists(
-                tank, 'SourceType', 'sourceCategory'),  # Need to convert
-            'InitVolume': None,  # Need to determine from tank initLevel
-            'MaxVolume': None,
-            'MinLevel': tank['minLevel']['value'],
-            'MaxLevel': tank['maxLevel']['value'],
-            'Diameter': tank['nominalDiameter']['value'],
-            'MinVolume': tank['minVolume']['value'],
-            'VolumeCurveIndex': None,
-            'VolumeCurveName': object_name_if_exists(tank, 'volumeCurve'),
-            'CanOverflow': None,
-            'MixModel': tank['mixingModel']['value'],  # Need to convert
-            'MixZoneVolume': None,
-            'MixFraction': tank['mixingFraction']['value'],
-            'KBulk': tank['bulkReactionCoefficient']['value']
-        }
-    # Get junctions and store associated data
-    junctions = fc.retrieve_entities(access_token, 'Junction')
-    # print('\njunctions = \n', junctions)
-    for junction in junctions:
-        # Initialise
-        # print('\njunction = \n', junction)
-        node_count += 1
-        model['Junction'][node_count] = {
-            'IndexNew': None,
-            'Name': name_from_id(junction['id']),
-            'Position': junction['location']['value']['coordinates'],
-            'Elevation': junction['elevation']['value'],
-            'InitQuality': junction['initialQuality']['value'],
-            'SourceQuality': value_if_exists(
-                junction, 'sourceQuality', 'sourceCategory'),
-            'SourcePattern': None,
-            'SourcePatternName': object_name_if_exists(
-                junction, 'sourcePattern', 'sourceCategory'),
-            'SourceType': value_if_exists(
-                junction, 'SourceType', 'sourceCategory'),  # Need to convert
-            'BaseDemand': junction['demandCategory']['baseDemand']['value'],
-            'DemandPattern': None,
-            'DemandPatternName': object_name_if_exists(
-                junction, 'demandPattern', 'demandCategory'),
-            'Emitter': junction['emitterCoefficient']['value']
-        }
 
-    # Determine from units etc.
-    model['Options'] = epr.Options(
-        FlowUnits=None,
+def options_from_pipe(pipe_ngsi_ld: dict) -> epr.Options:
+    epr.Options(
+        FlowUnits=9,    # All flows converted to EN_CMD (Cubic meters per day) 
         Trials=None,
         Accuracy=None,
         Tolerance=None,
@@ -288,7 +255,7 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
         GlobalDemandMultiplier=None,
         HeadError=None,
         FlowChange=None,
-        HeadLossFormula=headloss_type,
+        HeadLossFormula=headloss_type_from_pipe(pipe_ngsi_ld),
         GlobalEfficiency=None,
         GlobalEnergyPrice=None,
         GlobalEnergyPatternIndex=None,
@@ -301,7 +268,7 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
         DampLimit=None,
         SpecificDiffusivity=None,
         BulkOrder=None,
-        WallOrder=wall_order,
+        WallOrder=wall_order_from_pipe(pipe_ngsi_ld),
         TankOrder=None,
         ConcenLimit=None,
         QualityType=None,
@@ -309,5 +276,63 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
         ChemUnits=None,
         TraceNodeIndex=None,
     )
+
+
+def model_from_fiware(client_id: str, client_secret: str) -> dict:
+    print('\n\nReading network data from FIWARE')
+
+    access_token = fc.get_access_token(client_id, client_secret)
+    model = epr.empty_model_dict()
+
+    # Get patterns
+    pattern_count = 0
+    patterns = fc.retrieve_entities(access_token, 'Pattern')
+    for pattern in patterns:
+        pattern_count += 1
+        model['Pattern'][pattern_count] = pattern_dict(pattern)
+
+    # Get curves
+    curve_count = 0
+    curves = fc.retrieve_entities(access_token, 'Curve')
+    for curve in curves:
+        curve_count += 1
+        model['Curve'][curve_count] = curve_dict(curve)
+
+    # Get links
+    link_count = 0
+    pipes = fc.retrieve_entities(access_token, 'Pipe')
+    for pipe in pipes:
+        link_count += 1
+        # Need to determine whether it's a pipe or check valve pipe
+        pipe_type = pipe_type_from_entity(pipe)[1]
+        model[pipe_type][link_count] = pipe_dict(pipe)
+    pumps = fc.retrieve_entities(access_token, 'Pump')
+    for pump in pumps:
+        # Initialise
+        link_count += 1
+        model['Pump'][link_count] = pump_dict(pump)
+    valves = fc.retrieve_entities(access_token, 'Valve')
+    for valve in valves:
+        link_count += 1
+        valve_type = valve_type_from_entity(valve)
+        model[valve_type[1]][link_count] = valve_dict(valve)
+
+    # Get nodes
+    node_count = 0
+    reservoirs = fc.retrieve_entities(access_token, 'Reservoir')
+    for reservoir in reservoirs:
+        node_count += 1
+        model['Reservoir'][node_count] = reservoir_dict(reservoir)
+    tanks = fc.retrieve_entities(access_token, 'Tank')
+    for tank in tanks:
+        node_count += 1
+        model['Tank'][node_count] = tank_dict(tank)
+    junctions = fc.retrieve_entities(access_token, 'Junction')
+    for junction in junctions:
+        node_count += 1
+        model['Junction'][node_count] = junction_dict(junction)
+
+    # Determine options from units etc.
+    model['Options'] = options_from_pipe(pipes[0])
 
     return model

@@ -77,14 +77,14 @@ STATUSES = {
 
 STANDARD_UNITS = {
     'Concentration': 'M1',              # mg/l
-    'Demand': 'G52',                    # 
+    'Demand': 'G52',                    # m3/d
     'DiameterPipes': 'MMT',             # mm
     'DiameterTanks': 'MTR',             # meters
     'Efficiency': 'P1',                 # percent
     'Elevation': 'MTR',                 # meters
     'EmitterCoeff': 'G52',              # Currently m3/d. Should be m2/d (demand units divided by one unit of pressure drop, i.e. m^3/d/m), but no CEFACT code for this
     'Energy': 'KWH',                    # kWh
-    'Flow': 'G52',                      # 
+    'Flow': 'G52',                      # m3/d
     'Frictionfactor': 'C62',            # unitless
     'Head': 'MTR',                      # meters
     'Length': 'MTR',                    # meters
@@ -96,7 +96,7 @@ STANDARD_UNITS = {
     'ReactionCoeffWall1Order': 'xxx',   # m/day
     'RoughnessCoeffDW': 'MMT',          # mm
     'RoughnessCoeffOther': 'C62',       # unitless
-    'SourceMassInjection': 'xxx',       # 
+    'SourceMassInjection': 'xxx',       # ...
     'Velocity': 'MTS',                  # m/s
     'Volume': 'MTQ',                    # m
     'WaterAge': 'HUR',                  # hours
