@@ -483,7 +483,8 @@ class EPAnetModel:
                 data_json = method(data, options, network_name)
                 # print('\ndata_json = \n{}'.format(data_json))
                 if data_json:
-                    fc.create_entity(access_token, data_json)
+                    fc.create_entity(access_token, data_json,
+                                     replace_existing=False)
 
     def post_network_model(self, client_id: str, client_secret: str):
         if self.epanet_model is None:
@@ -491,7 +492,7 @@ class EPAnetModel:
                 'Error: No model available to post. Load model from .inp file '
                 'before attempting to generate and post entities')
         access_token = fc.get_access_token(client_id, client_secret)
-        fc.delete_network(access_token)
+        # fc.delete_network(access_token)  # Remove once networks are identified
         for component in self.epanet_model:
             self._post_components(access_token, component)
 

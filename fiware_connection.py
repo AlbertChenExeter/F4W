@@ -25,10 +25,10 @@ def get_access_token(client_id: str, client_secret: str) -> str:
         return response.json()['access_token']
 
 
-def create_entity(access_token: str, data: str):
-    # # Delete entity if already exists
-    # delete_entity(access_token, json.loads(data)['id'])
-    # POST new entity
+def create_entity(access_token: str, data: str, replace_existing: bool):
+    if replace_existing:
+        # Delete entity if already exists
+        delete_entity(access_token, json.loads(data)['id'])
     url = '{}/ngsi-ld/v1/entities'.format(GATEWAY_SERVER)
     headers = {
         'Content-Type': 'application/json',
@@ -45,7 +45,10 @@ def create_entity(access_token: str, data: str):
             )
         response.raise_for_status()
     except HTTPError as http_err:
-        raise RuntimeError('HTTP error occurred: {}'.format(http_err))
+        if 'Conflict for url' in str(http_err):
+            pass
+        else:
+            raise RuntimeError('HTTP error occurred: {}'.format(http_err))
     except Exception as err:
         raise RuntimeError('Other error occurred: {}'.format(err))
     else:
