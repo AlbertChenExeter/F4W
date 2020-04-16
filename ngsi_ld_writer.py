@@ -687,4 +687,5 @@ def json_ld_valve(data: dict, options: Options, network_name: str) -> json:
             'type': 'Relationship',
             'object': 'urn:ngsi-ld:Curve:{}:{}'.format(
                 network_name, setting_value)
+        }
     return json.dumps(data_model_dict)
