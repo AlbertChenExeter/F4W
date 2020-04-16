@@ -131,13 +131,17 @@ async def websockets_server(websocket, path):
 			running = False
 
 		if running:
-			print('got:' + client_msg)
+			incomming_packet = json.loads(client_msg);
+			print('got:' + incomming_packet['header'])
 
 			##dispatch it ...
-			if client_msg == 'get network':
-				epanet_inp_file = '../inputs/d-town.inp'
-				##epanet_inp_file = '../inputs/WIS309_names_shortened.inp'
+			if incomming_packet['header'] == 'get network':
+				#epanet_inp_file = '../inputs/d-town.inp'
+				#epanet_inp_file = '../inputs/WIS309_names_shortened.inp'
 				##epanet_inp_file = '../inputs/EXNET.inp'
+
+				epanet_inp_file = incomming_packet['data']
+
 				network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
 				socket_lookup[websocket] = EPAnetModel(network_name, epanet_inp_file)
 				socket_lookup[websocket].init_hyd_from_inp()
@@ -147,14 +151,13 @@ async def websockets_server(websocket, path):
 				packet['data'] = socket_lookup[websocket].model
 
 				data = json.dumps(packet)
-				print('uncompressed size:' + str(len(data)))
 				compressed_data = pako_deflate(data)
-				print('compressed size:' + str(len(compressed_data)))
+				print('Network packet:' + str(len(data)) +'->' + str(len(compressed_data)))
 				original_data = pako_inflate(compressed_data)
 
 				await websocket.send(compressed_data)
 
-			if client_msg == 'give me some data':
+			if incomming_packet['header'] == 'give me some data':
 				if socket_lookup[websocket].inp_proj_hyd_status not in [SimStatus.finished, SimStatus.closed]:
 					socket_lookup[websocket].simulate_hyd_step_from_inp(True)
 				else:
@@ -168,9 +171,8 @@ async def websockets_server(websocket, path):
 				packet['data']['HyrdaulicLinks'] = socket_lookup[websocket].inp_proj_result.HydraulicLinks
 
 				data = json.dumps(packet)
-				print('uncompressed size:' + str(len(data)))
 				compressed_data = pako_deflate(data)
-				print('compressed size:' + str(len(compressed_data)))
+				print('Anim packet:' + str(len(data)) +'->' + str(len(compressed_data)))
 				original_data = pako_inflate(compressed_data)
 
 				await websocket.send(compressed_data)
