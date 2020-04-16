@@ -1,8 +1,25 @@
-from typing import Union
+from typing import Union, Optional
+import math
+import numpy as np
 
 import fiware_connection as fc
 import epanet_project_reader as epr
 import ngsi_ld_writer as nlw
+
+
+def volume(diameter: float, level: float,
+           volume_curve: Optional[np.array]):
+    # Need to update to use volume curve if provided
+    radius = diameter / 2
+    area = math.pi * radius**2
+    return area * level
+
+
+def init_volume(tank_ngsi_ld: list) -> float:
+    # Need to update to use volume curve if provided
+    diameter = tank_ngsi_ld['nominalDiameter']['value']
+    init_level = tank_ngsi_ld['initLevel']['value']
+    return volume(diameter, init_level)
 
 
 def name_from_id(entity_id: list) -> str:
@@ -206,7 +223,7 @@ def tank_dict(tank_ngsi_ld: dict) -> dict:
         'SourcePatternName': object_name_if_exists(
             tank_ngsi_ld, 'SourcePatternName', 'sourceCategory'),
         'SourceType': source_type_from_entity(tank_ngsi_ld),
-        'InitVolume': None,  # Need to determine from tank initLevel
+        'InitVolume': init_volume(tank_ngsi_ld),
         # 'MaxVolume': None,
         'MinLevel': tank_ngsi_ld['minLevel']['value'],
         'MaxLevel': tank_ngsi_ld['maxLevel']['value'],
