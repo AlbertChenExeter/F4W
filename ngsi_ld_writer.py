@@ -682,4 +682,9 @@ def json_ld_valve(data: dict, options: Options, network_name: str) -> json:
             'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
         ]
     }
+    if data['LinkType'] == 8:
+        data_model_dict['valveCurve'] = {
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:Curve:{}:{}'.format(
+                network_name, setting_value)
     return json.dumps(data_model_dict)
