@@ -191,8 +191,7 @@ def json_ld_pattern(data: dict, options: Options, network_name: str) -> json:
             'unitCode': 'C62'   # C62 = no unit
             },
         '@context': [
-            'https://schema.lab.fiware.org/ld/context',
-            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+            'https://schema.lab.fiware.org/ld/context'
         ]
     }
     return json.dumps(data_model_dict)
@@ -239,8 +238,7 @@ def json_ld_curve(data: dict, options: Options, network_name: str) -> json:
             'unitCode': y_unit
         },
         '@context': [
-            'https://schema.lab.fiware.org/ld/context',
-            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+            'https://schema.lab.fiware.org/ld/context'
         ]
     }
     return json.dumps(data_model_dict)
@@ -272,7 +270,7 @@ def json_ld_reservoir(data: dict, options: Options, network_name: str) -> json:
             'unitCode': STANDARD_UNITS['Concentration']
         },
         '@context': [
-            'https://schema.lab.fiware.org/ld/context',
+            # 'https://schema.lab.fiware.org/ld/context',
             'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
         ]
     }
@@ -339,7 +337,7 @@ def json_ld_junction(data: dict, options: Options, network_name: str) -> json:
             'unitCode': STANDARD_UNITS['EmitterCoeff']
         },
         '@context': [
-            'https://schema.lab.fiware.org/ld/context',
+            # 'https://schema.lab.fiware.org/ld/context',
             'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
         ]
     }
@@ -443,7 +441,7 @@ def json_ld_tank(data: dict, options: Options, network_name: str) -> json:
             'unitCode': STANDARD_UNITS['ReactionCoeffBulk']
         },
         '@context': [
-            'https://schema.lab.fiware.org/ld/context',
+            # 'https://schema.lab.fiware.org/ld/context',
             'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
         ]
     }
@@ -547,8 +545,7 @@ def json_ld_pipe(data: dict, options: Options, network_name: str) -> json:
                 data['EndNodeID']),
             },
         '@context': [
-            'https://schema.lab.fiware.org/ld/context',
-            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+            'https://schema.lab.fiware.org/ld/context'
         ]
     }
     return json.dumps(data_model_dict)
@@ -588,8 +585,7 @@ def json_ld_pump(data: dict, options: Options, network_name: str) -> json:
             'unitCode': 'C62'
             },
         '@context': [
-            'https://schema.lab.fiware.org/ld/context',
-            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+            'https://schema.lab.fiware.org/ld/context'
         ]
     }
     if data['PowerRating'] > 0:
@@ -678,8 +674,7 @@ def json_ld_valve(data: dict, options: Options, network_name: str) -> json:
                 data['EndNodeID']),
             },
         '@context': [
-            'https://schema.lab.fiware.org/ld/context',
-            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+            'https://schema.lab.fiware.org/ld/context'
         ]
     }
     if data['LinkType'] == 8:

@@ -5,7 +5,6 @@ import json
 
 GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
 AUTH_URL = 'https://data-hub.eglobalmark.com/auth/realms/datahub/protocol/openid-connect/token'
-APIC_LINK = 'https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/apic/jsonld-contexts/apic-compound.jsonld'
 
 
 def get_access_token(client_id: str, client_secret: str) -> str:
@@ -33,7 +32,6 @@ def create_entity(access_token: str, data: str, replace_existing: bool):
     headers = {
         'Content-Type': 'application/json',
         'Accept': 'application/ld+json',
-        'Link': '<{}>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"'.format(APIC_LINK),
         'Authorization': 'Bearer {}'.format(access_token)
         }
     try:
@@ -84,7 +82,7 @@ def delete_entity(access_token: str, entity_id: str):
 def delete_network(access_token: str):
     print('Deleting previously stored network entities')
     for entity_type in ['Junction', 'Reservoir', 'Tank', 'Pipe', 'Pump',
-                           'Valve', 'Pattern', 'Curve']:
+                        'Valve', 'Pattern', 'Curve']:
         delete_entities(access_token, entity_type)
 
 
@@ -103,7 +101,6 @@ def retrieve_entity(access_token: str, entity_id: str) -> list:
             headers={
                 'Accept': 'application/ld+json',
                 'Content-Type': 'application/ld+json',
-                # 'Link': '<{}>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"'.format(APIC_LINK),
                 'Authorization': 'Bearer {}'.format(access_token),
             },
             # params={'options': "keyValues"}
@@ -129,10 +126,11 @@ def retrieve_entities(access_token: str, entity_type: str) -> list:
             headers={
                 'Accept': 'application/ld+json',
                 'Content-Type': 'application/ld+json',
-                'Link': '<{}>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"'.format(APIC_LINK),
                 'Authorization': 'Bearer {}'.format(access_token)
             },
-            params={'type': entity_type}
+            params={
+                'type': entity_type,
+            }
         )
         response.raise_for_status()
     except HTTPError as http_err:

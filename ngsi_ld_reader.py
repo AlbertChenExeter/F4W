@@ -93,7 +93,7 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
             'Type': curve_types_ngsi_ld_rev[curve_type]
         }
 
-    ## Get links
+    # # Get links
     link_count = 0
     # Get pipes and store associated data
     pipes = fc.retrieve_entities(access_token, 'Pipe')
@@ -107,8 +107,8 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
         model[pipe_type][link_count] = {
             'IndexNew': None,
             'Name': name_from_id(pipe['id']),
-            'StartNodeIndex': None,     # Don't know before nodes have been created
-            'EndNodeIndex': None,       # Don't know before nodes have been created
+            'StartNodeIndex': None,     # Don't know before nodes created
+            'EndNodeIndex': None,       # Don't know before nodes created
             'StartNodeID': name_from_id(start_node_id),
             'EndNodeID': name_from_id(end_node_id),
             'StartNodeType': type_from_id(start_node_id),
@@ -126,7 +126,7 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
     if roughness_units == 'MMT':
         headloss_type = 2
     else:
-        headloss_type = 1   # Could actually be 1 or 3, but can't distinguish from data model
+        headloss_type = 1   # Could actually be 1 or 3, but can't distinguish
     wall_coeff_units = pipes[0]['wallCoeff']['unitCode']
     if wall_coeff_units == 'RRC':
         wall_order = 0
@@ -142,8 +142,8 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
         model['Pump'][link_count] = {
             'IndexNew': None,
             'Name': name_from_id(pump['id']),
-            'StartNodeIndex': None,     # Don't know before nodes have been created
-            'EndNodeIndex': None,     # Don't know before nodes have been created
+            'StartNodeIndex': None,     # Don't know before nodes created
+            'EndNodeIndex': None,     # Don't know before nodes created
             'StartNodeID': name_from_id(start_node_id),
             'EndNodeID': name_from_id(end_node_id),
             'StartNodeType': type_from_id(start_node_id),
@@ -152,15 +152,15 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
             'KBulk': None,
             'KWall': None,
             'InitSetting': pump['speed']['value'],
-            'Pattern': None,   # Don't pattern index before paterns have been created
+            'Pattern': None,   # Don't pattern index before paterns created
             'PatternName': object_name_if_exists(pump, 'pumpPattern'),
             'PowerRating': value_if_exists(pump, 'power'),
-            'HCurveIndex': None,   # Don't pattern index before paterns have been created
+            'HCurveIndex': None,   # Don't pattern index before paterns reated
             'HCurveName': object_name_if_exists(pump, 'pumpCurve'),
-            'ECurveIndex': None,   # Don't pattern index before paterns have been created
+            'ECurveIndex': None,   # Don't pattern index before paterns created
             'ECurveName': object_name_if_exists(pump, 'efficCurve'),
             'ECost': pump['energyPrice']['value'],
-            'EPattern': None,   # Don't pattern index before paterns have been created
+            'EPattern': None,   # Don't pattern index before paterns created
             'EPatternName': object_name_if_exists(pump, 'energyPattern'),
             'LinkType': type_from_id(pump['id'])[0]
         }
@@ -177,8 +177,8 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
         model[valve_type[1]][link_count] = {
             'IndexNew': None,
             'Name': name_from_id(valve['id']),
-            'StartNodeIndex':  None,     # Don't know before nodes have been created
-            'EndNodeIndex':  None,     # Don't know before nodes have been created
+            'StartNodeIndex':  None,     # Don't know before nodes created
+            'EndNodeIndex':  None,     # Don't know before nodes created
             'StartNodeID': name_from_id(start_node_id),
             'EndNodeID': name_from_id(end_node_id),
             'StartNodeType': type_from_id(start_node_id),
@@ -194,45 +194,50 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
             'LinkType': valve_type[0]
         }
 
-
-    ## Get nodes
+    # # Get nodes
     node_count = 0
     # Get reservoirs and store associated data
     reservoirs = fc.retrieve_entities(access_token, 'Reservoir')
-    print('\nreservoirs = \n', reservoirs)
+    # print('\nreservoirs = \n', reservoirs)
     for reservoir in reservoirs:
         # Initialise
-        print('\nreservoir = \n', reservoir)
+        # print('\nreservoir = \n', reservoir)
         node_count += 1
         model['Reservoir'][node_count] = {
             'IndexNew': None,
             'Name': name_from_id(reservoir['id']),
-            # 'Position': reservoir['location']['value']['coordinates'],
+            'Position': reservoir['location']['value']['coordinates'],
             'Elevation': reservoir['reservoirHead']['value'],
             'InitQuality': reservoir['initialQuality']['value'],
-            'SourceQuality': value_if_exists(reservoir, 'sourceQuality', 'sourceCategory'),
+            'SourceQuality': value_if_exists(
+                reservoir, 'sourceQuality', 'sourceCategory'),
             'SourcePattern': None,
-            'SourcePatternName': object_name_if_exists(reservoir, 'SourcePatternName', 'sourceCategory'),
-            'SourceType': value_if_exists(reservoir, 'SourceType', 'sourceCategory'),  # Need to convert
+            'SourcePatternName': object_name_if_exists(
+                reservoir, 'SourcePatternName', 'sourceCategory'),
+            'SourceType': value_if_exists(
+                reservoir, 'SourceType', 'sourceCategory'),  # Need to convert
         }
     # Get tanks and store associated data
     tanks = fc.retrieve_entities(access_token, 'Tank')
-    print('\ntanks = \n', tanks)
+    # print('\ntanks = \n', tanks)
     for tank in tanks:
         # Initialise
-        print('\ntank = \n', tank)
+        # print('\ntank = \n', tank)
         node_count += 1
         model['Tank'][node_count] = {
             'IndexNew': None,
             'Name': name_from_id(tank['id']),
-            # 'Position': tank['location']['value']['coordinates'],
+            'Position': tank['location']['value']['coordinates'],
             'Elevation': tank['elevation']['value'],
             'InitQuality': tank['initialQuality']['value'],
-            'SourceQuality': value_if_exists(tank, 'sourceQuality', 'sourceCategory'),
+            'SourceQuality': value_if_exists(
+                tank, 'sourceQuality', 'sourceCategory'),
             'SourcePattern': None,
-            'SourcePatternName': object_name_if_exists(tank, 'SourcePatternName', 'sourceCategory'),
-            'SourceType': value_if_exists(tank, 'SourceType', 'sourceCategory'),  # Need to convert
-            'InitVolume': None,     # Need to determine from tank['initLevel']['value']
+            'SourcePatternName': object_name_if_exists(
+                tank, 'SourcePatternName', 'sourceCategory'),
+            'SourceType': value_if_exists(
+                tank, 'SourceType', 'sourceCategory'),  # Need to convert
+            'InitVolume': None,  # Need to determine from tank initLevel
             'MaxVolume': None,
             'MinLevel': tank['minLevel']['value'],
             'MaxLevel': tank['maxLevel']['value'],
@@ -241,31 +246,35 @@ def model_from_fiware(client_id: str, client_secret: str) -> dict:
             'VolumeCurveIndex': None,
             'VolumeCurveName': object_name_if_exists(tank, 'volumeCurve'),
             'CanOverflow': None,
-            'MixModel': tank['mixingModel']['value'],   # Need to convert to number
+            'MixModel': tank['mixingModel']['value'],  # Need to convert
             'MixZoneVolume': None,
             'MixFraction': tank['mixingFraction']['value'],
             'KBulk': tank['bulkReactionCoefficient']['value']
         }
     # Get junctions and store associated data
     junctions = fc.retrieve_entities(access_token, 'Junction')
-    print('\njunctions = \n', junctions)
+    # print('\njunctions = \n', junctions)
     for junction in junctions:
         # Initialise
-        print('\njunction = \n', junction)
+        # print('\njunction = \n', junction)
         node_count += 1
         model['Junction'][node_count] = {
             'IndexNew': None,
             'Name': name_from_id(junction['id']),
-            # 'Position': junction['location']['value']['coordinates'],
+            'Position': junction['location']['value']['coordinates'],
             'Elevation': junction['elevation']['value'],
             'InitQuality': junction['initialQuality']['value'],
-            'SourceQuality': value_if_exists(junction, 'sourceQuality', 'sourceCategory'),
+            'SourceQuality': value_if_exists(
+                junction, 'sourceQuality', 'sourceCategory'),
             'SourcePattern': None,
-            'SourcePatternName': object_name_if_exists(junction, 'sourcePattern', 'sourceCategory'),
-            'SourceType': value_if_exists(junction, 'SourceType', 'sourceCategory'),  # Need to convert
+            'SourcePatternName': object_name_if_exists(
+                junction, 'sourcePattern', 'sourceCategory'),
+            'SourceType': value_if_exists(
+                junction, 'SourceType', 'sourceCategory'),  # Need to convert
             'BaseDemand': junction['demandCategory']['baseDemand']['value'],
             'DemandPattern': None,
-            'DemandPatternName': object_name_if_exists(junction, 'demandPattern', 'demandCategory'),
+            'DemandPatternName': object_name_if_exists(
+                junction, 'demandPattern', 'demandCategory'),
             'Emitter': junction['emitterCoefficient']['value']
         }
 
