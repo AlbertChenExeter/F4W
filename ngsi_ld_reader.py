@@ -13,19 +13,37 @@ def type_from_id(entity_id: list) -> str:
     return entity_id.split(':')[2]
 
 
-def pipe_type_from_entity(pipe: list) -> list:
-    init_status = pipe['initialStatus']['value']
+def pipe_type_from_entity(pipe_ngsi_ld: list) -> list:
+    init_status = pipe_ngsi_ld['initialStatus']['value']
     if init_status == 2:
         return [0, 'CheckValvePipe']
     return [1, 'Pipe']
 
 
-def valve_type_from_entity(valve: list) -> list:
-    type_ngsi_ld = valve['valveType']['value']
+def valve_type_from_entity(valve_ngsi_ld: list) -> list:
+    type_ngsi_ld = valve_ngsi_ld['valveType']['value']
     types_ngsi_ld_rev = {v: k for k, v in nlw.VALVE_TYPES.items()}
     type_index = types_ngsi_ld_rev[type_ngsi_ld]
     type_name = epr.LINK_TYPES[type_index]
     return [type_index, type_name]
+
+
+def source_type_from_entity(node_ngsi_ld: list) -> Union[int, None]:
+    type_ngsi_ld = value_if_exists(
+            node_ngsi_ld, 'SourceType', 'sourceCategory')
+    if type_ngsi_ld:
+        types_ngsi_ld_rev = {v: k for k, v in nlw.SOURCE_TYPES.items()}
+        type_index = types_ngsi_ld_rev[type_ngsi_ld]
+        return type_index
+    else:
+        return type_ngsi_ld
+
+
+def mix_model_from_entity(tank_ngsi_ld: list) -> int:
+    model_ngsi_ld = tank_ngsi_ld['mixingModel']['value']
+    models_ngsi_ld_rev = {v: k for k, v in nlw.MIXING_MODELS.items()}
+    model_index = models_ngsi_ld_rev[model_ngsi_ld]
+    return model_index
 
 
 def object_name_if_exists(
@@ -171,8 +189,7 @@ def reservoir_dict(reservoir_ngsi_ld: dict) -> dict:
         # 'SourcePattern': None,
         'SourcePatternName': object_name_if_exists(
             reservoir_ngsi_ld, 'SourcePatternName', 'sourceCategory'),
-        'SourceType': value_if_exists(
-            reservoir_ngsi_ld, 'SourceType', 'sourceCategory'),  # Need to convert
+        'SourceType': source_type_from_entity(reservoir_ngsi_ld)
     }
 
 
@@ -188,8 +205,7 @@ def tank_dict(tank_ngsi_ld: dict) -> dict:
         # 'SourcePattern': None,
         'SourcePatternName': object_name_if_exists(
             tank_ngsi_ld, 'SourcePatternName', 'sourceCategory'),
-        'SourceType': value_if_exists(
-            tank_ngsi_ld, 'SourceType', 'sourceCategory'),  # Need to convert
+        'SourceType': source_type_from_entity(tank_ngsi_ld),
         'InitVolume': None,  # Need to determine from tank initLevel
         # 'MaxVolume': None,
         'MinLevel': tank_ngsi_ld['minLevel']['value'],
@@ -199,7 +215,7 @@ def tank_dict(tank_ngsi_ld: dict) -> dict:
         # 'VolumeCurveIndex': None,
         'VolumeCurveName': object_name_if_exists(tank_ngsi_ld, 'volumeCurve'),
         # 'CanOverflow': None,
-        'MixModel': tank_ngsi_ld['mixingModel']['value'],  # Need to convert
+        'MixModel': mix_model_from_entity(tank_ngsi_ld),
         # 'MixZoneVolume': None,
         'MixFraction': tank_ngsi_ld['mixingFraction']['value'],
         'KBulk': tank_ngsi_ld['bulkReactionCoefficient']['value']
@@ -218,9 +234,9 @@ def junction_dict(junction_ngsi_ld: dict) -> dict:
         # 'SourcePattern': None,
         'SourcePatternName': object_name_if_exists(
             junction_ngsi_ld, 'sourcePattern', 'sourceCategory'),
-        'SourceType': value_if_exists(
-            junction_ngsi_ld, 'SourceType', 'sourceCategory'),  # Need to convert
-        'BaseDemand': junction_ngsi_ld['demandCategory']['baseDemand']['value'],
+        'SourceType': source_type_from_entity(junction_ngsi_ld),
+        'BaseDemand': junction_ngsi_ld[
+            'demandCategory']['baseDemand']['value'],
         # 'DemandPattern': None,
         'DemandPatternName': object_name_if_exists(
             junction_ngsi_ld, 'demandPattern', 'demandCategory'),
