@@ -37,10 +37,10 @@ def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
     #     model.inp_proj_result))
 
     # 3. Generate network in EPANET project using data from Python dictionaries
-    model.populate_project()
+    model.populate_project_from_inp()
 
     # 4. Run simulation using network generated from Python dictionaries
-    model.simulate_from_generated_model()
+    model.simulate_from_generated_model_from_inp()
     # print('result from generated model = \n{}'.format(
     #     model.epanet_model_proj_result))
 

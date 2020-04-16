@@ -5,6 +5,219 @@ import math
 import epanet_project_reader as epr
 
 
+def populate_project(model_dict: dict, rpt_file: str):
+    units_type = int(model_dict['Options'].FlowUnits)
+    head_loss_type = int(model_dict['Options'].HeadLossFormula)
+    proj = en.createproject()
+    en.init(ph=proj,
+            rptFile=rpt_file, outFile='',
+            unitsType=units_type, headLossType=head_loss_type)
+    for component in model_dict:
+        proj, model_dict = _generate_components(proj, component, model_dict)
+    return proj
+
+
+def _generate_components(proj, component_type: str, model_dict: dict):
+    method_names = {
+        'Times': '_set_times',
+        'Options': '_set_options',
+        'Junction': '_generate_junctions',
+        'Reservoir': '_generate_reservoirs',
+        'Tank': '_generate_tanks',
+        'CheckValvePipe': '_generate_pipes',
+        'Pipe': '_generate_pipes',
+        'Pump': '_generate_pumps',
+        'PRValve': '_generate_valves',
+        'PSValve': '_generate_valves',
+        'PBValve': '_generate_valves',
+        'FCValve': '_generate_valves',
+        'TCValve': '_generate_valves',
+        'GPValve': '_generate_valves',
+        'Pattern': '_generate_patterns',
+        'Curve': '_generate_curves'
+    }
+    method_name = method_names.get(component_type)
+    if method_name:
+        method = globals()[method_name]
+        proj, model_dict = method(proj, component_type, model_dict)
+    return proj, model_dict
+
+
+def _set_times(proj, component_type: str, model_dict: dict):
+    time_data = model_dict[component_type]
+    en.settimeparam(proj, en.DURATION, time_data.Duration)
+    en.settimeparam(proj, en.HYDSTEP, time_data.HydraulicStep)
+    en.settimeparam(proj, en.QUALSTEP, time_data.QualityStep)
+    en.settimeparam(proj, en.PATTERNSTEP, time_data.PatternStep)
+    en.settimeparam(proj, en.PATTERNSTART, time_data.PatternStep)
+    en.settimeparam(proj, en.REPORTSTEP, time_data.ReportStep)
+    en.settimeparam(proj, en.REPORTSTART, time_data.ReportStart)
+    en.settimeparam(proj, en.RULESTEP, time_data.RuleStep)
+    en.settimeparam(proj, en.STATISTIC, time_data.Statistic)
+    en.settimeparam(proj, en.STARTTIME, time_data.StartTime)
+    return proj, model_dict
+
+
+def _set_options(proj, component_type: str, model_dict: dict):
+    options_data = model_dict[component_type]
+    junctions = model_dict['Junction']
+    tanks = model_dict['Tank']
+    reservoirs = model_dict['Reservoir']
+    en.setoption(proj, en.TRIALS, options_data.Trials)
+    en.setoption(proj, en.ACCURACY, options_data.Accuracy)
+    en.setoption(proj, en.TOLERANCE, options_data.Tolerance)
+    en.setoption(proj, en.EMITEXPON, options_data.EmitterExponent)
+    en.setoption(proj, en.DEMANDMULT, options_data.GlobalDemandMultiplier)
+    en.setoption(proj, en.HEADERROR, options_data.HeadError)
+    en.setoption(proj, en.FLOWCHANGE, options_data.FlowChange)
+    en.setoption(proj, en.HEADLOSSFORM, options_data.HeadLossFormula)
+    en.setoption(proj, en.GLOBALEFFIC, options_data.GlobalEfficiency)
+    en.setoption(proj, en.GLOBALPRICE, options_data.GlobalEnergyPrice)
+    en.setoption(proj, en.GLOBALPATTERN, options_data.GlobalEnergyPatternIndex)
+    en.setoption(proj, en.DEMANDCHARGE, options_data.DemandCharge)
+    en.setoption(proj, en.SP_GRAVITY, options_data.SpecificGravity)
+    en.setoption(proj, en.SP_VISCOS, options_data.SpecificViscosity)
+    en.setoption(proj, en.UNBALANCED, options_data.Unbalanced)
+    en.setoption(proj, en.CHECKFREQ, options_data.CheckFreq)
+    en.setoption(proj, en.MAXCHECK, options_data.MaxCheck)
+    en.setoption(proj, en.DAMPLIMIT, options_data.DampLimit)
+    en.setoption(proj, en.SP_DIFFUS, options_data.SpecificDiffusivity)
+    en.setoption(proj, en.BULKORDER, options_data.BulkOrder)
+    en.setoption(proj, en.WALLORDER, options_data.WallOrder)
+    en.setoption(proj, en.TANKORDER, options_data.TankOrder)
+    en.setoption(proj, en.CONCENLIMIT, options_data.ConcenLimit)
+    index_trace_node_old = options_data.TraceNodeIndex
+    if index_trace_node_old != 0:
+        nodes = {**junctions, **tanks, **reservoirs}
+        index_trace_node_new = nodes[index_trace_node_old]['IndexNew']
+    else:
+        index_trace_node_new = ''
+    en.setqualtype(
+        proj, options_data.QualityType, options_data.ChemName,
+        options_data.ChemUnits, index_trace_node_new
+    )
+    return proj, model_dict
+
+
+def _generate_curves(proj, component_type: str, model_dict: dict):
+    for index in model_dict[component_type]:
+        curve_data = model_dict[component_type][index]
+        en.addcurve(ph=proj, id=curve_data['Name'])
+        index_new = en.getcurveindex(ph=proj, id=curve_data['Name'])
+        model_dict[component_type][index]['IndexNew'] = index_new
+        en.setcurve(
+            ph=proj,
+            index=index_new,
+            xValues=make_array(curve_data['XValues']),
+            yValues=make_array(curve_data['YValues']),
+            nPoints=curve_data['Length']
+        )
+    return proj, model_dict
+
+
+def _generate_patterns(proj, component_type: str, model_dict: dict):
+    for index in model_dict[component_type]:
+        data = model_dict[component_type][index]
+        en.addpattern(ph=proj, id=data['Name'])
+        index_new = en.getpatternindex(ph=proj, id=data['Name'])
+        model_dict[component_type][index]['IndexNew'] = index_new
+        en.setpattern(
+            ph=proj,
+            index=index_new,
+            values=make_array(data['Values']),
+            len=data['Length']
+        )
+    return proj, model_dict
+
+
+def _create_links(proj, component_type: str, model_dict: dict):
+    type_index = epr.LINK_TYPES_REV[component_type]
+    for index in model_dict[component_type]:
+        data = model_dict[component_type][index]
+        en.addlink(
+            ph=proj,
+            id=data['Name'],
+            linkType=type_index,
+            fromNode=data['StartNodeID'],
+            toNode=data['EndNodeID']
+        )
+        index_new = en.getlinkindex(proj, data['Name'])
+        model_dict[component_type][index]['IndexNew'] = index_new
+        proj = add_link_data(
+            proj,
+            model_dict[component_type][index]
+        )
+    return proj, model_dict
+
+
+def _generate_pipes(proj, component_type: str, model_dict: dict):
+    proj, model_dict = _create_links(proj, component_type, model_dict)
+    for index in model_dict[component_type]:
+        pipe_data = model_dict[component_type][index]
+        proj = add_pipe_data(proj, pipe_data)
+    return proj, model_dict
+
+
+def _generate_valves(proj, component_type: str, model_dict: dict):
+    proj, model_dict = _create_links(proj, component_type, model_dict)
+    for index in model_dict[component_type]:
+        data = model_dict[component_type][index]
+        proj = add_valve_data(proj, data)
+    return proj, model_dict
+
+
+def _generate_pumps(proj, component_type: str, model_dict: dict):
+    proj, model_dict = _create_links(proj, component_type, model_dict)
+    for index in model_dict[component_type]:
+        data = model_dict[component_type][index]
+        curves = model_dict['Curve']
+        proj = add_pump_data(proj, data, curves)
+    return proj, model_dict
+
+
+def _create_nodes(proj, component_type: str, model_dict: dict):
+    type_index = epr.NODE_TYPES_REV[component_type]
+    for index in model_dict[component_type]:
+        data = model_dict[component_type][index]
+        en.addnode(ph=proj, id=data['Name'], nodeType=type_index)
+        index_new = en.getnodeindex(ph=proj, id=data['Name'])
+        model_dict[component_type][index]['IndexNew'] = index_new
+    return proj, model_dict
+
+
+def _generate_junctions(proj, component_type: str, model_dict: dict):
+    proj, model_dict = _create_nodes(proj, component_type, model_dict)
+    for index in model_dict[component_type]:
+        data = model_dict[component_type][index]
+        patterns = model_dict['Pattern']
+        proj = add_junction_data(
+            proj, data, patterns
+        )
+    return proj, model_dict
+
+
+def _generate_reservoirs(proj, component_type: str, model_dict: dict):
+    proj, model_dict = _create_nodes(proj, component_type, model_dict)
+    for index in model_dict[component_type]:
+        data = model_dict[component_type][index]
+        patterns = model_dict['Pattern']
+        proj = add_reservoir_data(
+            proj, data, patterns
+        )
+    return proj, model_dict
+
+
+def _generate_tanks(proj, component_type: str, model_dict: dict):
+    proj, model_dict = _create_nodes(proj, component_type, model_dict)
+    for index in model_dict[component_type]:
+        data = model_dict[component_type][index]
+        curves = model_dict['Curve']
+        proj = add_tank_data(
+            proj, data, curves
+        )
+    return proj, model_dict
+
+
 def make_array(values):
     dbl_arr = en.doubleArray(len(values))
     for i in range(len(values)):
@@ -18,63 +231,6 @@ def level(diameter: float, volume: float,
     radius = diameter / 2
     area = math.pi * radius**2
     return volume / area
-
-
-def set_times(generated_proj, time_data: dict):
-    en.settimeparam(generated_proj, en.DURATION, time_data.Duration)
-    en.settimeparam(generated_proj, en.HYDSTEP, time_data.HydraulicStep)
-    en.settimeparam(generated_proj, en.QUALSTEP, time_data.QualityStep)
-    en.settimeparam(generated_proj, en.PATTERNSTEP, time_data.PatternStep)
-    en.settimeparam(generated_proj, en.PATTERNSTART, time_data.PatternStep)
-    en.settimeparam(generated_proj, en.REPORTSTEP, time_data.ReportStep)
-    en.settimeparam(generated_proj, en.REPORTSTART, time_data.ReportStart)
-    en.settimeparam(generated_proj, en.RULESTEP, time_data.RuleStep)
-    en.settimeparam(generated_proj, en.STATISTIC, time_data.Statistic)
-    en.settimeparam(generated_proj, en.STARTTIME, time_data.StartTime)
-    return generated_proj
-
-
-def set_options(generated_proj, options_data: epr.Options,
-                junctions: dict, tanks: dict, reservoirs: dict):
-    en.setoption(generated_proj, en.TRIALS, options_data.Trials)
-    en.setoption(generated_proj, en.ACCURACY, options_data.Accuracy)
-    en.setoption(generated_proj, en.TOLERANCE, options_data.Tolerance)
-    en.setoption(generated_proj, en.EMITEXPON, options_data.EmitterExponent)
-    en.setoption(generated_proj, en.DEMANDMULT,
-                 options_data.GlobalDemandMultiplier)
-    en.setoption(generated_proj, en.HEADERROR, options_data.HeadError)
-    en.setoption(generated_proj, en.FLOWCHANGE, options_data.FlowChange)
-    en.setoption(generated_proj, en.HEADLOSSFORM, options_data.HeadLossFormula)
-    en.setoption(generated_proj, en.GLOBALEFFIC, options_data.GlobalEfficiency)
-    en.setoption(generated_proj, en.GLOBALPRICE,
-                 options_data.GlobalEnergyPrice)
-    en.setoption(generated_proj, en.GLOBALPATTERN,
-                 options_data.GlobalEnergyPatternIndex)
-    en.setoption(generated_proj, en.DEMANDCHARGE, options_data.DemandCharge)
-    en.setoption(generated_proj, en.SP_GRAVITY, options_data.SpecificGravity)
-    en.setoption(generated_proj, en.SP_VISCOS, options_data.SpecificViscosity)
-    en.setoption(generated_proj, en.UNBALANCED, options_data.Unbalanced)
-    en.setoption(generated_proj, en.CHECKFREQ, options_data.CheckFreq)
-    en.setoption(generated_proj, en.MAXCHECK, options_data.MaxCheck)
-    en.setoption(generated_proj, en.DAMPLIMIT, options_data.DampLimit)
-    en.setoption(generated_proj, en.SP_DIFFUS,
-                 options_data.SpecificDiffusivity)
-    en.setoption(generated_proj, en.BULKORDER, options_data.BulkOrder)
-    en.setoption(generated_proj, en.WALLORDER, options_data.WallOrder)
-    en.setoption(generated_proj, en.TANKORDER, options_data.TankOrder)
-    en.setoption(generated_proj, en.CONCENLIMIT, options_data.ConcenLimit)
-    index_trace_node_old = options_data.TraceNodeIndex
-    if index_trace_node_old != 0:
-        nodes = {**junctions, **tanks, **reservoirs}
-        index_trace_node_new = nodes[
-                index_trace_node_old]['IndexNew']
-    else:
-        index_trace_node_new = ''
-    en.setqualtype(
-        generated_proj, options_data.QualityType, options_data.ChemName,
-        options_data.ChemUnits, index_trace_node_new
-    )
-    return generated_proj
 
 
 def add_link_data(generated_proj, link_data: dict):

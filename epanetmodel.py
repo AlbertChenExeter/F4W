@@ -265,193 +265,20 @@ class EPAnetModel:
             else:
                 self.inp_proj_result = simulate_rpt(self.inp_proj)
 
-    def simulate_from_generated_model(self) -> OutputsDynamic:
+    def simulate_from_generated_model_from_inp(self) -> OutputsDynamic:
         if self.epanet_model_proj is None:
             raise RuntimeError(
                 'Error: No model loaded. Use populate_project() before '
                 'attempting simulation')
         self.epanet_model_proj_result = simulate_df(self.epanet_model_proj)
 
-    def populate_project(self):
+    def populate_project_from_inp(self):
         if self.epanet_model is None:
             raise RuntimeError(
                 'Error: No model generated. Load model from .inp file or '
                 'FIWARE before attempting to generate a project')
-        units_type = int(self.epanet_model['Options'].FlowUnits)
-        head_loss_type = int(self.epanet_model['Options'].HeadLossFormula)
-        self.epanet_model_proj = en.createproject()
-        en.init(ph=self.epanet_model_proj,
-                rptFile=self.rpt_file, outFile='',
-                unitsType=units_type, headLossType=head_loss_type)
-        for component in self.epanet_model:
-            self._generate_components(component)
-
-    def _generate_components(self, component_type: str):
-        # try:
-        method_names = {
-            'Times': '_set_times',
-            'Options': '_set_options',
-            'Junction': '_generate_junctions',
-            'Reservoir': '_generate_reservoirs',
-            'Tank': '_generate_tanks',
-            'CheckValvePipe': '_generate_pipes',
-            'Pipe': '_generate_pipes',
-            'Pump': '_generate_pumps',
-            'PRValve': '_generate_valves',
-            'PSValve': '_generate_valves',
-            'PBValve': '_generate_valves',
-            'FCValve': '_generate_valves',
-            'TCValve': '_generate_valves',
-            'GPValve': '_generate_valves',
-            'Pattern': '_generate_patterns',
-            'Curve': '_generate_curves'
-        }
-        method_name = method_names.get(component_type)
-        if method_name:
-            method = getattr(self, method_name)
-            return method(component_type)
-        # except Exception as err:
-        #     raise RuntimeError(
-        #         'Error populating project from dictionaries: {}'.format(err))
-
-    def _set_times(self, component_type: str):
-        data = self.epanet_model[component_type]
-        self.epanet_model_proj = epw.set_times(
-            self.epanet_model_proj, data
-        )
-
-    def _set_options(self, component_type: str):
-        data = self.epanet_model[component_type]
-        junctions = self.epanet_model['Junction']
-        tanks = self.epanet_model['Tank']
-        reservoirs = self.epanet_model['Reservoir']
-        self.epanet_model_proj = epw.set_options(
-            self.epanet_model_proj, data, junctions, tanks, reservoirs
-        )
-
-    def _generate_curves(self, component_type: str):
-        for index in self.epanet_model[component_type]:
-            data = self.epanet_model[component_type][index]
-            en.addcurve(
-                ph=self.epanet_model_proj,
-                id=data['Name']
-            )
-            index_new = en.getcurveindex(
-                ph=self.epanet_model_proj,
-                id=data['Name']
-            )
-            self.epanet_model[component_type][index]['IndexNew'] = index_new
-            en.setcurve(
-                ph=self.epanet_model_proj,
-                index=index_new,
-                xValues=epw.make_array(data['XValues']),
-                yValues=epw.make_array(data['YValues']),
-                nPoints=data['Length']
-            )
-
-    def _generate_patterns(self, component_type: str):
-        for index in self.epanet_model[component_type]:
-            data = self.epanet_model[component_type][index]
-            en.addpattern(
-                ph=self.epanet_model_proj,
-                id=data['Name']
-            )
-            index_new = en.getpatternindex(
-                ph=self.epanet_model_proj,
-                id=data['Name']
-            )
-            self.epanet_model[component_type][index]['IndexNew'] = index_new
-            en.setpattern(
-                ph=self.epanet_model_proj,
-                index=index_new,
-                values=epw.make_array(data['Values']),
-                len=data['Length']
-            )
-
-    def _create_links(self, component_type: str):
-        type_index = epr.LINK_TYPES_REV[component_type]
-        for index in self.epanet_model[component_type]:
-            data = self.epanet_model[component_type][index]
-            en.addlink(
-                ph=self.epanet_model_proj,
-                id=data['Name'],
-                linkType=type_index,
-                fromNode=data['StartNodeID'],
-                toNode=data['EndNodeID']
-            )
-            index_new = en.getlinkindex(self.epanet_model_proj, data['Name'])
-            self.epanet_model[component_type][index]['IndexNew'] = index_new
-            self.epanet_model_proj = epw.add_link_data(
-                self.epanet_model_proj,
-                self.epanet_model[component_type][index]
-            )
-
-    def _generate_pipes(self, component_type: str):
-        self._create_links(component_type)
-        for index in self.epanet_model[component_type]:
-            data = self.epanet_model[component_type][index]
-            self.epanet_model_proj = epw.add_pipe_data(
-                self.epanet_model_proj, data
-            )
-
-    def _generate_valves(self, component_type: str):
-        self._create_links(component_type)
-        for index in self.epanet_model[component_type]:
-            data = self.epanet_model[component_type][index]
-            self.epanet_model_proj = epw.add_valve_data(
-                self.epanet_model_proj, data
-            )
-
-    def _generate_pumps(self, component_type: str):
-        self._create_links(component_type)
-        for index in self.epanet_model[component_type]:
-            data = self.epanet_model[component_type][index]
-            curves = self.epanet_model['Curve']
-            self.epanet_model_proj = epw.add_pump_data(
-                self.epanet_model_proj, data, curves
-            )
-
-    def _create_nodes(self, component_type: str):
-        type_index = epr.NODE_TYPES_REV[component_type]
-        for index in self.epanet_model[component_type]:
-            data = self.epanet_model[component_type][index]
-            en.addnode(
-                ph=self.epanet_model_proj,
-                id=data['Name'],
-                nodeType=type_index
-            )
-            index_new = en.getnodeindex(
-                ph=self.epanet_model_proj,
-                id=data['Name']
-            )
-            self.epanet_model[component_type][index]['IndexNew'] = index_new
-
-    def _generate_junctions(self, component_type: str):
-        self._create_nodes(component_type)
-        for index in self.epanet_model[component_type]:
-            data = self.epanet_model[component_type][index]
-            patterns = self.epanet_model['Pattern']
-            self.epanet_model_proj = epw.add_junction_data(
-                self.epanet_model_proj, data, patterns
-            )
-
-    def _generate_reservoirs(self, component_type: str):
-        self._create_nodes(component_type)
-        for index in self.epanet_model[component_type]:
-            data = self.epanet_model[component_type][index]
-            patterns = self.epanet_model['Pattern']
-            self.epanet_model_proj = epw.add_reservoir_data(
-                self.epanet_model_proj, data, patterns
-            )
-
-    def _generate_tanks(self, component_type: str):
-        self._create_nodes(component_type)
-        for index in self.epanet_model[component_type]:
-            data = self.epanet_model[component_type][index]
-            curves = self.epanet_model['Curve']
-            self.epanet_model_proj = epw.add_tank_data(
-                self.epanet_model_proj, data, curves
-            )
+        self.epanet_model_proj = epw.populate_project(
+            self.epanet_model, self.rpt_file)
 
     def _post_components(self, access_token: str, component_type: str):
         method_names = {
