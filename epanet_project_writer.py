@@ -63,39 +63,64 @@ def _set_options(proj, component_type: str, model_dict: dict):
     junctions = model_dict['Junction']
     tanks = model_dict['Tank']
     reservoirs = model_dict['Reservoir']
-    en.setoption(proj, en.TRIALS, options_data.Trials)
-    en.setoption(proj, en.ACCURACY, options_data.Accuracy)
-    en.setoption(proj, en.TOLERANCE, options_data.Tolerance)
-    en.setoption(proj, en.EMITEXPON, options_data.EmitterExponent)
-    en.setoption(proj, en.DEMANDMULT, options_data.GlobalDemandMultiplier)
-    en.setoption(proj, en.HEADERROR, options_data.HeadError)
-    en.setoption(proj, en.FLOWCHANGE, options_data.FlowChange)
-    en.setoption(proj, en.HEADLOSSFORM, options_data.HeadLossFormula)
-    en.setoption(proj, en.GLOBALEFFIC, options_data.GlobalEfficiency)
-    en.setoption(proj, en.GLOBALPRICE, options_data.GlobalEnergyPrice)
-    en.setoption(proj, en.GLOBALPATTERN, options_data.GlobalEnergyPatternIndex)
-    en.setoption(proj, en.DEMANDCHARGE, options_data.DemandCharge)
-    en.setoption(proj, en.SP_GRAVITY, options_data.SpecificGravity)
-    en.setoption(proj, en.SP_VISCOS, options_data.SpecificViscosity)
-    en.setoption(proj, en.UNBALANCED, options_data.Unbalanced)
-    en.setoption(proj, en.CHECKFREQ, options_data.CheckFreq)
-    en.setoption(proj, en.MAXCHECK, options_data.MaxCheck)
-    en.setoption(proj, en.DAMPLIMIT, options_data.DampLimit)
-    en.setoption(proj, en.SP_DIFFUS, options_data.SpecificDiffusivity)
-    en.setoption(proj, en.BULKORDER, options_data.BulkOrder)
-    en.setoption(proj, en.WALLORDER, options_data.WallOrder)
-    en.setoption(proj, en.TANKORDER, options_data.TankOrder)
-    en.setoption(proj, en.CONCENLIMIT, options_data.ConcenLimit)
-    index_trace_node_old = options_data.TraceNodeIndex
-    if index_trace_node_old != 0:
-        nodes = {**junctions, **tanks, **reservoirs}
-        index_trace_node_new = nodes[index_trace_node_old]['IndexNew']
-    else:
-        index_trace_node_new = ''
-    en.setqualtype(
-        proj, options_data.QualityType, options_data.ChemName,
-        options_data.ChemUnits, index_trace_node_new
-    )
+    if options_data.Trials:
+        en.setoption(proj, en.TRIALS, options_data.Trials)
+    if options_data.Accuracy:
+        en.setoption(proj, en.ACCURACY, options_data.Accuracy)
+    if options_data.Tolerance:
+        en.setoption(proj, en.TOLERANCE, options_data.Tolerance)
+    if options_data.EmitterExponent:
+        en.setoption(proj, en.EMITEXPON, options_data.EmitterExponent)
+    if options_data.GlobalDemandMultiplier:
+        en.setoption(proj, en.DEMANDMULT, options_data.GlobalDemandMultiplier)
+    if options_data.HeadError:
+        en.setoption(proj, en.HEADERROR, options_data.HeadError)
+    if options_data.FlowChange:
+        en.setoption(proj, en.FLOWCHANGE, options_data.FlowChange)
+    if options_data.HeadLossFormula:
+        en.setoption(proj, en.HEADLOSSFORM, options_data.HeadLossFormula)
+    if options_data.GlobalEfficiency:
+        en.setoption(proj, en.GLOBALEFFIC, options_data.GlobalEfficiency)
+    if options_data.GlobalEnergyPrice:
+        en.setoption(proj, en.GLOBALPRICE, options_data.GlobalEnergyPrice)
+    if options_data.GlobalEnergyPatternIndex:
+        en.setoption(
+            proj, en.GLOBALPATTERN, options_data.GlobalEnergyPatternIndex)
+    if options_data.DemandCharge:
+        en.setoption(proj, en.DEMANDCHARGE, options_data.DemandCharge)
+    if options_data.SpecificGravity:
+        en.setoption(proj, en.SP_GRAVITY, options_data.SpecificGravity)
+    if options_data.SpecificViscosity:
+        en.setoption(proj, en.SP_VISCOS, options_data.SpecificViscosity)
+    if options_data.Unbalanced:
+        en.setoption(proj, en.UNBALANCED, options_data.Unbalanced)
+    if options_data.CheckFreq:
+        en.setoption(proj, en.CHECKFREQ, options_data.CheckFreq)
+    if options_data.MaxCheck:
+        en.setoption(proj, en.MAXCHECK, options_data.MaxCheck)
+    if options_data.DampLimit:
+        en.setoption(proj, en.DAMPLIMIT, options_data.DampLimit)
+    if options_data.SpecificDiffusivity:
+        en.setoption(proj, en.SP_DIFFUS, options_data.SpecificDiffusivity)
+    if options_data.BulkOrder:
+        en.setoption(proj, en.BULKORDER, options_data.BulkOrder)
+    if options_data.WallOrder:
+        en.setoption(proj, en.WALLORDER, options_data.WallOrder)
+    if options_data.TankOrder:
+        en.setoption(proj, en.TANKORDER, options_data.TankOrder)
+    if options_data.ConcenLimit:
+        en.setoption(proj, en.CONCENLIMIT, options_data.ConcenLimit)
+    if options_data.TraceNodeIndex:
+        index_trace_node_old = options_data.TraceNodeIndex
+        if index_trace_node_old != 0:
+            nodes = {**junctions, **tanks, **reservoirs}
+            index_trace_node_new = nodes[index_trace_node_old]['IndexNew']
+        else:
+            index_trace_node_new = ''
+        en.setqualtype(
+            proj, options_data.QualityType, options_data.ChemName,
+            options_data.ChemUnits, index_trace_node_new
+        )
     return proj, model_dict
 
 
@@ -143,10 +168,6 @@ def _create_links(proj, component_type: str, model_dict: dict):
         )
         index_new = en.getlinkindex(proj, data['Name'])
         model_dict[component_type][index]['IndexNew'] = index_new
-        proj = add_link_data(
-            proj,
-            model_dict[component_type][index]
-        )
     return proj, model_dict
 
 
@@ -233,23 +254,19 @@ def level(diameter: float, volume: float,
     return volume / area
 
 
-def add_link_data(generated_proj, link_data: dict):
-    en.setlinkvalue(
-        ph=generated_proj,
-        index=link_data['IndexNew'],
-        property=en.KBULK,
-        value=link_data['KBulk']
-    )
-    en.setlinkvalue(
-        ph=generated_proj,
-        index=link_data['IndexNew'],
-        property=en.KWALL,
-        value=link_data['KWall']
-    )
-    return generated_proj
-
-
 def add_pipe_data(generated_proj, pipe_data: dict):
+    en.setlinkvalue(
+        ph=generated_proj,
+        index=pipe_data['IndexNew'],
+        property=en.KBULK,
+        value=pipe_data['KBulk']
+    )
+    en.setlinkvalue(
+        ph=generated_proj,
+        index=pipe_data['IndexNew'],
+        property=en.KWALL,
+        value=pipe_data['KWall']
+    )
     en.setpipedata(
         ph=generated_proj,
         index=pipe_data['IndexNew'],
@@ -319,10 +336,9 @@ def add_pump_data(generated_proj, pump_data: dict,
         property=en.INITSETTING,
         value=pump_data['InitSetting']
     )
-    index_h_curve_old = pump_data['HCurveIndex']
-    if index_h_curve_old != 0:
-        index_h_curve_new = curves[
-            index_h_curve_old]['IndexNew']
+    if pump_data['HCurveName']:
+        index_h_curve_new = en.getcurveindex(
+            ph=generated_proj, id=pump_data['HCurveName'])
         en.setheadcurveindex(
             ph=generated_proj,
             linkIndex=pump_data['IndexNew'],
@@ -335,42 +351,44 @@ def add_pump_data(generated_proj, pump_data: dict,
             property=en.PUMP_POWER,
             value=pump_data['PowerRating']
         )
-    if index_h_curve_old != pump_data['ECurveIndex']:
+    if pump_data['ECurveName']:
+        index_e_curve_new = en.getcurveindex(
+            ph=generated_proj, id=pump_data['ECurveName'])
         en.setlinkvalue(
             ph=generated_proj,
             index=pump_data['IndexNew'],
             property=en.PUMP_ECURVE,
-            value=pump_data['ECurveIndex']
+            value=index_e_curve_new
         )
-    if index_h_curve_old != pump_data['ECost']:
+    if pump_data['ECost']:
         en.setlinkvalue(
             ph=generated_proj,
             index=pump_data['IndexNew'],
             property=en.PUMP_ECOST,
             value=pump_data['ECost']
         )
-    if index_h_curve_old != pump_data['EPattern']:
+    if pump_data['EPatternName']:
+        index_e_pattern = en.gepatternindex(
+            ph=generated_proj, id=pump_data['EPatternName'])
         en.setlinkvalue(
             ph=generated_proj,
             index=pump_data['IndexNew'],
             property=en.PUMP_EPAT,
-            value=pump_data['EPattern']
+            value=index_e_pattern
         )
     return generated_proj
 
 
 def add_junction_data(generated_proj, junction_data: dict,
                       patterns: dict):
-    index_demand_pattern_old = junction_data['DemandPattern']
-    if index_demand_pattern_old == 0:
-        pattern_id = ''
+    if junction_data['DemandPatternName']:
+        pattern_id = junction_data['DemandPatternName']
+        # index_demand_pattern_new = en.getpatternindex(
+        #     ph=generated_proj,
+        #     id=pattern_id
+        # )
     else:
-        index_demand_pattern_new = patterns[
-            index_demand_pattern_old]['IndexNew']
-        pattern_id = en.getpatternid(
-            ph=generated_proj,
-            index=index_demand_pattern_new
-        )
+        pattern_id = ''
     en.setjuncdata(
         ph=generated_proj,
         index=junction_data['IndexNew'],
@@ -398,21 +416,15 @@ def add_reservoir_data(generated_proj, reservoir_data: dict,
 
 def add_tank_data(generated_proj, tank_data: dict,
                   curves: dict):
-    index_volume_curve_old = tank_data['VolumeCurveIndex']
+    if tank_data['VolumeCurveName']:
+        volume_curve_id = tank_data['VolumeCurveName']
+    else:
+        volume_curve_id = ''
     init_level = level(
         diameter=tank_data['Diameter'],
         volume=tank_data['InitVolume'],
-        volume_curve=index_volume_curve_old
+        volume_curve=volume_curve_id
     )
-    if index_volume_curve_old:
-        index_volume_curve_new = curves[
-            index_volume_curve_old]['IndexNew']
-        volume_curve_id = en.getcurveid(
-            ph=generated_proj,
-            index=index_volume_curve_new
-        )
-    else:
-        volume_curve_id = ''
     en.settankdata(
         ph=generated_proj,
         index=tank_data['IndexNew'],
@@ -430,10 +442,12 @@ def add_tank_data(generated_proj, tank_data: dict,
 
 def _set_source(generated_proj, node_data: dict,
                 patterns: dict):
-    index_source_pattern_old = node_data['SourcePattern']
-    if index_source_pattern_old is not None:
-        index_source_pattern_new = patterns[
-            index_source_pattern_old]['IndexNew']
+    if node_data['SourcePatternName']:
+        source_pattern_id = node_data['SourcePatternName']
+        index_source_pattern_new = en.getpatternindex(
+            ph=generated_proj,
+            id=source_pattern_id
+        )
         en.setnodevalue(
             ph=generated_proj,
             index=node_data['IndexNew'],

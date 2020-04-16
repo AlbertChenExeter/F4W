@@ -57,8 +57,8 @@ def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
         # 5b. Create JSON-LD and store entities
         model.post_network_model(client_id, client_secret)
 
-        # 5c. Retrieve entities
-        model.get_network_model(client_id, client_secret)
+        # 5c. Retrieve entities and populate EPANET project
+        model.populate_project_from_fiware(client_id, client_secret)
 
 
 if __name__ == "__main__":

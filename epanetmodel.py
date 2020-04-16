@@ -323,23 +323,26 @@ class EPAnetModel:
         for component in self.epanet_model:
             self._post_components(access_token, component)
 
-    def get_network_model(self, client_id: str, client_secret: str):
+    # def _get_network_model(self, client_id: str, client_secret: str):
+    #     self.fiware_model = nlr.model_from_fiware(client_id, client_secret)
+
+    #     print('self.fiware_model = \n', self.fiware_model)
+
+    def populate_project_from_fiware(self, client_id: str, client_secret: str):
         self.fiware_model = nlr.model_from_fiware(client_id, client_secret)
-        self.fiware_model_proj = en.createproject()
+        # Provide some times (need to update)
+        self.fiware_model['Times'] = epr.Times(
+            Duration=86400,
+            HydraulicStep=3600,
+            QualityStep=300,
+            PatternStep=7200,   # Need to get from FIWARE data
+            PatternStart=0,
+            ReportStep=3600,
+            ReportStart=0,
+            RuleStep=360,
+            Statistic=0,
+            StartTime=0,
+        )
 
-        print('self.fiware_model = \n', self.fiware_model)
-
-        # # Get entities in JSON-LD format
-        # components = ['Pattern', 'Curve', 'Reservoir', 'Junction', 'Tank',
-        #               'Pipe', 'Pump', 'Valve']
-        # for component in components:
-        #     entities = fc.retrieve_entities(access_token, component)
-
-        #     for entity in entities:
-        #         print('entity id = \n', entity['id'])
-
-        #     # print('response = \n{}\n\n'.format(entities))
-        #     # print('type(entities) =', type(entities))
-
-
-    #     # Process JSON-LD
+        self.fiware_model_proj = epw.populate_project(
+            self.fiware_model, self.rpt_file)

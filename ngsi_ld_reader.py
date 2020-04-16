@@ -8,7 +8,7 @@ import ngsi_ld_writer as nlw
 
 
 def volume(diameter: float, level: float,
-           volume_curve: Optional[np.array]):
+           volume_curve: Optional[np.array] = None):
     # Need to update to use volume curve if provided
     radius = diameter / 2
     area = math.pi * radius**2
@@ -35,6 +35,13 @@ def pipe_type_from_entity(pipe_ngsi_ld: list) -> list:
     if init_status == 2:
         return [0, 'CheckValvePipe']
     return [1, 'Pipe']
+
+
+def link_status_from_entity(link_ngsi_ld: list) -> list:
+    status_ngsi_ld = link_ngsi_ld['initialStatus']['value']
+    statuses_ngsi_ld_rev = {v: k for k, v in nlw.STATUSES.items()}
+    status_index = statuses_ngsi_ld_rev[status_ngsi_ld]
+    return status_index
 
 
 def valve_type_from_entity(valve_ngsi_ld: list) -> list:
@@ -103,7 +110,9 @@ def curve_dict(curve_ngsi_ld: dict) -> dict:
     try:
         length = len(x_values)
     except TypeError:
-        length = 1
+        x_values = [x_values]
+        y_values = [y_values]
+        length = len(x_values)
     curve_type = curve_ngsi_ld['curveType']['value']
     curve_types_ngsi_ld_rev = {v: k for k, v in nlw.CURVE_TYPES.items()}
     return {
@@ -128,7 +137,7 @@ def pipe_dict(pipe_ngsi_ld: dict) -> dict:
         'EndNodeID': name_from_id(end_node_id),
         'StartNodeType': type_from_id(start_node_id),
         'EndNodeType': type_from_id(end_node_id),
-        'InitStatus': pipe_ngsi_ld['initialStatus']['value'],
+        'InitStatus': link_status_from_entity(pipe_ngsi_ld),
         'KBulk': pipe_ngsi_ld['bulkCoeff']['value'],
         'KWall': pipe_ngsi_ld['wallCoeff']['value'],
         'Length': pipe_ngsi_ld['length']['value'],
@@ -151,7 +160,7 @@ def pump_dict(pump_ngsi_ld: dict) -> dict:
         'EndNodeID': name_from_id(end_node_id),
         'StartNodeType': type_from_id(start_node_id),
         'EndNodeType': type_from_id(end_node_id),
-        'InitStatus': pump_ngsi_ld['initialStatus']['value'],
+        'InitStatus': link_status_from_entity(pump_ngsi_ld),
         # 'KBulk': None,
         # 'KWall': None,
         'InitSetting': pump_ngsi_ld['speed']['value'],
@@ -182,7 +191,7 @@ def valve_dict(valve_ngsi_ld: dict) -> dict:
         'EndNodeID': name_from_id(end_node_id),
         'StartNodeType': type_from_id(start_node_id),
         'EndNodeType': type_from_id(end_node_id),
-        'InitStatus': valve_ngsi_ld['initialStatus']['value'],
+        'InitStatus': link_status_from_entity(valve_ngsi_ld),
         # 'KBulk': None,  # only used for pipes
         # 'KWall': None,  # only used for pipes
         # 'Length': None,  # only used for pipes
@@ -279,8 +288,8 @@ def wall_order_from_pipe(pipe_ngsi_ld: dict) -> int:
 
 
 def options_from_pipe(pipe_ngsi_ld: dict) -> epr.Options:
-    epr.Options(
-        FlowUnits=9,    # All flows converted to EN_CMD (Cubic meters per day) 
+    return epr.Options(
+        FlowUnits=9,    # All flows converted to EN_CMD (Cubic meters per day)
         Trials=None,
         Accuracy=None,
         Tolerance=None,
