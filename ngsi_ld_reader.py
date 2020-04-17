@@ -320,8 +320,8 @@ def options_from_pipe(pipe_ngsi_ld: dict) -> epr.Options:
     )
 
 
-def model_from_fiware(
-        client_id: str, client_secret: str, auth_url: str) -> dict:
+def model_from_fiware(client_id: str, client_secret: str,
+                      auth_url: str, gateway_server: str) -> dict:
     print('Reading network data from FIWARE')
 
     access_token = fc.get_access_token(client_id, client_secret, auth_url)
@@ -329,32 +329,32 @@ def model_from_fiware(
 
     # Get patterns
     pattern_count = 0
-    patterns = fc.retrieve_entities(access_token, 'Pattern')
+    patterns = fc.retrieve_entities(access_token, 'Pattern', gateway_server)
     for pattern in patterns:
         pattern_count += 1
         model['Pattern'][pattern_count] = pattern_dict(pattern)
 
     # Get curves
     curve_count = 0
-    curves = fc.retrieve_entities(access_token, 'Curve')
+    curves = fc.retrieve_entities(access_token, 'Curve', gateway_server)
     for curve in curves:
         curve_count += 1
         model['Curve'][curve_count] = curve_dict(curve)
 
     # Get links
     link_count = 0
-    pipes = fc.retrieve_entities(access_token, 'Pipe')
+    pipes = fc.retrieve_entities(access_token, 'Pipe', gateway_server)
     for pipe in pipes:
         link_count += 1
         # Need to determine whether it's a pipe or check valve pipe
         pipe_type = pipe_type_from_entity(pipe)[1]
         model[pipe_type][link_count] = pipe_dict(pipe)
-    pumps = fc.retrieve_entities(access_token, 'Pump')
+    pumps = fc.retrieve_entities(access_token, 'Pump', gateway_server)
     for pump in pumps:
         # Initialise
         link_count += 1
         model['Pump'][link_count] = pump_dict(pump)
-    valves = fc.retrieve_entities(access_token, 'Valve')
+    valves = fc.retrieve_entities(access_token, 'Valve', gateway_server)
     for valve in valves:
         link_count += 1
         valve_type = valve_type_from_entity(valve)
@@ -362,15 +362,15 @@ def model_from_fiware(
 
     # Get nodes
     node_count = 0
-    reservoirs = fc.retrieve_entities(access_token, 'Reservoir')
+    reservoirs = fc.retrieve_entities(access_token, 'Reservoir', gateway_server)
     for reservoir in reservoirs:
         node_count += 1
         model['Reservoir'][node_count] = reservoir_dict(reservoir)
-    tanks = fc.retrieve_entities(access_token, 'Tank')
+    tanks = fc.retrieve_entities(access_token, 'Tank', gateway_server)
     for tank in tanks:
         node_count += 1
         model['Tank'][node_count] = tank_dict(tank)
-    junctions = fc.retrieve_entities(access_token, 'Junction')
+    junctions = fc.retrieve_entities(access_token, 'Junction', gateway_server)
     for junction in junctions:
         node_count += 1
         model['Junction'][node_count] = junction_dict(junction)

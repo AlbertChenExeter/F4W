@@ -3,9 +3,6 @@ from requests.exceptions import HTTPError
 from typing import Union
 
 
-GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
-
-
 def get_access_token(
         client_id: str, client_secret: str, auth_url: str) -> str:
     if not client_id or not client_secret or not auth_url:
@@ -38,15 +35,17 @@ def initialise_session(
     return session
 
 
-def create_entities(access_token: str, data: list):
+def create_entities(access_token: Union[str, None],
+                    data: list, gateway_server: str):
     session = initialise_session(access_token)
     for entity_data in data:
-        create_entity(session, entity_data)
+        create_entity(session, entity_data, gateway_server)
 
 
-def create_entity(
-        session: requests.sessions.Session, entity_data: dict):
-    url = '{}/ngsi-ld/v1/entities'.format(GATEWAY_SERVER)
+def create_entity(session: requests.sessions.Session,
+                  entity_data: dict,
+                  gateway_server: str):
+    url = '{}/ngsi-ld/v1/entities'.format(gateway_server)
     try:
         session.post(url, json=entity_data)
     except HTTPError as http_err:
@@ -61,8 +60,9 @@ def create_entity(
     return
 
 
-def delete_entity(session: requests.sessions.Session, entity_id: str):
-    url = '{}/ngsi-ld/v1/entities/{}/'.format(GATEWAY_SERVER, entity_id)
+def delete_entity(session: requests.sessions.Session, entity_id: str,
+                  gateway_server: str):
+    url = '{}/ngsi-ld/v1/entities/{}/'.format(gateway_server, entity_id)
     try:
         session.delete(url)
     except HTTPError as http_err:
@@ -75,24 +75,26 @@ def delete_entity(session: requests.sessions.Session, entity_id: str):
     return
 
 
-def delete_network(access_token: str):
+def delete_network(access_token: Union[str, None], gateway_server: str):
     print('Deleting previously stored network entities')
     for entity_type in ['Junction', 'Reservoir', 'Tank', 'Pipe', 'Pump',
                         'Valve', 'Pattern', 'Curve']:
-        delete_entities(access_token, entity_type)
+        delete_entities(access_token, entity_type, gateway_server)
 
 
-def delete_entities(access_token: str, entity_type: str):
-    entities = retrieve_entities(access_token, entity_type)
+def delete_entities(access_token: Union[str, None], entity_type: str,
+                    gateway_server: str):
+    entities = retrieve_entities(access_token, entity_type, gateway_server)
     session = initialise_session(access_token)
     for entity in entities:
         entity_id = entity['id']
-        delete_entity(session, entity_id)
+        delete_entity(session, entity_id, gateway_server)
 
 
-def retrieve_entity(access_token: str, entity_id: str) -> list:
+def retrieve_entity(access_token: Union[str, None], entity_id: str,
+                    gateway_server: str) -> list:
     session = initialise_session(access_token)
-    url = '{}/ngsi-ld/v1/entities/{}'.format(GATEWAY_SERVER, entity_id)
+    url = '{}/ngsi-ld/v1/entities/{}'.format(gateway_server, entity_id)
     try:
         response = session.get(url)
         response.raise_for_status()
@@ -106,9 +108,10 @@ def retrieve_entity(access_token: str, entity_id: str) -> list:
     return response.json()
 
 
-def retrieve_entities(access_token: str, entity_type: str) -> list:
+def retrieve_entities(access_token: Union[str, None],
+                      entity_type: str, gateway_server: str) -> list:
     session = initialise_session(access_token)
-    url = '{}/ngsi-ld/v1/entities'.format(GATEWAY_SERVER)
+    url = '{}/ngsi-ld/v1/entities'.format(gateway_server)
     try:
         response = session.get(
             # 'GET',

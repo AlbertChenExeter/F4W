@@ -51,15 +51,18 @@ def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
         # 5a. Get client ID and secret for FIWARE connection
         # client_id = click.prompt('Enter client id', type=str)
         # client_secret = click.prompt('Enter client secret', type=str)
+        gateway_server = 'https://data-hub.eglobalmark.com'
         client_id = 'f4w-unexe-cs'
         client_secret = '29583d22-df05-417a-8950-03f524dad40e'
         auth_url = 'https://data-hub.eglobalmark.com/auth/realms/datahub/protocol/openid-connect/token'
 
         # 5b. Create JSON-LD and store entities
-        model.post_network_model(client_id, client_secret, auth_url)
+        model.post_network_model(gateway_server, client_id,
+                                 client_secret, auth_url)
 
         # 5c. Retrieve entities and populate EPANET project
-        model.populate_project_from_fiware(client_id, client_secret, auth_url)
+        model.populate_project_from_fiware(
+            gateway_server, client_id, client_secret, auth_url)
 
         # 5d. Run simulation
         model.simulate_from_generated_model_from_fiware()

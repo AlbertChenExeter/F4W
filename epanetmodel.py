@@ -1,5 +1,5 @@
 import epanet.toolkit as en
-from typing import Optional
+from typing import Optional, Union
 from enum import Enum
 
 import epanet_project_reader as epr
@@ -280,7 +280,8 @@ class EPAnetModel:
         self.epanet_model_proj = epw.populate_project(
             self.epanet_model, self.rpt_file)
 
-    def _post_components(self, access_token: str, component_type: str):
+    def _post_components(self, access_token: Union[str, None],
+                         component_type: str, gateway_server: str):
         method_names = {
             # 'Times': '_post_times',
             # 'Options': '_post_options',
@@ -312,9 +313,11 @@ class EPAnetModel:
                 if data_model_dict:
                     data_all_components.append(data_model_dict)
             if len(data_all_components) > 0:
-                fc.create_entities(access_token, data_all_components)
+                fc.create_entities(
+                    access_token, data_all_components, gateway_server)
 
     def post_network_model(self,
+                           gateway_server: str,
                            client_id: Optional[str] = None,
                            client_secret: Optional[str] = None,
                            auth_url: Optional[str] = None):
@@ -323,16 +326,17 @@ class EPAnetModel:
                 'Error: No model available to post. Load model from .inp file '
                 'before attempting to generate and post entities')
         access_token = fc.get_access_token(client_id, client_secret, auth_url)
-        fc.delete_network(access_token)  # Remove once networks are identified
+        fc.delete_network(access_token, gateway_server)  # Remove once networks are identified
         for component in self.epanet_model:
-            self._post_components(access_token, component)
+            self._post_components(access_token, component, gateway_server)
 
     def populate_project_from_fiware(self,
+                                     gateway_server: str,
                                      client_id: Optional[str] = None,
                                      client_secret: Optional[str] = None,
                                      auth_url: Optional[str] = None):
         self.fiware_model = nlr.model_from_fiware(
-            client_id, client_secret, auth_url)
+            client_id, client_secret, auth_url, gateway_server)
         # Provide some times (need to update)
         self.fiware_model['Times'] = epr.Times(
             Duration=86400,
