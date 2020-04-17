@@ -7,13 +7,14 @@ GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
 AUTH_URL = 'https://data-hub.eglobalmark.com/auth/realms/datahub/protocol/openid-connect/token'
 
 
-def get_access_token(client_id: str, client_secret: str) -> str:
-    if not client_id or not client_secret:
+def get_access_token(
+        client_id: str, client_secret: str, auth_url: str) -> str:
+    if not client_id or not client_secret or not auth_url:
         return None
     data_post = {'grant_type': 'client_credentials'}
     try:
         response = requests.post(
-            AUTH_URL,
+            auth_url,
             auth=(client_id, client_secret),
             data=data_post
             )

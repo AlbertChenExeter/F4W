@@ -1,7 +1,6 @@
 import epanet.toolkit as en
 from typing import Optional
 from enum import Enum
-import json
 
 import epanet_project_reader as epr
 import epanet_project_writer as epw
@@ -315,18 +314,25 @@ class EPAnetModel:
             if len(data_all_components) > 0:
                 fc.create_entities(access_token, data_all_components)
 
-    def post_network_model(self, client_id: str, client_secret: str):
+    def post_network_model(self,
+                           client_id: Optional[str] = None,
+                           client_secret: Optional[str] = None,
+                           auth_url: Optional[str] = None):
         if self.epanet_model is None:
             raise RuntimeError(
                 'Error: No model available to post. Load model from .inp file '
                 'before attempting to generate and post entities')
-        access_token = fc.get_access_token(client_id, client_secret)
+        access_token = fc.get_access_token(client_id, client_secret, auth_url)
         fc.delete_network(access_token)  # Remove once networks are identified
         for component in self.epanet_model:
             self._post_components(access_token, component)
 
-    def populate_project_from_fiware(self, client_id: str, client_secret: str):
-        self.fiware_model = nlr.model_from_fiware(client_id, client_secret)
+    def populate_project_from_fiware(self,
+                                     client_id: Optional[str] = None,
+                                     client_secret: Optional[str] = None,
+                                     auth_url: Optional[str] = None):
+        self.fiware_model = nlr.model_from_fiware(
+            client_id, client_secret, auth_url)
         # Provide some times (need to update)
         self.fiware_model['Times'] = epr.Times(
             Duration=86400,

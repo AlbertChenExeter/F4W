@@ -320,10 +320,11 @@ def options_from_pipe(pipe_ngsi_ld: dict) -> epr.Options:
     )
 
 
-def model_from_fiware(client_id: str, client_secret: str) -> dict:
+def model_from_fiware(
+        client_id: str, client_secret: str, auth_url: str) -> dict:
     print('Reading network data from FIWARE')
 
-    access_token = fc.get_access_token(client_id, client_secret)
+    access_token = fc.get_access_token(client_id, client_secret, auth_url)
     model = epr.empty_model_dict()
 
     # Get patterns
