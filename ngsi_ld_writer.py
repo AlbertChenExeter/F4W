@@ -194,7 +194,7 @@ def json_ld_pattern(data: dict, options: Options, network_name: str) -> json:
             'https://schema.lab.fiware.org/ld/context'
         ]
     }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
 def json_ld_curve(data: dict, options: Options, network_name: str) -> json:
@@ -241,7 +241,7 @@ def json_ld_curve(data: dict, options: Options, network_name: str) -> json:
             'https://schema.lab.fiware.org/ld/context'
         ]
     }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
 def json_ld_reservoir(data: dict, options: Options, network_name: str) -> json:
@@ -294,7 +294,7 @@ def json_ld_reservoir(data: dict, options: Options, network_name: str) -> json:
                     network_name, data['SourcePatternName'])
             }
         }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
 def json_ld_junction(data: dict, options: Options, network_name: str) -> json:
@@ -367,7 +367,7 @@ def json_ld_junction(data: dict, options: Options, network_name: str) -> json:
                     network_name, data['SourcePatternName'])
             }
         }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
 def json_ld_tank(data: dict, options: Options, network_name: str) -> json:
@@ -471,7 +471,7 @@ def json_ld_tank(data: dict, options: Options, network_name: str) -> json:
                     network_name, data['SourcePatternName'])
             }
         }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
 def json_ld_pipe(data: dict, options: Options, network_name: str) -> json:
@@ -548,7 +548,7 @@ def json_ld_pipe(data: dict, options: Options, network_name: str) -> json:
             'https://schema.lab.fiware.org/ld/context'
         ]
     }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
 def json_ld_pump(data: dict, options: Options, network_name: str) -> json:
@@ -618,7 +618,7 @@ def json_ld_pump(data: dict, options: Options, network_name: str) -> json:
             'object': 'urn:ngsi-ld:Pattern:{}:{}'.format(
                 network_name, data['EPatternName'])
         }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
 def json_ld_valve(data: dict, options: Options, network_name: str) -> json:
@@ -683,4 +683,4 @@ def json_ld_valve(data: dict, options: Options, network_name: str) -> json:
             'object': 'urn:ngsi-ld:Curve:{}:{}'.format(
                 network_name, setting_value)
         }
-    return json.dumps(data_model_dict)
+    return data_model_dict

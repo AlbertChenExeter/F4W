@@ -20,28 +20,26 @@ def get_access_token(client_id: str, client_secret: str) -> str:
         raise RuntimeError('HTTP error occurred: {}'.format(http_err))
     except Exception as err:
         raise RuntimeError('Other error occurred: {}'.format(err))
-    else:
-        return response.json()['access_token']
+    return response.json()['access_token']
 
 
-def create_entity(access_token: str, data: str, replace_existing: bool):
-    if replace_existing:
-        # Delete entity if already exists
-        delete_entity(access_token, json.loads(data)['id'])
-    url = '{}/ngsi-ld/v1/entities'.format(GATEWAY_SERVER)
+def create_entities(access_token: str, data: list):
     headers = {
         'Content-Type': 'application/json',
         'Accept': 'application/ld+json',
         'Authorization': 'Bearer {}'.format(access_token)
         }
+    session = requests.Session()
+    session.headers.update(headers)
+    for entity_data in data:
+        create_entity(session, entity_data)
+
+
+def create_entity(
+        session: requests.sessions.Session, entity_data: dict):
+    url = '{}/ngsi-ld/v1/entities'.format(GATEWAY_SERVER)
     try:
-        response = requests.request(
-            'POST',
-            url,
-            headers=headers,
-            data=data
-            )
-        response.raise_for_status()
+        session.post(url, json=entity_data)
     except HTTPError as http_err:
         if 'Conflict for url' in str(http_err):
             pass
@@ -49,34 +47,23 @@ def create_entity(access_token: str, data: str, replace_existing: bool):
             raise RuntimeError('HTTP error occurred: {}'.format(http_err))
     except Exception as err:
         raise RuntimeError('Other error occurred: {}'.format(err))
-    else:
-        print('{} created'.format(json.loads(data)['id']))
-        # print('using ', data)
+#     print('Entity created')
+#     print('using ', entity_data)
+    return
 
 
-def delete_entity(access_token: str, entity_id: str):
+def delete_entity(session: requests.sessions.Session, entity_id: str):
     url = '{}/ngsi-ld/v1/entities/{}/'.format(GATEWAY_SERVER, entity_id)
-    headers = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/ld+json',
-        'Authorization': 'Bearer {}'.format(access_token)
-        }
     try:
-        response = requests.request(
-            'DELETE',
-            url,
-            headers=headers
-            )
-        response.raise_for_status()
+        session.delete(url)
     except HTTPError as http_err:
-        # print('HTTP error occurred: {}'.format(http_err))
+        print('HTTP error occurred: {}'.format(http_err))
         return
     except Exception as err:
         print('Other error occurred deleting {}: {}'.format(entity_id, err))
         return
-    else:
-        # print('{} deleted'.format(entity_id))
-        return
+    # print('{} deleted'.format(entity_id))
+    return
 
 
 def delete_network(access_token: str):
@@ -88,9 +75,16 @@ def delete_network(access_token: str):
 
 def delete_entities(access_token: str, entity_type: str):
     entities = retrieve_entities(access_token, entity_type)
+    headers = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/ld+json',
+        'Authorization': 'Bearer {}'.format(access_token)
+        }
+    session = requests.Session()
+    session.headers.update(headers)
     for entity in entities:
         entity_id = entity['id']
-        delete_entity(access_token, entity_id)
+        delete_entity(session, entity_id)
 
 
 def retrieve_entity(access_token: str, entity_id: str) -> list:
@@ -102,8 +96,7 @@ def retrieve_entity(access_token: str, entity_id: str) -> list:
                 'Accept': 'application/ld+json',
                 'Content-Type': 'application/ld+json',
                 'Authorization': 'Bearer {}'.format(access_token),
-            },
-            # params={'options': "keyValues"}
+            }
         )
         response.raise_for_status()
     except HTTPError as http_err:
@@ -112,7 +105,7 @@ def retrieve_entity(access_token: str, entity_id: str) -> list:
     except Exception as err:
         print('Other error occurred: {}'.format(err))
         return None
-    print('{} retrieved'.format(entity_id))
+    # print('{} retrieved'.format(entity_id))
     return response.json()
 
 
@@ -139,5 +132,5 @@ def retrieve_entities(access_token: str, entity_type: str) -> list:
     except Exception as err:
         print('Other error occurred: {}'.format(err))
         return None
-    print('{}s retrieved'.format(entity_type))
+    # print('{}s retrieved'.format(entity_type))
     return response.json()

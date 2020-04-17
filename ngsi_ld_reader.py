@@ -321,7 +321,7 @@ def options_from_pipe(pipe_ngsi_ld: dict) -> epr.Options:
 
 
 def model_from_fiware(client_id: str, client_secret: str) -> dict:
-    print('\n\nReading network data from FIWARE')
+    print('Reading network data from FIWARE')
 
     access_token = fc.get_access_token(client_id, client_secret)
     model = epr.empty_model_dict()

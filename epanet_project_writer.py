@@ -6,6 +6,7 @@ import epanet_project_reader as epr
 
 
 def populate_project(model_dict: dict, rpt_file: str):
+    print('Populating EPANET project from Python dictionary')
     units_type = int(model_dict['Options'].FlowUnits)
     head_loss_type = int(model_dict['Options'].HeadLossFormula)
     proj = en.createproject()

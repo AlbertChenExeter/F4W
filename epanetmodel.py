@@ -1,6 +1,7 @@
 import epanet.toolkit as en
 from typing import Optional
 from enum import Enum
+import json
 
 import epanet_project_reader as epr
 import epanet_project_writer as epw
@@ -301,17 +302,18 @@ class EPAnetModel:
         }
         method_name = method_names.get(component_type)
         if method_name:
-            print('\nPosting {}s'.format(component_type))
+            print('Posting {}s'.format(component_type))
             method = getattr(nlw, method_name)
             options = self.epanet_model['Options']
             network_name = self.name
+            data_all_components = []
             for index in self.epanet_model[component_type]:
                 data = self.epanet_model[component_type][index]
-                data_json = method(data, options, network_name)
-                # print('\ndata_json = \n{}'.format(data_json))
-                if data_json:
-                    fc.create_entity(access_token, data_json,
-                                     replace_existing=True)
+                data_model_dict = method(data, options, network_name)
+                if data_model_dict:
+                    data_all_components.append(data_model_dict)
+            if len(data_all_components) > 0:
+                fc.create_entities(access_token, data_all_components)
 
     def post_network_model(self, client_id: str, client_secret: str):
         if self.epanet_model is None:
@@ -322,11 +324,6 @@ class EPAnetModel:
         fc.delete_network(access_token)  # Remove once networks are identified
         for component in self.epanet_model:
             self._post_components(access_token, component)
-
-    # def _get_network_model(self, client_id: str, client_secret: str):
-    #     self.fiware_model = nlr.model_from_fiware(client_id, client_secret)
-
-    #     print('self.fiware_model = \n', self.fiware_model)
 
     def populate_project_from_fiware(self, client_id: str, client_secret: str):
         self.fiware_model = nlr.model_from_fiware(client_id, client_secret)
