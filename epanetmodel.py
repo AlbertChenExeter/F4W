@@ -346,3 +346,10 @@ class EPAnetModel:
 
         self.fiware_model_proj = epw.populate_project(
             self.fiware_model, self.rpt_file)
+
+    def simulate_from_generated_model_from_fiware(self) -> OutputsDynamic:
+        if self.fiware_model_proj is None:
+            raise RuntimeError(
+                'Error: No model loaded. Use populate_project_from_fiware() '
+                'before attempting simulation')
+        self.fiware_model_proj_result = simulate_df(self.fiware_model_proj)

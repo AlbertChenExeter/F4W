@@ -60,6 +60,9 @@ def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
         # 5c. Retrieve entities and populate EPANET project
         model.populate_project_from_fiware(client_id, client_secret)
 
+        # 5d. Run simulation
+        model.simulate_from_generated_model_from_fiware()
+
 
 if __name__ == "__main__":
     main()
