@@ -1,6 +1,6 @@
 import requests
 from requests.exceptions import HTTPError
-import json
+from typing import Union
 
 
 GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
@@ -8,6 +8,8 @@ AUTH_URL = 'https://data-hub.eglobalmark.com/auth/realms/datahub/protocol/openid
 
 
 def get_access_token(client_id: str, client_secret: str) -> str:
+    if not client_id or not client_secret:
+        return None
     data_post = {'grant_type': 'client_credentials'}
     try:
         response = requests.post(
@@ -23,14 +25,21 @@ def get_access_token(client_id: str, client_secret: str) -> str:
     return response.json()['access_token']
 
 
-def create_entities(access_token: str, data: list):
+def initialise_session(
+        access_token: Union[str, None]) -> requests.sessions.Session:
     headers = {
         'Content-Type': 'application/json',
-        'Accept': 'application/ld+json',
-        'Authorization': 'Bearer {}'.format(access_token)
+        'Accept': 'application/ld+json'
         }
+    if access_token:
+        headers['Authorization'] = 'Bearer {}'.format(access_token)
     session = requests.Session()
     session.headers.update(headers)
+    return session
+
+
+def create_entities(access_token: str, data: list):
+    session = initialise_session(access_token)
     for entity_data in data:
         create_entity(session, entity_data)
 
@@ -75,29 +84,17 @@ def delete_network(access_token: str):
 
 def delete_entities(access_token: str, entity_type: str):
     entities = retrieve_entities(access_token, entity_type)
-    headers = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/ld+json',
-        'Authorization': 'Bearer {}'.format(access_token)
-        }
-    session = requests.Session()
-    session.headers.update(headers)
+    session = initialise_session(access_token)
     for entity in entities:
         entity_id = entity['id']
         delete_entity(session, entity_id)
 
 
 def retrieve_entity(access_token: str, entity_id: str) -> list:
+    session = initialise_session(access_token)
     url = '{}/ngsi-ld/v1/entities/{}'.format(GATEWAY_SERVER, entity_id)
     try:
-        response = requests.get(
-            url,
-            headers={
-                'Accept': 'application/ld+json',
-                'Content-Type': 'application/ld+json',
-                'Authorization': 'Bearer {}'.format(access_token),
-            }
-        )
+        response = session.get(url)
         response.raise_for_status()
     except HTTPError as http_err:
         print('HTTP error occurred: {}'.format(http_err))
@@ -110,20 +107,13 @@ def retrieve_entity(access_token: str, entity_id: str) -> list:
 
 
 def retrieve_entities(access_token: str, entity_type: str) -> list:
-    # url = '{}/ngsi-ld/v1/entities/?type=Beekeeper'.format(GATEWAY_SERVER)
+    session = initialise_session(access_token)
     url = '{}/ngsi-ld/v1/entities'.format(GATEWAY_SERVER)
     try:
-        response = requests.request(
-            'GET',
+        response = session.get(
+            # 'GET',
             url,
-            headers={
-                'Accept': 'application/ld+json',
-                'Content-Type': 'application/ld+json',
-                'Authorization': 'Bearer {}'.format(access_token)
-            },
-            params={
-                'type': entity_type,
-            }
+            params={'type': entity_type}
         )
         response.raise_for_status()
     except HTTPError as http_err:
