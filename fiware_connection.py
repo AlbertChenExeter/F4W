@@ -4,7 +4,6 @@ from typing import Union
 
 
 GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
-AUTH_URL = 'https://data-hub.eglobalmark.com/auth/realms/datahub/protocol/openid-connect/token'
 
 
 def get_access_token(
