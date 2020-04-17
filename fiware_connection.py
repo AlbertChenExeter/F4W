@@ -66,11 +66,9 @@ def delete_entity(session: requests.sessions.Session, entity_id: str,
     try:
         session.delete(url)
     except HTTPError as http_err:
-        print('HTTP error occurred: {}'.format(http_err))
-        return
+        raise RuntimeError('HTTP error occurred: {}'.format(http_err))
     except Exception as err:
-        print('Other error occurred deleting {}: {}'.format(entity_id, err))
-        return
+        raise RuntimeError('Other error occurred deleting {}: {}'.format(entity_id, err))
     # print('{} deleted'.format(entity_id))
     return
 
@@ -99,11 +97,9 @@ def retrieve_entity(access_token: Union[str, None], entity_id: str,
         response = session.get(url)
         response.raise_for_status()
     except HTTPError as http_err:
-        print('HTTP error occurred: {}'.format(http_err))
-        return None
+        raise RuntimeError('HTTP error occurred: {}'.format(http_err))
     except Exception as err:
-        print('Other error occurred: {}'.format(err))
-        return None
+        raise RuntimeError('Other error occurred: {}'.format(err))
     # print('{} retrieved'.format(entity_id))
     return response.json()
 
@@ -114,16 +110,13 @@ def retrieve_entities(access_token: Union[str, None],
     url = '{}/ngsi-ld/v1/entities'.format(gateway_server)
     try:
         response = session.get(
-            # 'GET',
             url,
             params={'type': entity_type}
         )
         response.raise_for_status()
     except HTTPError as http_err:
-        print('HTTP error occurred: {}'.format(http_err))
-        return None
+        raise RuntimeError('HTTP error occurred: {}'.format(http_err))
     except Exception as err:
-        print('Other error occurred: {}'.format(err))
-        return None
+        raise RuntimeError('Other error occurred: {}'.format(err))
     # print('{}s retrieved'.format(entity_type))
     return response.json()
