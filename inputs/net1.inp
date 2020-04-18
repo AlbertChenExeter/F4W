@@ -134,7 +134,7 @@ wall reactions are included.
  DEMANDDEFICIT         YES
 
 [OPTIONS]
- Units              	GPM
+ Units              	CMD
  Headloss           	H-W
  Specific Gravity   	1.0
  Viscosity          	1.0

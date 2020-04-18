@@ -2,7 +2,6 @@ from typing import NamedTuple, Union
 import json
 import numpy as np
 
-from epanet_project_writer import level
 from epanet_project_reader import Options, NODE_TYPES
 
 
@@ -377,11 +376,6 @@ def json_ld_tank(data: dict, options: Options, network_name: str) -> json:
     conversion_factors = get_unit_conversion_factors(flow_units)
     entity_id = 'urn:ngsi-ld:Tank:{}:{}'.format(network_name, data['Name'])
     index_volume_curve = data['VolumeCurveIndex']
-    init_level = level(
-        diameter=data['Diameter'],
-        volume=data['InitVolume'],
-        volume_curve=index_volume_curve
-    )
     data_model_dict = {
         'id': entity_id,
         'type': 'Tank',
@@ -400,7 +394,7 @@ def json_ld_tank(data: dict, options: Options, network_name: str) -> json:
         },
         'initLevel': {
             'type': 'Property',
-            'value': init_level * conversion_factors.Head,
+            'value': data['InitLevel'] * conversion_factors.Head,
             'unitCode': STANDARD_UNITS['Head']
         },
         "minLevel": {
@@ -474,6 +468,8 @@ def json_ld_tank(data: dict, options: Options, network_name: str) -> json:
                     network_name, data['SourcePatternName'])
             }
         }
+    # print('\nTank data dict (original) =', data)
+    # print('Tank ngsi-ld data model (posted) =', data_model_dict)
     return data_model_dict
 
 

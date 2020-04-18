@@ -242,6 +242,7 @@ def tank_dict(tank_ngsi_ld: dict) -> dict:
         'SourcePatternName': object_name_if_exists(
             tank_ngsi_ld, 'SourcePatternName', 'sourceCategory'),
         'SourceType': source_type_from_entity(tank_ngsi_ld),
+        'InitLevel': tank_ngsi_ld['initLevel']['value'],
         'InitVolume': init_volume(tank_ngsi_ld),
         # 'MaxVolume': None,
         'MinLevel': tank_ngsi_ld['minLevel']['value'],
@@ -380,6 +381,8 @@ def model_from_fiware(client_id: str, client_secret: str,
     for tank in tanks:
         node_count += 1
         model['Tank'][node_count] = tank_dict(tank)
+        # print('Tank ngsi-ld data model (retrieved) =', tank)
+        # print('\nTank data dict (generated) =', model['Tank'][node_count])
     junctions = fc.retrieve_entities(access_token, 'Junction', gateway_server)
     for junction in junctions:
         node_count += 1

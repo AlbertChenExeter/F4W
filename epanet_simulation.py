@@ -194,6 +194,9 @@ def simulate_df(epanet_proj) -> OutputsDynamic:
 
     profile_time = time.time()
 
+    # Generate inp file for comparison
+    en.saveinpfile(ph=epanet_proj, filename='outputs/epanet_proj.inp')
+
     # Initialise hydraulic simulation and storage
     [epanet_proj, count, hydraulic_node_dict,
      hydraulic_link_dict, simulation_ranges] = initialise_hyd_simulation(

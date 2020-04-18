@@ -346,6 +346,7 @@ def get_node_tank_data(
         'SourcePattern': common_data.SourcePattern,
         'SourcePatternName': common_data.SourcePatternName,
         'SourceType': common_data.SourceType,
+        'InitLevel': en.getnodevalue(epanet_proj, index, en.TANKLEVEL),
         'InitVolume': en.getnodevalue(epanet_proj, index, en.INITVOLUME),
         'MaxVolume': en.getnodevalue(epanet_proj, index, en.MAXVOLUME),
         'MinLevel': en.getnodevalue(epanet_proj, index, en.MINLEVEL),

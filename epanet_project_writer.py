@@ -247,14 +247,6 @@ def make_array(values):
     return dbl_arr
 
 
-def level(diameter: float, volume: float,
-          volume_curve: Optional[np.array]):
-    # Need to update to use volume curve if provided
-    radius = diameter / 2
-    area = math.pi * radius**2
-    return volume / area
-
-
 def add_pipe_data(generated_proj, pipe_data: dict):
     en.setlinkvalue(
         ph=generated_proj,
@@ -405,26 +397,32 @@ def add_reservoir_data(generated_proj, reservoir_data: dict,
 
 def add_tank_data(generated_proj, tank_data: dict,
                   curves: dict):
+    # print('Setting tank elevation to', tank_data['Elevation'])
     if tank_data['VolumeCurveName']:
         volume_curve_id = tank_data['VolumeCurveName']
     else:
         volume_curve_id = ''
-    init_level = level(
-        diameter=tank_data['Diameter'],
-        volume=tank_data['InitVolume'],
-        volume_curve=volume_curve_id
-    )
     en.settankdata(
         ph=generated_proj,
         index=tank_data['IndexNew'],
         elev=tank_data['Elevation'],
-        initlvl=init_level,
+        initlvl=tank_data['InitLevel'],
         minlvl=tank_data['MinLevel'],
         maxlvl=tank_data['MaxLevel'],
         diam=tank_data['Diameter'],
         minvol=tank_data['MinVolume'],
         volcurve=volume_curve_id
     )
+    # print('Elevation set to', en.getnodevalue(generated_proj, tank_data['IndexNew'], en.ELEVATION))
+    # EPANET source code does not deal with elevation correctly in settankdata,
+    # so set again with setnodevalue.
+    en.setnodevalue(
+        ph=generated_proj,
+        index=tank_data['IndexNew'],
+        property=en.ELEVATION,
+        value=tank_data['Elevation']
+    )
+    # print('Elevation set to', en.getnodevalue(generated_proj, tank_data['IndexNew'], en.ELEVATION))
     generated_proj = _set_source(generated_proj, tank_data, curves)
     return generated_proj
 
