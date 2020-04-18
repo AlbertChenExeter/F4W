@@ -128,6 +128,11 @@ def curve_dict(curve_ngsi_ld: dict) -> dict:
 def pipe_dict(pipe_ngsi_ld: dict) -> dict:
     start_node_id = pipe_ngsi_ld['startsAt']['object']
     end_node_id = pipe_ngsi_ld['endsAt']['object']
+    try:
+        length = pipe_ngsi_ld['length']['value']
+    except KeyError:
+        length = pipe_ngsi_ld[
+            'https://uri.fiware.org/ns/data-models#length']['value']
     return {
         # 'IndexNew': None,
         'Name': name_from_id(pipe_ngsi_ld['id']),
@@ -140,7 +145,7 @@ def pipe_dict(pipe_ngsi_ld: dict) -> dict:
         'InitStatus': link_status_from_entity(pipe_ngsi_ld),
         'KBulk': pipe_ngsi_ld['bulkCoeff']['value'],
         'KWall': pipe_ngsi_ld['wallCoeff']['value'],
-        'Length': pipe_ngsi_ld['length']['value'],
+        'Length': length,
         'Diameter': pipe_ngsi_ld['diameter']['value'],
         'Roughness': pipe_ngsi_ld['roughness']['value'],
         'MinorLossCoeff': pipe_ngsi_ld['minorLoss']['value'],
@@ -151,6 +156,11 @@ def pipe_dict(pipe_ngsi_ld: dict) -> dict:
 def pump_dict(pump_ngsi_ld: dict) -> dict:
     start_node_id = pump_ngsi_ld['startsAt']['object']
     end_node_id = pump_ngsi_ld['endsAt']['object']
+    try:
+        speed = pump_ngsi_ld['speed']['value']
+    except KeyError:
+        speed = pump_ngsi_ld[
+            'https://uri.fiware.org/ns/data-models#speed']['value']
     return {
         # 'IndexNew': None,
         'Name': name_from_id(pump_ngsi_ld['id']),
@@ -163,7 +173,7 @@ def pump_dict(pump_ngsi_ld: dict) -> dict:
         'InitStatus': link_status_from_entity(pump_ngsi_ld),
         # 'KBulk': None,
         # 'KWall': None,
-        'InitSetting': pump_ngsi_ld['speed']['value'],
+        'InitSetting': speed,
         # 'Pattern': None,   # Don't pattern index before paterns created
         'PatternName': object_name_if_exists(pump_ngsi_ld, 'pumpPattern'),
         'PowerRating': value_if_exists(pump_ngsi_ld, 'power'),
