@@ -3,6 +3,9 @@ from requests.exceptions import HTTPError
 from typing import Union
 
 
+MAX_RETRIES = 20
+
+
 def get_access_token(
         client_id: str, client_secret: str, auth_url: str) -> str:
     if not client_id or not client_secret or not auth_url:
@@ -32,6 +35,9 @@ def initialise_session(
         headers['Authorization'] = 'Bearer {}'.format(access_token)
     session = requests.Session()
     session.headers.update(headers)
+    adapter = requests.adapters.HTTPAdapter(max_retries=MAX_RETRIES)
+    session.mount('https://', adapter)
+    session.mount('http://', adapter)
     return session
 
 
