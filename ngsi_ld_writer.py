@@ -255,7 +255,8 @@ def json_ld_reservoir(data: dict, options: Options, network_name: str) -> json:
             'type': 'GeoProperty',
             'value': {
                 'type': 'Point',
-                'coordinates': data['Position'],
+                # 'coordinates': data['Position'],
+                'coordinates': [0, 0],
             }
         },
         'reservoirHead': {
@@ -308,7 +309,8 @@ def json_ld_junction(data: dict, options: Options, network_name: str) -> json:
             'type': 'GeoProperty',
             'value': {
                 'type': 'Point',
-                'coordinates': data['Position'],
+                # 'coordinates': data['Position'],
+                'coordinates': [0, 0],
             }
         },
         'elevation': {
@@ -387,7 +389,8 @@ def json_ld_tank(data: dict, options: Options, network_name: str) -> json:
             'type': 'GeoProperty',
             'value': {
                 'type': 'Point',
-                'coordinates': data['Position'],
+                # 'coordinates': data['Position'],
+                'coordinates': [0, 0],
             }
         },
         'elevation': {
