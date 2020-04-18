@@ -291,20 +291,8 @@ def add_valve_data(generated_proj, valve_data: dict):
     en.setlinkvalue(
         ph=generated_proj,
         index=valve_data['IndexNew'],
-        property=en.LENGTH,
-        value=valve_data['Length']
-    )
-    en.setlinkvalue(
-        ph=generated_proj,
-        index=valve_data['IndexNew'],
         property=en.DIAMETER,
         value=valve_data['Diameter']
-    )
-    en.setlinkvalue(
-        ph=generated_proj,
-        index=valve_data['IndexNew'],
-        property=en.ROUGHNESS,
-        value=valve_data['Roughness']
     )
     if valve_data['MinorLossCoeff'] != 0:
         en.setlinkvalue(
