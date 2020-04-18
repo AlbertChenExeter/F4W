@@ -142,7 +142,6 @@ def _generate_curves(proj, component_type: str, model_dict: dict):
 
 
 def _generate_patterns(proj, component_type: str, model_dict: dict):
-    print('Generating patterns')
     for index in model_dict[component_type]:
         data = model_dict[component_type][index]
         en.addpattern(ph=proj, id=data['Name'])
@@ -154,7 +153,6 @@ def _generate_patterns(proj, component_type: str, model_dict: dict):
             values=make_array(data['Values']),
             len=data['Length']
         )
-        print('Generated pattern with ID {}, new index {}'.format(data['Name'], index_new))
     return proj, model_dict
 
 
@@ -384,7 +382,6 @@ def add_pump_data(generated_proj, pump_data: dict,
 
 def add_junction_data(generated_proj, junction_data: dict,
                       patterns: dict):
-    print('Adding data for following junction:\n{}'.format(junction_data))
     if junction_data['DemandPatternName']:
         pattern_id = junction_data['DemandPatternName']
         # index_demand_pattern_new = en.getpatternindex(

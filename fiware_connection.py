@@ -1,12 +1,6 @@
 import requests
 from requests.exceptions import HTTPError
 from typing import Union
-import time
-import json
-
-
-MAX_RETRIES = 20
-# APIC_LINK = 'https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/apic/jsonld-contexts/apic-compound.jsonld'
 
 
 def get_access_token(
@@ -32,16 +26,12 @@ def initialise_session(
         access_token: Union[str, None]) -> requests.sessions.Session:
     headers = {
         'Content-Type': 'application/ld+json',
-        'Accept': 'application/ld+json',
-        # 'Link': '<{}>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"'.format(APIC_LINK),
+        'Accept': 'application/ld+json'
         }
     if access_token:
         headers['Authorization'] = 'Bearer {}'.format(access_token)
     session = requests.Session()
     session.headers.update(headers)
-    adapter = requests.adapters.HTTPAdapter(max_retries=MAX_RETRIES)
-    session.mount('https://', adapter)
-    session.mount('http://', adapter)
     return session
 
 
@@ -66,13 +56,8 @@ def create_entity(session: requests.sessions.Session,
             raise RuntimeError('HTTP error occurred: {}'.format(http_err))
     except Exception as err:
         raise RuntimeError('Other error occurred: {}'.format(err))
-    print('\nEntity {} created'.format(entity_data['id']))
-    print('using ', json.dumps(entity_data))
-
-    # Check entity can be retrieved
-    retrieved_entity = retrieve_entity(
-        None, entity_data['id'], gateway_server)
-    print('retrieved_entity =', retrieved_entity)
+    # print('\nEntity created')
+    # print('using ', json.dumps(entity_data))
     return
 
 
@@ -125,33 +110,16 @@ def retrieve_entities(access_token: Union[str, None],
                       entity_type: str, gateway_server: str) -> list:
     session = initialise_session(access_token)
     url = '{}/ngsi-ld/v1/entities'.format(gateway_server)
-    batch_num = 0
-    batch_size = 10
-    retrieved_all = False
-    responses_json = []
-    while retrieved_all is False:
-        time.sleep(1)
-        entity_first = batch_num * batch_size + 1
-        entity_last = (batch_num + 1) * batch_size
-        try:
-            response = session.get(
-                url,
-                params={
-                    'type': entity_type,
-                    'offset': entity_first,
-                    'limit': entity_last
-                }
-            )
-            response.raise_for_status()
-        except HTTPError as http_err:
-            raise RuntimeError('HTTP error occurred: {}'.format(http_err))
-        except Exception as err:
-            raise RuntimeError('Other error occurred: {}'.format(err))
-        response_json = response.json()
-        responses_json += response_json
-        if len(response_json) == 0:
-            retrieved_all = True
-        batch_num += 1
-    print('\n{}s retrieved'.format(entity_type))
-    print('responses_json = ', responses_json)
-    return responses_json
+    try:
+        response = session.get(
+            url,
+            params={'type': entity_type}
+        )
+        response.raise_for_status()
+    except HTTPError as http_err:
+        raise RuntimeError('HTTP error occurred: {}'.format(http_err))
+    except Exception as err:
+        raise RuntimeError('Other error occurred: {}'.format(err))
+    # print('\n\n{}s retrieved'.format(entity_type))
+    # print('response.json() =', response.json())
+    return response.json()
