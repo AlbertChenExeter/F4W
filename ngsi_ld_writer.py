@@ -109,7 +109,7 @@ def metric(flow_units_int: int):
 
 
 def get_unit_conversion_factors(flow_units_int):
-    if flow_units_int < 1 | flow_units_int > 10:
+    if flow_units_int < 0 | flow_units_int > 9:
         raise ValueError(
             'Error: Invalid flow units')
     flow_conversions = {
