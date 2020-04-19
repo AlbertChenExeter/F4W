@@ -477,7 +477,7 @@ def json_ld_pipe(data: dict, options: Options, network_name: str) -> json:
     flow_units = options.FlowUnits
     conversion_factors = get_unit_conversion_factors(flow_units)
     headloss_type = options.HeadLossFormula
-    if headloss_type == 2:
+    if headloss_type == 1:
         roughness_conversion = conversion_factors.RoughnessCoeffDW
         roughness_units = STANDARD_UNITS['RoughnessCoeffDW']
     else:

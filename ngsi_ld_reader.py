@@ -284,10 +284,10 @@ def junction_dict(junction_ngsi_ld: dict) -> dict:
 def headloss_type_from_pipe(pipe_ngsi_ld: dict) -> int:
     roughness_units = pipe_ngsi_ld['roughness']['unitCode']
     if roughness_units == 'MMT':
-        return 2    # EN_DW (Darcy-Weisbach)
+        return 1    # EN_DW (Darcy-Weisbach)
     else:
-        # Could be 1 (EN_HW) or 3 (EN_CM), but can't distinguish
-        return 1    # EN_HW (Hazen-Williams)
+        # Could be 0 (EN_HW) or 2 (EN_CM), but can't distinguish
+        return 0    # EN_HW (Hazen-Williams)
 
 
 def wall_order_from_pipe(pipe_ngsi_ld: dict) -> int:
