@@ -103,7 +103,7 @@ STANDARD_UNITS = {
 
 
 def metric(flow_units_int: int):
-    if flow_units_int >= 6:
+    if flow_units_int >= 5:
         return True
     return False
 
