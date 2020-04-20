@@ -413,14 +413,25 @@ def add_tank_data(generated_proj, tank_data: dict,
         minvol=tank_data['MinVolume'],
         volcurve=volume_curve_id
     )
-    # print('Elevation set to', en.getnodevalue(generated_proj, tank_data['IndexNew'], en.ELEVATION))
-    # EPANET source code does not deal with elevation correctly in settankdata,
+    # EPANET source code does not deal with elevation and levels correctly in settankdata,
     # so set again with setnodevalue.
     en.setnodevalue(
         ph=generated_proj,
         index=tank_data['IndexNew'],
         property=en.ELEVATION,
         value=tank_data['Elevation']
+    )
+    en.setnodevalue(
+        ph=generated_proj,
+        index=tank_data['IndexNew'],
+        property=en.MINLEVEL,
+        value=tank_data['MinLevel']
+    )
+    en.setnodevalue(
+        ph=generated_proj,
+        index=tank_data['IndexNew'],
+        property=en.MAXLEVEL,
+        value=tank_data['MaxLevel']
     )
     # print('Elevation set to', en.getnodevalue(generated_proj, tank_data['IndexNew'], en.ELEVATION))
     generated_proj = _set_source(generated_proj, tank_data, curves)
