@@ -46,8 +46,7 @@ def _set_times(proj, component_type: str, model_dict: dict):
     en.settimeparam(proj, en.DURATION, time_data['Duration'])
     en.settimeparam(proj, en.HYDSTEP, time_data['HydraulicStep'])
     en.settimeparam(proj, en.QUALSTEP, time_data['QualityStep'])
-    en.settimeparam(proj, en.PATTERNSTEP, time_data['PatternStep'])
-    en.settimeparam(proj, en.PATTERNSTART, time_data['PatternStep'])
+    en.settimeparam(proj, en.PATTERNSTART, time_data['PatternStart'])
     en.settimeparam(proj, en.REPORTSTEP, time_data['ReportStep'])
     en.settimeparam(proj, en.REPORTSTART, time_data['ReportStart'])
     en.settimeparam(proj, en.RULESTEP, time_data['RuleStep'])
@@ -150,6 +149,7 @@ def _generate_patterns(proj, component_type: str, model_dict: dict):
             values=make_array(data['Values']),
             len=data['Length']
         )
+        en.settimeparam(proj, en.PATTERNSTEP, data['PatternStep'])
     return proj, model_dict
 
 

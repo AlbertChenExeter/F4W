@@ -189,6 +189,11 @@ def json_ld_pattern(data: dict, options: dict, network_name: str) -> json:
             'value': data['Values'],
             'unitCode': 'C62'   # C62 = no unit
             },
+        'timeStep': {
+            'type': 'Property',
+            'value': data['PatternStep'],
+            'unitCode': 'SEC'
+        },
         '@context': [
             'https://schema.lab.fiware.org/ld/context'
         ]

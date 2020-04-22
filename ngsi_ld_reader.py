@@ -100,7 +100,8 @@ def pattern_dict(pattern_ngsi_ld: dict) -> dict:
     return {
         'Name': name_from_id(pattern_ngsi_ld['id']),
         'Length': len(values),
-        'Values': values
+        'Values': values,
+        'PatternStep': pattern_ngsi_ld['timeStep']['value']
     }
 
 
@@ -390,5 +391,4 @@ def model_from_fiware(client_id: str, client_secret: str,
 
     # Determine options from units etc.
     model['Options'] = options_from_pipe(pipes[0])
-
     return model

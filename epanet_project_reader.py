@@ -82,11 +82,14 @@ def empty_model_dict():
 
 
 def get_times(epanet_proj) -> dict:
+    pattern_start = en.gettimeparam(epanet_proj, en.PATTERNSTART)
+    if pattern_start != 0:
+        print("""WARNING: Pattern start time is non-zero."""
+              """This will be set to zero in FIWARE integration""")
     return {
         'Duration': en.gettimeparam(epanet_proj, en.DURATION),
         'HydraulicStep': en.gettimeparam(epanet_proj, en.HYDSTEP),
         'QualityStep': en.gettimeparam(epanet_proj, en.QUALSTEP),
-        'PatternStep': en.gettimeparam(epanet_proj, en.PATTERNSTEP),
         'PatternStart': en.gettimeparam(epanet_proj, en.PATTERNSTART),
         'ReportStep': en.gettimeparam(epanet_proj, en.REPORTSTEP),
         'ReportStart': en.gettimeparam(epanet_proj, en.REPORTSTART),
@@ -150,7 +153,8 @@ def get_pattern_data(epanet_proj, index: int) -> dict:
     return {
         'Name': en.getpatternid(epanet_proj, index),
         'Length': length,
-        'Values': values
+        'Values': values,
+        'PatternStep': en.gettimeparam(epanet_proj, en.PATTERNSTEP)
     }
 
 

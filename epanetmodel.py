@@ -342,7 +342,6 @@ class EPAnetModel:
             'Duration': 86400,
             'HydraulicStep': 3600,
             'QualityStep': 300,
-            'PatternStep': 7200,   # Need to get from FIWARE data
             'PatternStart': 0,
             'ReportStep': 3600,
             'ReportStart': 0,
