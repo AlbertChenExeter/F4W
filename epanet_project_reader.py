@@ -48,7 +48,9 @@ LinkCommonData = NamedTuple('LinkCommonData', [
     ('InitStatus', int),
     ('KBulk', float),
     ('KWall', float),
-    ('LinkType', int)
+    ('LinkType', int),
+    ('VerticesX', Union[int, List[float]]),
+    ('VerticesY', Union[int, List[float]]),
 ])
 
 
@@ -199,10 +201,21 @@ def get_control_data(epanet_proj, index: int) -> dict:
 #         Values=values
 #     )
 
+def _get_link_vertices(epanet_proj, link_index: int):
+    num_vertices = en.getvertexcount(epanet_proj, link_index)
+    if num_vertices == 0:
+        return [None, None]
+    x_coords = [en.getvertex(epanet_proj, link_index, vertex)[0]
+                for vertex in range(1, num_vertices + 1)]
+    y_coords = [en.getvertex(epanet_proj, link_index, vertex)[1]
+                for vertex in range(1, num_vertices + 1)]
+    return [x_coords, y_coords]
+
 
 def _get_link_common_data(
         epanet_proj, index: int) -> LinkCommonData:
     link_node_indices = en.getlinknodes(epanet_proj, index)
+    [vertices_x, vertices_y] = _get_link_vertices(epanet_proj, index)
     return LinkCommonData(
         IndexNew=None,
         Name=en.getlinkid(epanet_proj, index),
@@ -215,7 +228,9 @@ def _get_link_common_data(
         InitStatus=en.getlinkvalue(epanet_proj, index, en.INITSTATUS),
         KBulk=en.getlinkvalue(epanet_proj, index, en.KBULK),
         KWall=en.getlinkvalue(epanet_proj, index, en.KWALL),
-        LinkType=en.getlinktype(epanet_proj, index)
+        LinkType=en.getlinktype(epanet_proj, index),
+        VerticesX=vertices_x,
+        VerticesY=vertices_y
     )
 
 
@@ -339,7 +354,9 @@ def get_link_pipe_data(
         'Diameter': en.getlinkvalue(epanet_proj, index, en.DIAMETER),
         'Roughness': en.getlinkvalue(epanet_proj, index, en.ROUGHNESS),
         'MinorLossCoeff': en.getlinkvalue(epanet_proj, index, en.MINORLOSS),
-        'LinkType': common_data.LinkType
+        'LinkType': common_data.LinkType,
+        'VerticesX': common_data.VerticesX,
+        'VerticesY': common_data.VerticesY
     }
 
 
@@ -363,7 +380,9 @@ def get_link_valve_data(
         'Roughness': en.getlinkvalue(epanet_proj, index, en.ROUGHNESS),
         'MinorLossCoeff': en.getlinkvalue(epanet_proj, index, en.MINORLOSS),
         'InitSetting': en.getlinkvalue(epanet_proj, index, en.INITSETTING),
-        'LinkType': common_data.LinkType
+        'LinkType': common_data.LinkType,
+        'VerticesX': common_data.VerticesX,
+        'VerticesY': common_data.VerticesY
     }
 
 
@@ -413,5 +432,7 @@ def get_link_pump_data(
         'ECost': en.getlinkvalue(epanet_proj, index, en.PUMP_ECOST),
         'EPattern': e_pattern_index,
         'EPatternName': e_pattern_name,
-        'LinkType': common_data.LinkType
+        'LinkType': common_data.LinkType,
+        'VerticesX': common_data.VerticesX,
+        'VerticesY': common_data.VerticesY
     }
