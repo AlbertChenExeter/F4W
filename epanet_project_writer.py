@@ -1,14 +1,11 @@
-from typing import Optional
 import epanet.toolkit as en
-import numpy as np
-import math
 import epanet_project_reader as epr
 
 
 def populate_project(model_dict: dict, rpt_file: str):
     print('Populating EPANET project from Python dictionary')
-    units_type = int(model_dict['Options'].FlowUnits)
-    head_loss_type = int(model_dict['Options'].HeadLossFormula)
+    units_type = int(model_dict['Options']['FlowUnits'])
+    head_loss_type = int(model_dict['Options']['HeadLossFormula'])
     proj = en.createproject()
     en.init(ph=proj,
             rptFile=rpt_file, outFile='',
@@ -46,16 +43,16 @@ def _generate_components(proj, component_type: str, model_dict: dict):
 
 def _set_times(proj, component_type: str, model_dict: dict):
     time_data = model_dict[component_type]
-    en.settimeparam(proj, en.DURATION, time_data.Duration)
-    en.settimeparam(proj, en.HYDSTEP, time_data.HydraulicStep)
-    en.settimeparam(proj, en.QUALSTEP, time_data.QualityStep)
-    en.settimeparam(proj, en.PATTERNSTEP, time_data.PatternStep)
-    en.settimeparam(proj, en.PATTERNSTART, time_data.PatternStep)
-    en.settimeparam(proj, en.REPORTSTEP, time_data.ReportStep)
-    en.settimeparam(proj, en.REPORTSTART, time_data.ReportStart)
-    en.settimeparam(proj, en.RULESTEP, time_data.RuleStep)
-    en.settimeparam(proj, en.STATISTIC, time_data.Statistic)
-    en.settimeparam(proj, en.STARTTIME, time_data.StartTime)
+    en.settimeparam(proj, en.DURATION, time_data['Duration'])
+    en.settimeparam(proj, en.HYDSTEP, time_data['HydraulicStep'])
+    en.settimeparam(proj, en.QUALSTEP, time_data['QualityStep'])
+    en.settimeparam(proj, en.PATTERNSTEP, time_data['PatternStep'])
+    en.settimeparam(proj, en.PATTERNSTART, time_data['PatternStep'])
+    en.settimeparam(proj, en.REPORTSTEP, time_data['ReportStep'])
+    en.settimeparam(proj, en.REPORTSTART, time_data['ReportStart'])
+    en.settimeparam(proj, en.RULESTEP, time_data['RuleStep'])
+    en.settimeparam(proj, en.STATISTIC, time_data['Statistic'])
+    en.settimeparam(proj, en.STARTTIME, time_data['StartTime'])
     return proj, model_dict
 
 
@@ -64,63 +61,63 @@ def _set_options(proj, component_type: str, model_dict: dict):
     junctions = model_dict['Junction']
     tanks = model_dict['Tank']
     reservoirs = model_dict['Reservoir']
-    if options_data.Trials:
-        en.setoption(proj, en.TRIALS, options_data.Trials)
-    if options_data.Accuracy:
-        en.setoption(proj, en.ACCURACY, options_data.Accuracy)
-    if options_data.Tolerance:
-        en.setoption(proj, en.TOLERANCE, options_data.Tolerance)
-    if options_data.EmitterExponent:
-        en.setoption(proj, en.EMITEXPON, options_data.EmitterExponent)
-    if options_data.GlobalDemandMultiplier:
-        en.setoption(proj, en.DEMANDMULT, options_data.GlobalDemandMultiplier)
-    if options_data.HeadError:
-        en.setoption(proj, en.HEADERROR, options_data.HeadError)
-    if options_data.FlowChange:
-        en.setoption(proj, en.FLOWCHANGE, options_data.FlowChange)
-    if options_data.HeadLossFormula:
-        en.setoption(proj, en.HEADLOSSFORM, options_data.HeadLossFormula)
-    if options_data.GlobalEfficiency:
-        en.setoption(proj, en.GLOBALEFFIC, options_data.GlobalEfficiency)
-    if options_data.GlobalEnergyPrice:
-        en.setoption(proj, en.GLOBALPRICE, options_data.GlobalEnergyPrice)
-    if options_data.GlobalEnergyPatternIndex:
+    if options_data['Trials']:
+        en.setoption(proj, en.TRIALS, options_data['Trials'])
+    if options_data['Accuracy']:
+        en.setoption(proj, en.ACCURACY, options_data['Accuracy'])
+    if options_data['Tolerance']:
+        en.setoption(proj, en.TOLERANCE, options_data['Tolerance'])
+    if options_data['EmitterExponent']:
+        en.setoption(proj, en.EMITEXPON, options_data['EmitterExponent'])
+    if options_data['GlobalDemandMultiplier']:
+        en.setoption(proj, en.DEMANDMULT, options_data['GlobalDemandMultiplier'])
+    if options_data['HeadError']:
+        en.setoption(proj, en.HEADERROR, options_data['HeadError'])
+    if options_data['FlowChange']:
+        en.setoption(proj, en.FLOWCHANGE, options_data['FlowChange'])
+    if options_data['HeadLossFormula']:
+        en.setoption(proj, [en].HEADLOSSFORM, options_data['HeadLossFormula'])
+    if options_data['GlobalEfficiency']:
+        en.setoption(proj, en.GLOBALEFFIC, options_data['GlobalEfficiency'])
+    if options_data['GlobalEnergyPrice']:
+        en.setoption(proj, en.GLOBALPRICE, options_data['GlobalEnergyPrice'])
+    if options_data['GlobalEnergyPatternIndex']:
         en.setoption(
-            proj, en.GLOBALPATTERN, options_data.GlobalEnergyPatternIndex)
-    if options_data.DemandCharge:
-        en.setoption(proj, en.DEMANDCHARGE, options_data.DemandCharge)
-    if options_data.SpecificGravity:
-        en.setoption(proj, en.SP_GRAVITY, options_data.SpecificGravity)
-    if options_data.SpecificViscosity:
-        en.setoption(proj, en.SP_VISCOS, options_data.SpecificViscosity)
-    if options_data.Unbalanced:
-        en.setoption(proj, en.UNBALANCED, options_data.Unbalanced)
-    if options_data.CheckFreq:
-        en.setoption(proj, en.CHECKFREQ, options_data.CheckFreq)
-    if options_data.MaxCheck:
-        en.setoption(proj, en.MAXCHECK, options_data.MaxCheck)
-    if options_data.DampLimit:
-        en.setoption(proj, en.DAMPLIMIT, options_data.DampLimit)
-    if options_data.SpecificDiffusivity:
-        en.setoption(proj, en.SP_DIFFUS, options_data.SpecificDiffusivity)
-    if options_data.BulkOrder:
-        en.setoption(proj, en.BULKORDER, options_data.BulkOrder)
-    if options_data.WallOrder:
-        en.setoption(proj, en.WALLORDER, options_data.WallOrder)
-    if options_data.TankOrder:
-        en.setoption(proj, en.TANKORDER, options_data.TankOrder)
-    if options_data.ConcenLimit:
-        en.setoption(proj, en.CONCENLIMIT, options_data.ConcenLimit)
-    if options_data.TraceNodeIndex:
-        index_trace_node_old = options_data.TraceNodeIndex
+            proj, en.GLOBALPATTERN, options_data['GlobalEnergyPatternIndex'])
+    if options_data['DemandCharge']:
+        en.setoption(proj, en.DEMANDCHARGE, options_data['DemandCharge'])
+    if options_data['SpecificGravity']:
+        en.setoption(proj, en.SP_GRAVITY, options_data['SpecificGravity'])
+    if options_data['SpecificViscosity']:
+        en.setoption(proj, en.SP_VISCOS, options_data['SpecificViscosity'])
+    if options_data['Unbalanced']:
+        en.setoption(proj, en.UNBALANCED, options_data['Unbalanced'])
+    if options_data['CheckFreq']:
+        en.setoption(proj, en.CHECKFREQ, options_data['CheckFreq'])
+    if options_data['MaxCheck']:
+        en.setoption(proj, en.MAXCHECK, options_data['MaxCheck'])
+    if options_data['DampLimit']:
+        en.setoption(proj, en.DAMPLIMIT, options_data['DampLimit'])
+    if options_data['SpecificDiffusivity']:
+        en.setoption(proj, en.SP_DIFFUS, options_data['SpecificDiffusivity'])
+    if options_data['BulkOrder']:
+        en.setoption(proj, en.BULKORDER, options_data['BulkOrder'])
+    if options_data['WallOrder']:
+        en.setoption(proj, en.WALLORDER, options_data['WallOrder'])
+    if options_data['TankOrder']:
+        en.setoption(proj, en.TANKORDER, options_data['TankOrder'])
+    if options_data['ConcenLimit']:
+        en.setoption(proj, en.CONCENLIMIT, options_data['ConcenLimit'])
+    if options_data['TraceNodeIndex']:
+        index_trace_node_old = options_data['TraceNodeIndex']
         if index_trace_node_old != 0:
             nodes = {**junctions, **tanks, **reservoirs}
             index_trace_node_new = nodes[index_trace_node_old]['IndexNew']
         else:
             index_trace_node_new = ''
         en.setqualtype(
-            proj, options_data.QualityType, options_data.ChemName,
-            options_data.ChemUnits, index_trace_node_new
+            proj, options_data['QualityType'], options_data['ChemName'],
+            options_data['ChemUnits'], index_trace_node_new
         )
     return proj, model_dict
 

@@ -298,37 +298,37 @@ def wall_order_from_pipe(pipe_ngsi_ld: dict) -> int:
         return 1
 
 
-def options_from_pipe(pipe_ngsi_ld: dict) -> epr.Options:
-    return epr.Options(
-        FlowUnits=9,    # All flows converted to EN_CMD (Cubic meters per day)
-        Trials=None,
-        Accuracy=None,
-        Tolerance=None,
-        EmitterExponent=None,
-        GlobalDemandMultiplier=None,
-        HeadError=None,
-        FlowChange=None,
-        HeadLossFormula=headloss_type_from_pipe(pipe_ngsi_ld),
-        GlobalEfficiency=None,
-        GlobalEnergyPrice=None,
-        GlobalEnergyPatternIndex=None,
-        DemandCharge=None,
-        SpecificGravity=None,
-        SpecificViscosity=None,
-        Unbalanced=None,
-        CheckFreq=None,
-        MaxCheck=None,
-        DampLimit=None,
-        SpecificDiffusivity=None,
-        BulkOrder=None,
-        WallOrder=wall_order_from_pipe(pipe_ngsi_ld),
-        TankOrder=None,
-        ConcenLimit=None,
-        QualityType=None,
-        ChemName=None,
-        ChemUnits=None,
-        TraceNodeIndex=None,
-    )
+def options_from_pipe(pipe_ngsi_ld: dict) -> dict:
+    return {
+        'FlowUnits': 9,    # All flows converted to EN_CMD (Cubic meters per day)
+        'Trials': None,
+        'Accuracy': None,
+        'Tolerance': None,
+        'EmitterExponent': None,
+        'GlobalDemandMultiplier': None,
+        'HeadError': None,
+        'FlowChange': None,
+        'HeadLossFormula': headloss_type_from_pipe(pipe_ngsi_ld),
+        'GlobalEfficiency': None,
+        'GlobalEnergyPrice': None,
+        'GlobalEnergyPatternIndex': None,
+        'DemandCharge': None,
+        'SpecificGravity': None,
+        'SpecificViscosity': None,
+        'Unbalanced': None,
+        'CheckFreq': None,
+        'MaxCheck': None,
+        'DampLimit': None,
+        'SpecificDiffusivity': None,
+        'BulkOrder': None,
+        'WallOrder': wall_order_from_pipe(pipe_ngsi_ld),
+        'TankOrder': None,
+        'ConcenLimit': None,
+        'QualityType': None,
+        'ChemName': None,
+        'ChemUnits': None,
+        'TraceNodeIndex': None,
+    }
 
 
 def model_from_fiware(client_id: str, client_secret: str,

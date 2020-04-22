@@ -338,18 +338,18 @@ class EPAnetModel:
         self.fiware_model = nlr.model_from_fiware(
             client_id, client_secret, auth_url, gateway_server)
         # Provide some times (need to update)
-        self.fiware_model['Times'] = epr.Times(
-            Duration=86400,
-            HydraulicStep=3600,
-            QualityStep=300,
-            PatternStep=7200,   # Need to get from FIWARE data
-            PatternStart=0,
-            ReportStep=3600,
-            ReportStart=0,
-            RuleStep=360,
-            Statistic=0,
-            StartTime=0,
-        )
+        self.fiware_model['Times'] = {
+            'Duration': 86400,
+            'HydraulicStep': 3600,
+            'QualityStep': 300,
+            'PatternStep': 7200,   # Need to get from FIWARE data
+            'PatternStart': 0,
+            'ReportStep': 3600,
+            'ReportStart': 0,
+            'RuleStep': 360,
+            'Statistic': 0,
+            'StartTime': 0,
+        }
 
         self.fiware_model_proj = epw.populate_project(
             self.fiware_model, self.rpt_file)

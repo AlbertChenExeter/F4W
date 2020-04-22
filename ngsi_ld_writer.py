@@ -2,7 +2,7 @@ from typing import NamedTuple, Union
 import json
 import numpy as np
 
-from epanet_project_reader import Options, NODE_TYPES
+from epanet_project_reader import NODE_TYPES
 
 
 Units = NamedTuple('Units', [
@@ -179,7 +179,7 @@ def get_unit_conversion_factors(flow_units_int):
     )
 
 
-def json_ld_pattern(data: dict, options: Options, network_name: str) -> json:
+def json_ld_pattern(data: dict, options: dict, network_name: str) -> json:
     entity_id = 'urn:ngsi-ld:Pattern:{}:{}'.format(network_name, data['Name'])
     data_model_dict = {
         'id': entity_id,
@@ -196,12 +196,12 @@ def json_ld_pattern(data: dict, options: Options, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_curve(data: dict, options: Options, network_name: str) -> json:
+def json_ld_curve(data: dict, options: dict, network_name: str) -> json:
     # Return None if curve is a generic type (i.e. unused)
     if data['Type'] == 4:
         return None
     entity_id = 'urn:ngsi-ld:Curve:{}:{}'.format(network_name, data['Name'])
-    flow_units = options.FlowUnits
+    flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
     x_array = np.asarray(data['XValues'])
     y_array = np.asarray(data['YValues'])
@@ -243,8 +243,8 @@ def json_ld_curve(data: dict, options: Options, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_reservoir(data: dict, options: Options, network_name: str) -> json:
-    flow_units = options.FlowUnits
+def json_ld_reservoir(data: dict, options: dict, network_name: str) -> json:
+    flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
     entity_id = 'urn:ngsi-ld:Reservoir:{}:{}'.format(network_name, data['Name'])
     data_model_dict = {
@@ -297,8 +297,8 @@ def json_ld_reservoir(data: dict, options: Options, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_junction(data: dict, options: Options, network_name: str) -> json:
-    flow_units = options.FlowUnits
+def json_ld_junction(data: dict, options: dict, network_name: str) -> json:
+    flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
     entity_id = 'urn:ngsi-ld:Junction:{}:{}'.format(network_name, data['Name'])
     data_model_dict = {
@@ -371,11 +371,10 @@ def json_ld_junction(data: dict, options: Options, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_tank(data: dict, options: Options, network_name: str) -> json:
-    flow_units = options.FlowUnits
+def json_ld_tank(data: dict, options: dict, network_name: str) -> json:
+    flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
     entity_id = 'urn:ngsi-ld:Tank:{}:{}'.format(network_name, data['Name'])
-    index_volume_curve = data['VolumeCurveIndex']
     data_model_dict = {
         'id': entity_id,
         'type': 'Tank',
@@ -473,17 +472,17 @@ def json_ld_tank(data: dict, options: Options, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_pipe(data: dict, options: Options, network_name: str) -> json:
-    flow_units = options.FlowUnits
+def json_ld_pipe(data: dict, options: dict, network_name: str) -> json:
+    flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
-    headloss_type = options.HeadLossFormula
+    headloss_type = options['HeadLossFormula']
     if headloss_type == 1:
         roughness_conversion = conversion_factors.RoughnessCoeffDW
         roughness_units = STANDARD_UNITS['RoughnessCoeffDW']
     else:
         roughness_conversion = conversion_factors.RoughnessCoeffOther
         roughness_units = STANDARD_UNITS['RoughnessCoeffOther']
-    wall_order = options.WallOrder
+    wall_order = options['WallOrder']
     if wall_order == 0:
         wall_coeff_conversion = conversion_factors.ReactionCoeffWall0Order
         wall_coeff_units = STANDARD_UNITS['ReactionCoeffWall0Order']
@@ -550,8 +549,8 @@ def json_ld_pipe(data: dict, options: Options, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_pump(data: dict, options: Options, network_name: str) -> json:
-    flow_units = options.FlowUnits
+def json_ld_pump(data: dict, options: dict, network_name: str) -> json:
+    flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
     entity_id = 'urn:ngsi-ld:Pump:{}:{}'.format(network_name, data['Name'])
     data_model_dict = {
@@ -620,8 +619,8 @@ def json_ld_pump(data: dict, options: Options, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_valve(data: dict, options: Options, network_name: str) -> json:
-    flow_units = options.FlowUnits
+def json_ld_valve(data: dict, options: dict, network_name: str) -> json:
+    flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
     if data['LinkType'] <= 5:
         setting_value = data['InitSetting'] * conversion_factors.Pressure
