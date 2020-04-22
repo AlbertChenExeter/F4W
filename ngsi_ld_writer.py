@@ -1,8 +1,17 @@
-from typing import NamedTuple, Union
+from typing import NamedTuple, Union, List
 import json
+from enum import Enum
+import math
 import numpy as np
+from convertbng.util import convert_lonlat
 
 from epanet_project_reader import NODE_TYPES
+
+
+class CoordinateSystem(Enum):
+    undefined = '_undefined_to_wgs84'
+    wgs84 = '_wgs84_to_wgs84'
+    osgb = '_osgb_to_wgs84'
 
 
 Units = NamedTuple('Units', [
@@ -102,6 +111,46 @@ STANDARD_UNITS = {
 }
 
 
+def _coordinates_to_wgs84(coords: List[float],
+                          coordinate_system: CoordinateSystem) -> List[float]:
+    method_name = coordinate_system.value
+    method = globals()[method_name]
+    return method(coords)
+
+
+def _undefined_to_wgs84(coords: List[float]) -> List[float]:
+    easting = float(coords[0])
+    northing = float(coords[1])
+    if any([
+        easting > 90,
+        easting < -90,
+        northing > 180,
+        northing < -180
+    ]):
+        raise RuntimeError(
+            """Coordinates {} are not not in a suitable range for WGS84. """
+            """Specify coordinate referencing system when initialising """
+            """EPAnetModel""".format(coords))
+    # Could scale to fit in same range as WGS84, but would need all
+    # coordinates at once to do this
+    return coords
+
+
+def _wgs84_to_wgs84(coords: List[float]) -> List[float]:
+    return coords
+
+
+def _osgb_to_wgs84(coords: List[float]) -> List[float]:
+    eastings = coords[0],
+    northings = coords[1]
+    [eastings_new, northings_new] = convert_lonlat(eastings, northings)
+    if math.isnan(eastings_new[0]) or math.isnan(northings_new[0]):
+        raise RuntimeError(
+            """Error converting coordinates from OSGB to WGS84. """
+            """Are the .inp file coordinates in an appropriate range?""")
+    return [eastings_new[0], northings_new[0]]
+
+
 def metric(flow_units_int: int):
     if flow_units_int >= 5:
         return True
@@ -179,7 +228,8 @@ def get_unit_conversion_factors(flow_units_int):
     )
 
 
-def json_ld_pattern(data: dict, options: dict, network_name: str) -> json:
+def json_ld_pattern(data: dict, options: dict, network_name: str,
+                    coordinate_system: CoordinateSystem) -> json:
     entity_id = 'urn:ngsi-ld:Pattern:{}:{}'.format(network_name, data['Name'])
     data_model_dict = {
         'id': entity_id,
@@ -201,7 +251,8 @@ def json_ld_pattern(data: dict, options: dict, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_curve(data: dict, options: dict, network_name: str) -> json:
+def json_ld_curve(data: dict, options: dict, network_name: str,
+                  coordinate_system: CoordinateSystem) -> json:
     # Return None if curve is a generic type (i.e. unused)
     if data['Type'] == 4:
         return None
@@ -248,10 +299,13 @@ def json_ld_curve(data: dict, options: dict, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_reservoir(data: dict, options: dict, network_name: str) -> json:
+def json_ld_reservoir(data: dict, options: dict, network_name: str,
+                      coordinate_system: CoordinateSystem) -> json:
     flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
-    entity_id = 'urn:ngsi-ld:Reservoir:{}:{}'.format(network_name, data['Name'])
+    entity_id = 'urn:ngsi-ld:Reservoir:{}:{}'.format(
+        network_name, data['Name'])
+    coordinates = _coordinates_to_wgs84(data['Position'], coordinate_system)
     data_model_dict = {
         'id': entity_id,
         'type': 'Reservoir',
@@ -259,8 +313,7 @@ def json_ld_reservoir(data: dict, options: dict, network_name: str) -> json:
             'type': 'GeoProperty',
             'value': {
                 'type': 'Point',
-                # 'coordinates': data['Position'],
-                'coordinates': [0, 0],
+                'coordinates': coordinates
             }
         },
         'reservoirHead': {
@@ -302,10 +355,12 @@ def json_ld_reservoir(data: dict, options: dict, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_junction(data: dict, options: dict, network_name: str) -> json:
+def json_ld_junction(data: dict, options: dict, network_name: str,
+                     coordinate_system: CoordinateSystem) -> json:
     flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
     entity_id = 'urn:ngsi-ld:Junction:{}:{}'.format(network_name, data['Name'])
+    coordinates = _coordinates_to_wgs84(data['Position'], coordinate_system)
     data_model_dict = {
         'id': entity_id,
         'type': 'Junction',
@@ -313,8 +368,7 @@ def json_ld_junction(data: dict, options: dict, network_name: str) -> json:
             'type': 'GeoProperty',
             'value': {
                 'type': 'Point',
-                # 'coordinates': data['Position'],
-                'coordinates': [0, 0],
+                'coordinates': coordinates
             }
         },
         'elevation': {
@@ -376,10 +430,12 @@ def json_ld_junction(data: dict, options: dict, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_tank(data: dict, options: dict, network_name: str) -> json:
+def json_ld_tank(data: dict, options: dict, network_name: str,
+                 coordinate_system: CoordinateSystem) -> json:
     flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
     entity_id = 'urn:ngsi-ld:Tank:{}:{}'.format(network_name, data['Name'])
+    coordinates = _coordinates_to_wgs84(data['Position'], coordinate_system)
     data_model_dict = {
         'id': entity_id,
         'type': 'Tank',
@@ -387,8 +443,7 @@ def json_ld_tank(data: dict, options: dict, network_name: str) -> json:
             'type': 'GeoProperty',
             'value': {
                 'type': 'Point',
-                # 'coordinates': data['Position'],
-                'coordinates': [0, 0],
+                'coordinates': coordinates
             }
         },
         'elevation': {
@@ -477,7 +532,8 @@ def json_ld_tank(data: dict, options: dict, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_pipe(data: dict, options: dict, network_name: str) -> json:
+def json_ld_pipe(data: dict, options: dict, network_name: str,
+                 coordinate_system: CoordinateSystem) -> json:
     flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
     headloss_type = options['HeadLossFormula']
@@ -554,7 +610,8 @@ def json_ld_pipe(data: dict, options: dict, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_pump(data: dict, options: dict, network_name: str) -> json:
+def json_ld_pump(data: dict, options: dict, network_name: str,
+                 coordinate_system: CoordinateSystem) -> json:
     flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
     entity_id = 'urn:ngsi-ld:Pump:{}:{}'.format(network_name, data['Name'])
@@ -624,7 +681,8 @@ def json_ld_pump(data: dict, options: dict, network_name: str) -> json:
     return data_model_dict
 
 
-def json_ld_valve(data: dict, options: dict, network_name: str) -> json:
+def json_ld_valve(data: dict, options: dict, network_name: str,
+                  coordinate_system: CoordinateSystem) -> json:
     flow_units = options['FlowUnits']
     conversion_factors = get_unit_conversion_factors(flow_units)
     if data['LinkType'] <= 5:

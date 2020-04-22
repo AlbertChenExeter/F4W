@@ -22,9 +22,12 @@ class SimStatus(Enum):
 class EPAnetModel:
     def __init__(self, network_name: str,
                  filename: Optional[str] = None,
-                 output_path: Optional[str] = '.'):
+                 output_path: Optional[str] = '.',
+                 inp_coordinate_system: Optional[
+                     nlw.CoordinateSystem] = nlw.CoordinateSystem.undefined):
         self.name = network_name
         self.inp_file = filename
+        self.inp_coordinate_system = inp_coordinate_system
         self.rpt_file = '{}/{}.rpt'.format(output_path, self.name)
         self.out_file = '{}/{}.out'.format(output_path, self.name)
         self.epanet_model = None    # Dictionary containing network data from EPANET inp file
@@ -305,11 +308,13 @@ class EPAnetModel:
             print('Posting {}s'.format(component_type))
             method = getattr(nlw, method_name)
             options = self.epanet_model['Options']
+            coordinate_system = self.inp_coordinate_system
             network_name = self.name
             data_all_components = []
             for index in self.epanet_model[component_type]:
                 data = self.epanet_model[component_type][index]
-                data_model_dict = method(data, options, network_name)
+                data_model_dict = method(
+                    data, options, network_name, coordinate_system)
                 if data_model_dict:
                     data_all_components.append(data_model_dict)
             if len(data_all_components) > 0:

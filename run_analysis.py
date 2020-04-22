@@ -2,6 +2,7 @@ import os
 import click
 
 from epanetmodel import EPAnetModel, SimStatus
+from ngsi_ld_writer import CoordinateSystem
 
 @click.command()
 @click.argument('epanet-inp-file', type=click.Path(exists=True))
@@ -20,9 +21,12 @@ def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
     dictionaries.
     Save all results in specified OUTPUT_PATH"""
 
+    inp_coordinate_system = CoordinateSystem.osgb
+
     # 1. Generate python dictionaries from .inp file
     network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
-    model = EPAnetModel(network_name, epanet_inp_file, output_path)
+    model = EPAnetModel(network_name, epanet_inp_file,
+                        output_path, inp_coordinate_system)
 
     # 2. Run simulation with .inp file
     model.simulate_from_inp(df)
