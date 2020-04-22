@@ -52,12 +52,7 @@ def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
         # client_id = click.prompt('Enter client id', type=str)
         # client_secret = click.prompt('Enter client secret', type=str)
 
-        # gateway_server = 'https://data-hub.eglobalmark.com'
-        # client_id = 'f4w-unexe-cs'
-        # client_secret = '29583d22-df05-417a-8950-03f524dad40e'
-        # auth_url = 'https://data-hub.eglobalmark.com/auth/realms/datahub/protocol/openid-connect/token'
-
-        gateway_server = 'http://localhost:1026'
+        gateway_server = 'http://52.209.14.104:1026'
         client_id = None
         client_secret = None
         auth_url = None
