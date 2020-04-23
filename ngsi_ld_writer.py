@@ -121,6 +121,13 @@ def _coordinates_to_wgs84(coords: List[float],
     inp_northing = coords[1]
     target_northing, target_easting = transformer.transform(
         inp_easting, inp_northing)
+    if any([target_northing[0] > 90,
+            target_northing[0] < -90,
+            target_easting > 180,
+            target_easting < -180]):
+        raise RuntimeError("""Invalid WGS84 coordinates. Check that the """
+                           """correct coordinate referencing system is """
+                           """specified.""")
     return [target_easting, target_northing[0]]
 
 
