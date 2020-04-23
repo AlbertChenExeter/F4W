@@ -313,13 +313,12 @@ class EPAnetModel:
             data_all_components = []
             for index in self.epanet_model[component_type]:
                 data = self.epanet_model[component_type][index]
-                data_model_dict = method(
-                    data, options, network_name, coordinate_system)
+                data_model_dict = method(data, options, coordinate_system)
                 if data_model_dict:
                     data_all_components.append(data_model_dict)
             if len(data_all_components) > 0:
-                fc.create_entities(
-                    access_token, data_all_components, gateway_server)
+                fc.create_entities(access_token, data_all_components,
+                                   gateway_server, network_name)
 
     def post_network_model(self,
                            gateway_server: str,
@@ -331,7 +330,7 @@ class EPAnetModel:
                 'Error: No model available to post. Load model from .inp file '
                 'before attempting to generate and post entities')
         access_token = fc.get_access_token(client_id, client_secret, auth_url)
-        fc.delete_network(access_token, gateway_server)  # Remove once networks are identified
+        fc.delete_network(access_token, gateway_server, self.name)
         for component in self.epanet_model:
             self._post_components(access_token, component, gateway_server)
 
@@ -341,7 +340,7 @@ class EPAnetModel:
                                      client_secret: Optional[str] = None,
                                      auth_url: Optional[str] = None):
         self.fiware_model = nlr.model_from_fiware(
-            client_id, client_secret, auth_url, gateway_server)
+            client_id, client_secret, auth_url, gateway_server, self.name)
         # Provide some times (need to update)
         self.fiware_model['Times'] = {
             'Duration': 86400,

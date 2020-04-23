@@ -131,13 +131,13 @@ def _coordinates_to_wgs84(coords: List[float],
     return [target_easting, target_northing[0]]
 
 
-def metric(flow_units_int: int):
+def _metric(flow_units_int: int):
     if flow_units_int >= 5:
         return True
     return False
 
 
-def get_unit_conversion_factors(flow_units_int):
+def _get_unit_conversion_factors(flow_units_int):
     if flow_units_int < 0 | flow_units_int > 9:
         raise ValueError(
             'Error: Invalid flow units')
@@ -153,7 +153,7 @@ def get_unit_conversion_factors(flow_units_int):
         8: 24,                  # Cubic meters per hour to m3/d
         9: 1,                   # Cubic meters per day to m3/d
     }
-    if metric(flow_units_int):
+    if _metric(flow_units_int):
         diameter_pipes = 1
         diameter_tanks = 1
         elevation = 1
@@ -208,9 +208,9 @@ def get_unit_conversion_factors(flow_units_int):
     )
 
 
-def json_ld_pattern(data: dict, options: dict, network_name: str,
+def json_ld_pattern(data: dict, options: dict,
                     coordinate_system: CoordinateSystem) -> json:
-    entity_id = 'urn:ngsi-ld:Pattern:{}:{}'.format(network_name, data['Name'])
+    entity_id = 'urn:ngsi-ld:Pattern:{}'.format(data['Name'])
     data_model_dict = {
         'id': entity_id,
         'type': 'Pattern',
@@ -231,14 +231,14 @@ def json_ld_pattern(data: dict, options: dict, network_name: str,
     return data_model_dict
 
 
-def json_ld_curve(data: dict, options: dict, network_name: str,
+def json_ld_curve(data: dict, options: dict,
                   coordinate_system: CoordinateSystem) -> json:
     # Return None if curve is a generic type (i.e. unused)
     if data['Type'] == 4:
         return None
-    entity_id = 'urn:ngsi-ld:Curve:{}:{}'.format(network_name, data['Name'])
+    entity_id = 'urn:ngsi-ld:Curve:{}'.format(data['Name'])
     flow_units = options['FlowUnits']
-    conversion_factors = get_unit_conversion_factors(flow_units)
+    conversion_factors = _get_unit_conversion_factors(flow_units)
     x_array = np.asarray(data['XValues'])
     y_array = np.asarray(data['YValues'])
     if data['Type'] == 0:
@@ -279,12 +279,11 @@ def json_ld_curve(data: dict, options: dict, network_name: str,
     return data_model_dict
 
 
-def json_ld_reservoir(data: dict, options: dict, network_name: str,
+def json_ld_reservoir(data: dict, options: dict,
                       coordinate_system: CoordinateSystem) -> json:
     flow_units = options['FlowUnits']
-    conversion_factors = get_unit_conversion_factors(flow_units)
-    entity_id = 'urn:ngsi-ld:Reservoir:{}:{}'.format(
-        network_name, data['Name'])
+    conversion_factors = _get_unit_conversion_factors(flow_units)
+    entity_id = 'urn:ngsi-ld:Reservoir:{}'.format(data['Name'])
     coordinates = _coordinates_to_wgs84(data['Position'], coordinate_system)
     data_model_dict = {
         'id': entity_id,
@@ -328,18 +327,18 @@ def json_ld_reservoir(data: dict, options: dict, network_name: str,
             },
             'sourcePattern': {
                 'type': 'Relationship',
-                'object': 'urn:ngsi-ld:Pattern:{}:{}'.format(
-                    network_name, data['SourcePatternName'])
+                'object': 'urn:ngsi-ld:Pattern:{}'.format(
+                    data['SourcePatternName'])
             }
         }
     return data_model_dict
 
 
-def json_ld_junction(data: dict, options: dict, network_name: str,
+def json_ld_junction(data: dict, options: dict,
                      coordinate_system: CoordinateSystem) -> json:
     flow_units = options['FlowUnits']
-    conversion_factors = get_unit_conversion_factors(flow_units)
-    entity_id = 'urn:ngsi-ld:Junction:{}:{}'.format(network_name, data['Name'])
+    conversion_factors = _get_unit_conversion_factors(flow_units)
+    entity_id = 'urn:ngsi-ld:Junction:{}'.format(data['Name'])
     coordinates = _coordinates_to_wgs84(data['Position'], coordinate_system)
     data_model_dict = {
         'id': entity_id,
@@ -384,8 +383,8 @@ def json_ld_junction(data: dict, options: dict, network_name: str,
     if data['DemandPatternName']:
         data_model_dict['demandCategory']['demandPattern'] = {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:Pattern:{}:{}'.format(
-                network_name, data['DemandPatternName'])
+            'object': 'urn:ngsi-ld:Pattern:{}'.format(
+                data['DemandPatternName'])
         }
     if data['SourceType']:
         data_model_dict['sourceCategory'] = {
@@ -403,18 +402,18 @@ def json_ld_junction(data: dict, options: dict, network_name: str,
             },
             'sourcePattern': {
                 'type': 'Relationship',
-                'object': 'urn:ngsi-ld:Pattern:{}:{}'.format(
-                    network_name, data['SourcePatternName'])
+                'object': 'urn:ngsi-ld:Pattern:{}'.format(
+                    data['SourcePatternName'])
             }
         }
     return data_model_dict
 
 
-def json_ld_tank(data: dict, options: dict, network_name: str,
+def json_ld_tank(data: dict, options: dict,
                  coordinate_system: CoordinateSystem) -> json:
     flow_units = options['FlowUnits']
-    conversion_factors = get_unit_conversion_factors(flow_units)
-    entity_id = 'urn:ngsi-ld:Tank:{}:{}'.format(network_name, data['Name'])
+    conversion_factors = _get_unit_conversion_factors(flow_units)
+    entity_id = 'urn:ngsi-ld:Tank:{}'.format(data['Name'])
     coordinates = _coordinates_to_wgs84(data['Position'], coordinate_system)
     data_model_dict = {
         'id': entity_id,
@@ -484,8 +483,7 @@ def json_ld_tank(data: dict, options: dict, network_name: str,
     if data['VolumeCurveIndex'] != 0:
         data_model_dict['volumeCurve'] = {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:Curve:{}:{}'.format(
-                network_name, data['VolumeCurveName'])
+            'object': 'urn:ngsi-ld:Curve:{}'.format(data['VolumeCurveName'])
         }
     if data['SourceType']:
         data_model_dict['sourceCategory'] = {
@@ -503,8 +501,8 @@ def json_ld_tank(data: dict, options: dict, network_name: str,
             },
             'sourcePattern': {
                 'type': 'Relationship',
-                'object': 'urn:ngsi-ld:Pattern:{}:{}'.format(
-                    network_name, data['SourcePatternName'])
+                'object': 'urn:ngsi-ld:Pattern:{}'.format(
+                    data['SourcePatternName'])
             }
         }
     # print('\nTank data dict (original) =', data)
@@ -512,10 +510,10 @@ def json_ld_tank(data: dict, options: dict, network_name: str,
     return data_model_dict
 
 
-def json_ld_pipe(data: dict, options: dict, network_name: str,
+def json_ld_pipe(data: dict, options: dict,
                  coordinate_system: CoordinateSystem) -> json:
     flow_units = options['FlowUnits']
-    conversion_factors = get_unit_conversion_factors(flow_units)
+    conversion_factors = _get_unit_conversion_factors(flow_units)
     headloss_type = options['HeadLossFormula']
     if headloss_type == 1:
         roughness_conversion = conversion_factors.RoughnessCoeffDW
@@ -531,7 +529,7 @@ def json_ld_pipe(data: dict, options: dict, network_name: str,
         wall_coeff_conversion = conversion_factors.ReactionCoeffWall1Order
         wall_coeff_units = STANDARD_UNITS['ReactionCoeffWall1Order']
 
-    entity_id = 'urn:ngsi-ld:Pipe:{}:{}'.format(network_name, data['Name'])
+    entity_id = 'urn:ngsi-ld:Pipe:{}'.format(data['Name'])
     data_model_dict = {
         'id': entity_id,
         'type': 'Pipe',
@@ -573,15 +571,13 @@ def json_ld_pipe(data: dict, options: dict, network_name: str,
             },
         'startsAt': {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:{}:{}:{}'.format(
-                NODE_TYPES[data['StartNodeType']], network_name,
-                data['StartNodeID']),
+            'object': 'urn:ngsi-ld:{}:{}'.format(
+                NODE_TYPES[data['StartNodeType']], data['StartNodeID']),
             },
         'endsAt': {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:{}:{}:{}'.format(
-                NODE_TYPES[data['EndNodeType']], network_name,
-                data['EndNodeID']),
+            'object': 'urn:ngsi-ld:{}:{}'.format(
+                NODE_TYPES[data['EndNodeType']], data['EndNodeID']),
             },
         '@context': [
             'https://schema.lab.fiware.org/ld/context'
@@ -590,11 +586,11 @@ def json_ld_pipe(data: dict, options: dict, network_name: str,
     return data_model_dict
 
 
-def json_ld_pump(data: dict, options: dict, network_name: str,
+def json_ld_pump(data: dict, options: dict,
                  coordinate_system: CoordinateSystem) -> json:
     flow_units = options['FlowUnits']
-    conversion_factors = get_unit_conversion_factors(flow_units)
-    entity_id = 'urn:ngsi-ld:Pump:{}:{}'.format(network_name, data['Name'])
+    conversion_factors = _get_unit_conversion_factors(flow_units)
+    entity_id = 'urn:ngsi-ld:Pump:{}'.format(data['Name'])
     data_model_dict = {
         'id': entity_id,
         'type': 'Pump',
@@ -609,15 +605,13 @@ def json_ld_pump(data: dict, options: dict, network_name: str,
             },
         'startsAt': {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:{}:{}:{}'.format(
-                NODE_TYPES[data['StartNodeType']], network_name,
-                data['StartNodeID'])
+            'object': 'urn:ngsi-ld:{}:{}'.format(
+                NODE_TYPES[data['StartNodeType']], data['StartNodeID'])
             },
         'endsAt': {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:{}:{}:{}'.format(
-                NODE_TYPES[data['EndNodeType']], network_name,
-                data['EndNodeID'])
+            'object': 'urn:ngsi-ld:{}:{}'.format(
+                NODE_TYPES[data['EndNodeType']], data['EndNodeID'])
             },
         'energyPrice': {
             'type': 'Property',
@@ -637,34 +631,30 @@ def json_ld_pump(data: dict, options: dict, network_name: str,
     if data['PatternName']:
         data_model_dict['pumpPattern'] = {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:Pattern:{}:{}'.format(
-                network_name, data['PatternName'])
+            'object': 'urn:ngsi-ld:Pattern:{}'.format(data['PatternName'])
         }
     if data['HCurveName']:
         data_model_dict['pumpCurve'] = {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:Curve:{}:{}'.format(
-                network_name, data['HCurveName'])
+            'object': 'urn:ngsi-ld:Curve:{}'.format(data['HCurveName'])
         }
     if data['ECurveName']:
         data_model_dict['efficCurve'] = {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:Curve:{}:{}'.format(
-                network_name, data['ECurveName'])
+            'object': 'urn:ngsi-ld:Curve:{}'.format(data['ECurveName'])
         }
     if data['EPatternName']:
         data_model_dict['energyPattern'] = {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:Pattern:{}:{}'.format(
-                network_name, data['EPatternName'])
+            'object': 'urn:ngsi-ld:Pattern:{}'.format(data['EPatternName'])
         }
     return data_model_dict
 
 
-def json_ld_valve(data: dict, options: dict, network_name: str,
+def json_ld_valve(data: dict, options: dict,
                   coordinate_system: CoordinateSystem) -> json:
     flow_units = options['FlowUnits']
-    conversion_factors = get_unit_conversion_factors(flow_units)
+    conversion_factors = _get_unit_conversion_factors(flow_units)
     if data['LinkType'] <= 5:
         setting_value = data['InitSetting'] * conversion_factors.Pressure
         setting_units = STANDARD_UNITS['Pressure']
@@ -674,7 +664,7 @@ def json_ld_valve(data: dict, options: dict, network_name: str,
     else:
         setting_value = data['InitSetting']
         setting_units = 'C62'
-    entity_id = 'urn:ngsi-ld:Valve:{}:{}'.format(network_name, data['Name'])
+    entity_id = 'urn:ngsi-ld:Valve:{}'.format(data['Name'])
     data_model_dict = {
         'id': entity_id,
         'type': 'Valve',
@@ -704,15 +694,13 @@ def json_ld_valve(data: dict, options: dict, network_name: str,
             },
         'startsAt': {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:{}:{}:{}'.format(
-                NODE_TYPES[data['StartNodeType']], network_name,
-                data['StartNodeID']),
+            'object': 'urn:ngsi-ld:{}:{}'.format(
+                NODE_TYPES[data['StartNodeType']], data['StartNodeID']),
             },
         'endsAt': {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:{}:{}:{}'.format(
-                NODE_TYPES[data['EndNodeType']], network_name,
-                data['EndNodeID']),
+            'object': 'urn:ngsi-ld:{}:{}'.format(
+                NODE_TYPES[data['EndNodeType']], data['EndNodeID']),
             },
         '@context': [
             'https://schema.lab.fiware.org/ld/context'
@@ -721,7 +709,6 @@ def json_ld_valve(data: dict, options: dict, network_name: str,
     if data['LinkType'] == 8:
         data_model_dict['valveCurve'] = {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:Curve:{}:{}'.format(
-                network_name, setting_value)
+            'object': 'urn:ngsi-ld:Curve:{}'.format(setting_value)
         }
     return data_model_dict

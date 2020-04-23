@@ -75,7 +75,7 @@ def _set_options(proj, component_type: str, model_dict: dict):
     if options_data['FlowChange']:
         en.setoption(proj, en.FLOWCHANGE, options_data['FlowChange'])
     if options_data['HeadLossFormula']:
-        en.setoption(proj, [en].HEADLOSSFORM, options_data['HeadLossFormula'])
+        en.setoption(proj, en.HEADLOSSFORM, options_data['HeadLossFormula'])
     if options_data['GlobalEfficiency']:
         en.setoption(proj, en.GLOBALEFFIC, options_data['GlobalEfficiency'])
     if options_data['GlobalEnergyPrice']:
