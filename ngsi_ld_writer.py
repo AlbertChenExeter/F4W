@@ -1,17 +1,18 @@
 from typing import NamedTuple, Union, List
 import json
 from enum import Enum
-import math
 import numpy as np
-from convertbng.util import convert_lonlat
+# from convertbng.util import convert_lonlat
+from pyproj import CRS, Transformer
 
 from epanet_project_reader import NODE_TYPES
 
 
 class CoordinateSystem(Enum):
-    undefined = '_undefined_to_wgs84'
-    wgs84 = '_wgs84_to_wgs84'
-    osgb = '_osgb_to_wgs84'
+    undefined = CRS.from_epsg(4326)
+    wgs84 = CRS.from_epsg(4326)
+    osgb = CRS.from_epsg(27700)
+    sp = CRS.from_epsg(2278)
 
 
 Units = NamedTuple('Units', [
@@ -113,42 +114,14 @@ STANDARD_UNITS = {
 
 def _coordinates_to_wgs84(coords: List[float],
                           coordinate_system: CoordinateSystem) -> List[float]:
-    method_name = coordinate_system.value
-    method = globals()[method_name]
-    return method(coords)
-
-
-def _undefined_to_wgs84(coords: List[float]) -> List[float]:
-    easting = float(coords[0])
-    northing = float(coords[1])
-    if any([
-        easting > 90,
-        easting < -90,
-        northing > 180,
-        northing < -180
-    ]):
-        raise RuntimeError(
-            """Coordinates {} are not not in a suitable range for WGS84. """
-            """Specify coordinate referencing system when initialising """
-            """EPAnetModel""".format(coords))
-    # Could scale to fit in same range as WGS84, but would need all
-    # coordinates at once to do this
-    return coords
-
-
-def _wgs84_to_wgs84(coords: List[float]) -> List[float]:
-    return coords
-
-
-def _osgb_to_wgs84(coords: List[float]) -> List[float]:
-    eastings = coords[0],
-    northings = coords[1]
-    [eastings_new, northings_new] = convert_lonlat(eastings, northings)
-    if math.isnan(eastings_new[0]) or math.isnan(northings_new[0]):
-        raise RuntimeError(
-            """Error converting coordinates from OSGB to WGS84. """
-            """Are the .inp file coordinates in an appropriate range?""")
-    return [eastings_new[0], northings_new[0]]
+    inp_system = coordinate_system.value
+    target_sytem = CRS.from_epsg(4326)
+    transformer = Transformer.from_crs(inp_system, target_sytem)
+    inp_easting = coords[0],
+    inp_northing = coords[1]
+    target_northing, target_easting = transformer.transform(
+        inp_easting, inp_northing)
+    return [target_easting, target_northing[0]]
 
 
 def metric(flow_units_int: int):
