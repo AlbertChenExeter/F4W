@@ -4,16 +4,32 @@ import epanet.toolkit as en
 import epanet_project_reader as epr
 
 
-def test_get_times_with_non_zero_pattern_start(capsys):
-    # If a project is supplied from an .inp that has a pattern with a non-zero
-    # start time
+@pytest.fixture
+def proj_non_zero_pattern_start():
     inp_file = './test_inputs/test_non_zero_pattern_start.inp'
     rpt_file = './outputs/test.rpt'
     out_file = ''
     proj = en.createproject()
     en.open(proj, inp_file, rpt_file, out_file)
+    return proj
+
+
+@pytest.fixture
+def proj_zero_pattern_start():
+    inp_file = './test_inputs/test_zero_pattern_start.inp'
+    rpt_file = './outputs/test.rpt'
+    out_file = ''
+    proj = en.createproject()
+    en.open(proj, inp_file, rpt_file, out_file)
+    return proj
+
+
+def test_get_times_with_non_zero_pattern_start(
+        capsys, proj_non_zero_pattern_start):
+    # If a project is supplied from an .inp that has a pattern with a non-zero
+    # start time
     # Then when the times are extracted
-    times = epr.get_times(proj)
+    times = epr.get_times(proj_non_zero_pattern_start)
     # An appropriate warning should be printed
     out, err = capsys.readouterr()
     assert 'WARNING: Pattern start time is non-zero' in out
@@ -31,16 +47,11 @@ def test_get_times_with_non_zero_pattern_start(capsys):
     }
 
 
-def test_get_times_with_zero_pattern_start(capsys):
+def test_get_times_with_zero_pattern_start(capsys, proj_zero_pattern_start):
     # If a project is supplied from an .inp that has a pattern with a non-zero
     # start time
-    inp_file = './test_inputs/test_zero_pattern_start.inp'
-    rpt_file = './outputs/test.rpt'
-    out_file = ''
-    proj = en.createproject()
-    en.open(proj, inp_file, rpt_file, out_file)
     # Then when the times are extracted
-    times = epr.get_times(proj)
+    times = epr.get_times(proj_zero_pattern_start)
     # No warning about patterns should be printed
     out, err = capsys.readouterr()
     assert 'WARNING: Pattern start time is non-zero' not in out
@@ -58,15 +69,10 @@ def test_get_times_with_zero_pattern_start(capsys):
     }
 
 
-def test_get_options():
+def test_get_options(proj_zero_pattern_start):
     # If a project is supplied from an .inp
-    inp_file = './test_inputs/test_zero_pattern_start.inp'
-    rpt_file = './outputs/test.rpt'
-    out_file = ''
-    proj = en.createproject()
-    en.open(proj, inp_file, rpt_file, out_file)
     # Then when the options are extracted
-    options = epr.get_options(proj)
+    options = epr.get_options(proj_zero_pattern_start)
     # The options extracted should match those in the .inp file
     assert options == {
         'FlowUnits': 9,
@@ -100,15 +106,10 @@ def test_get_options():
     }
 
 
-def test_get_component_count():
+def test_get_component_count(proj_zero_pattern_start):
     # If a project is supplied from an .inp
-    inp_file = './test_inputs/test_zero_pattern_start.inp'
-    rpt_file = './outputs/test.rpt'
-    out_file = ''
-    proj = en.createproject()
-    en.open(proj, inp_file, rpt_file, out_file)
     # Then when the components are counted
-    count = epr.get_component_count(proj)
+    count = epr.get_component_count(proj_zero_pattern_start)
     # The numbers returned should match those in the .inp file
     assert count.Nodes == 10
     assert count.Links == 10
@@ -118,17 +119,13 @@ def test_get_component_count():
     assert count.Rules == 0
 
 
-def test_get_pattern_data():
-    # If a project is supplied from an .inp
-    inp_file = './test_inputs/test_zero_pattern_start.inp'
-    rpt_file = './outputs/test.rpt'
-    out_file = ''
-    proj = en.createproject()
-    en.open(proj, inp_file, rpt_file, out_file)
+def test_get_pattern_data(proj_zero_pattern_start):
+    # If a project is supplied from an .inp with 2 patterns
     # Then when the pattern with index '2' is extracted
     index = 2
-    pattern = epr.get_pattern_data(proj, index)
-    # The data for this pattern should match that in the .inp file
+    pattern = epr.get_pattern_data(proj_zero_pattern_start, index)
+    # The data for this pattern should match that of the last pattern in the
+    # .inp file
     expected_values = [
         1.0, 1.2, 1.4, 1.6, 1.4, 1.2, 1.0, 0.8, 0.6, 0.4, 0.6, 0.8]
     assert pattern['Name'] == 'pattern_def'
@@ -139,20 +136,16 @@ def test_get_pattern_data():
     # exception should be raised
     index_invalid = 3
     with pytest.raises(Exception):
-        assert epr.get_pattern_data(proj, index_invalid)
+        assert epr.get_pattern_data(proj_zero_pattern_start, index_invalid)
 
 
-def test_get_curve_data():
-    # If a project is supplied from an .inp
-    inp_file = './test_inputs/test_zero_pattern_start.inp'
-    rpt_file = './outputs/test.rpt'
-    out_file = ''
-    proj = en.createproject()
-    en.open(proj, inp_file, rpt_file, out_file)
+def test_get_curve_data(proj_zero_pattern_start):
+    # If a project is supplied from an .inp with 2 curves
     # Then when the curve with index '2' is extracted
     index = 2
-    pattern = epr.get_curve_data(proj, index)
-    # The data for this curve should match that in the .inp file
+    pattern = epr.get_curve_data(proj_zero_pattern_start, index)
+    # The data for this curve should match that of the last curve in the .inp
+    # file
     expected_x = [10]
     expected_y = [20]
     assert pattern['Name'] == 'curve_gpv'
@@ -164,19 +157,14 @@ def test_get_curve_data():
     # exception should be raised
     index_invalid = 3
     with pytest.raises(Exception):
-        assert epr.get_curve_data(proj, index_invalid)
+        assert epr.get_curve_data(proj_zero_pattern_start, index_invalid)
 
 
-def test_get_node_junction_data():
-    # If a project is supplied from an .inp
-    inp_file = './test_inputs/test_zero_pattern_start.inp'
-    rpt_file = './outputs/test.rpt'
-    out_file = ''
-    proj = en.createproject()
-    en.open(proj, inp_file, rpt_file, out_file)
-    # Then when the junction with index '1' and a 'mass' source is extracted
+def test_get_node_junction_data_with_mass_source(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which node 1 is a 'mass' source
+    # Then when the junction with index '1' is extracted
     index = 1
-    junction = epr.get_node_junction_data(proj, index)
+    junction = epr.get_node_junction_data(proj_zero_pattern_start, index)
     # The data for this junction should match that in the .inp file
     assert junction['Name'] == 'J0'
     assert junction['Position'] == [50.00, 70.00]
@@ -188,10 +176,54 @@ def test_get_node_junction_data():
     assert junction['SourceType'] == 1
     assert junction['BaseDemand'] == 5
     assert junction['DemandPattern'] == 1
-    assert junction['DemandPatternName'] == 'pattern_def'
+    assert junction['DemandPatternName'] == 'pattern1'
     assert junction['Emitter'] == 5
     # And if a the function is called with an invalid junction index, an
     # exception should be raised
     index_invalid = 100
     with pytest.raises(Exception):
-        assert epr.get_node_junction_data(proj, index_invalid)
+        assert epr.get_node_junction_data(
+            proj_zero_pattern_start, index_invalid)
+
+
+def test_get_node_junction_data_with_setpoint_source(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which node 2 is a 'setpoint'
+    # source
+    # Then when the junction with index '2' is extracted
+    index = 2
+    junction = epr.get_node_junction_data(proj_zero_pattern_start, index)
+    # The source data for this junction should match that in the .inp file
+    assert junction['SourceQuality'] == 15
+    assert junction['SourcePattern'] is None
+    assert junction['SourcePatternName'] is None
+    assert junction['SourceType'] == 2
+
+
+def test_get_node_junction_data_with_flowpaced_source(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which node 3 is a 'flowpaced'
+    # source
+    # Then when the junction with index '3' is extracted
+    index = 3
+    junction = epr.get_node_junction_data(proj_zero_pattern_start, index)
+    # The source data for this junction should match that in the .inp file
+    assert junction['SourceQuality'] == 20
+    assert junction['SourcePattern'] is None
+    assert junction['SourcePatternName'] is None
+    assert junction['SourceType'] == 3
+
+
+def test_get_node_reservoir_data_with_concen_source(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which node 9 is a reservoir and
+    # a 'concen' source
+    # Then when the reservoir with index '1' is extracted
+    index = 9
+    reservoir = epr.get_node_junction_data(proj_zero_pattern_start, index)
+    # The source data for this junction should match that in the .inp file
+    assert reservoir['Name'] == 'R1'
+    assert reservoir['Position'] == [20, 70]
+    assert reservoir['Elevation'] == 800
+    assert reservoir['InitQuality'] == 0.9
+    assert reservoir['SourceQuality'] == 5
+    assert reservoir['SourcePattern'] == 1
+    assert reservoir['SourcePatternName'] == 'pattern1'
+    assert reservoir['SourceType'] == 0

@@ -89,8 +89,8 @@ J0                  5
 ;Node            	Type        	Quality     	Pattern
 R1                  CONCEN          5               pattern1
 J0                  MASS            10
-J1                  FLOWPACED       15
-J2                  SETPOINT        20
+J1                  SETPOINT        15
+J2                  FLOWPACED       20
 
 [REACTIONS]
 ;Type     	Pipe/Tank       	Coefficient
