@@ -37,7 +37,6 @@ Count = NamedTuple('Count', [
 
 
 LinkCommonData = NamedTuple('LinkCommonData', [
-    ('IndexNew', Union[int, None]),
     ('Name', str),
     ('StartNodeIndex', int),
     ('EndNodeIndex', int),
@@ -55,7 +54,6 @@ LinkCommonData = NamedTuple('LinkCommonData', [
 
 
 NodeCommonData = NamedTuple('NodeCommonData', [
-    ('IndexNew', Union[int, None]),
     ('Name', str),
     ('Position', List[float]),
     ('Elevation', float),
@@ -168,7 +166,6 @@ def get_curve_data(epanet_proj, index: int) -> dict:
     y_values = [en.getcurvevalue(epanet_proj, index, step)[1]
                 for step in range(1, length + 1)]
     return {
-        'IndexNew': None,
         'Name': en.getcurveid(epanet_proj, index),
         'Length': length,
         'XValues': x_values,
@@ -181,7 +178,6 @@ def get_control_data(epanet_proj, index: int) -> dict:
     component_type, link_index, setting, node_index, level = en.getcontrol(
         ph=epanet_proj, index=index)
     return {
-        'IndexNew': None,
         'Type': component_type,
         'LinkIndex': link_index,
         'Setting': setting,
@@ -189,17 +185,6 @@ def get_control_data(epanet_proj, index: int) -> dict:
         'Level': level
     }
 
-
-# def get_rule_data(epanet_proj, index: int) -> RuleData:
-#     length = en.getpatternlen(ph=epanet_proj, index=index)
-#     values = [en.getpatternvalue(epanet_proj, index, step)
-#               for step in range(1, length + 1)]
-#     return RuleData(
-#         IndexNew=None,
-#         Name=en.getpatternid(epanet_proj, index),
-#         Length=length,
-#         Values=values
-#     )
 
 def _get_link_vertices(epanet_proj, link_index: int):
     num_vertices = en.getvertexcount(epanet_proj, link_index)
@@ -217,7 +202,6 @@ def _get_link_common_data(
     link_node_indices = en.getlinknodes(epanet_proj, index)
     [vertices_x, vertices_y] = _get_link_vertices(epanet_proj, index)
     return LinkCommonData(
-        IndexNew=None,
         Name=en.getlinkid(epanet_proj, index),
         StartNodeIndex=link_node_indices[0],
         EndNodeIndex=link_node_indices[1],
@@ -238,16 +222,17 @@ def _get_node_common_data(
         epanet_proj, index: int) -> NodeCommonData:
     try:
         source_quality = en.getnodevalue(epanet_proj, index, en.SOURCEQUAL)
+        source_type = en.getnodevalue(epanet_proj, index, en.SOURCETYPE)
+    except Exception:
+        source_quality = None
+        source_type = None
+    try:
         source_pattern = int(en.getnodevalue(epanet_proj, index, en.SOURCEPAT))
         source_pattern_name = en.getpatternid(epanet_proj, source_pattern)
-        source_type = en.getnodevalue(epanet_proj, index, en.SOURCETYPE)
-    except:
-        source_quality = None
+    except Exception:
         source_pattern = None
         source_pattern_name = None
-        source_type = None
     return NodeCommonData(
-        IndexNew=None,
         Name=en.getnodeid(epanet_proj, index),
         Position=en.getcoord(epanet_proj, index),
         Elevation=en.getnodevalue(epanet_proj, index, en.ELEVATION),
@@ -268,7 +253,6 @@ def get_node_junction_data(
     else:
         pattern_name = None
     return {
-        'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
         'Position': common_data.Position,
         'Elevation': common_data.Elevation,
@@ -288,7 +272,6 @@ def get_node_reservoir_data(
         epanet_proj, index: int) -> dict:
     common_data = _get_node_common_data(epanet_proj, index)
     return {
-        'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
         'Position': common_data.Position,
         'Elevation': common_data.Elevation,
@@ -309,7 +292,6 @@ def get_node_tank_data(
     else:
         volume_curve_name = None
     return {
-        'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
         'Position': common_data.Position,
         'Elevation': common_data.Elevation,
@@ -339,7 +321,6 @@ def get_link_pipe_data(
         epanet_proj, index: int) -> dict:
     common_data = _get_link_common_data(epanet_proj, index)
     return {
-        'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
         'StartNodeIndex': common_data.StartNodeIndex,
         'EndNodeIndex': common_data.EndNodeIndex,
@@ -364,7 +345,6 @@ def get_link_valve_data(
         epanet_proj, index: int) -> dict:
     common_data = _get_link_common_data(epanet_proj, index)
     return {
-        'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
         'StartNodeIndex': common_data.StartNodeIndex,
         'EndNodeIndex': common_data.EndNodeIndex,
@@ -410,7 +390,6 @@ def get_link_pump_data(
     else:
         e_pattern_name = None
     return {
-        'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
         'StartNodeIndex': common_data.StartNodeIndex,
         'EndNodeIndex': common_data.EndNodeIndex,

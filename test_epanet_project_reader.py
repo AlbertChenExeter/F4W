@@ -174,7 +174,7 @@ def test_get_node_junction_data():
     out_file = ''
     proj = en.createproject()
     en.open(proj, inp_file, rpt_file, out_file)
-    # Then when the junction with index '0' and a 'mass' source is extracted
+    # Then when the junction with index '1' and a 'mass' source is extracted
     index = 1
     junction = epr.get_node_junction_data(proj, index)
     # The data for this junction should match that in the .inp file
@@ -183,11 +183,11 @@ def test_get_node_junction_data():
     assert round(junction['Elevation'], 4) == 710
     assert junction['InitQuality'] == 0.1
     assert junction['SourceQuality'] == 10
-    assert junction['SourcePattern'] == 0
+    assert junction['SourcePattern'] is None
     assert junction['SourcePatternName'] is None
     assert junction['SourceType'] == 1
     assert junction['BaseDemand'] == 5
-    assert junction['DemandPattern'] == 2
+    assert junction['DemandPattern'] == 1
     assert junction['DemandPatternName'] == 'pattern_def'
     assert junction['Emitter'] == 5
     # And if a the function is called with an invalid junction index, an

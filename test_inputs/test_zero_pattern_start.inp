@@ -141,7 +141,7 @@ J2                  SETPOINT        20
  MAXCHECK           	10
  DAMPLIMIT          	0
  Unbalanced         	Continue 10
- Pattern            	pattern1
+ Pattern            	pattern_def
  Demand Multiplier  	1.0
  Emitter Exponent   	0.5
  Quality            	Chlorine mg/L
