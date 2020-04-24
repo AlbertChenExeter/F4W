@@ -178,8 +178,10 @@ async def websockets_server(websocket, path):
 				await websocket.send(compressed_data)
 
 def main():
-	hostName = 'localhost'
-	# hostName = '167.172.49.166'
+	hostName = '192.168.0.11'
+
+	#hostName = 'localhost'
+	#hostName = '167.172.49.166'
 	hostPort = 9500
 
 	if len(sys.argv) > 1:
