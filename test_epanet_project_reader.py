@@ -394,3 +394,34 @@ def test_get_link_valve_data_with_gpv(proj_zero_pattern_start):
     assert valve['LinkType'] == 8
     # And the setting should be curve index '2' ('curve_gpv)
     assert valve['InitSetting'] == 2
+
+
+def test_get_link_pump_data(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which link 4 is a pump
+    # Then when the pump with index '4' is extracted
+    index = 4
+    pump = epr.get_link_pump_data(proj_zero_pattern_start, index)
+    print('\n\npump = {}\n\n'.format(pump))
+    # The data for this pump should match that in the .inp file
+    assert pump['Name'] == 'pump1'
+    assert pump['StartNodeIndex'] == 10
+    assert pump['EndNodeIndex'] == 1
+    assert pump['StartNodeID'] == 'T1'
+    assert pump['EndNodeID'] == 'J0'
+    assert pump['StartNodeType'] == 2
+    assert pump['EndNodeType'] == 0
+    assert pump['InitStatus'] == 1
+    assert pump['InitSetting'] == 1
+    assert pump['Pattern'] == 0
+    assert pump['PatternName'] is None
+    assert pump['PowerRating'] == 0
+    assert pump['HCurveIndex'] == 1
+    assert pump['HCurveName'] == 'curve_pump'
+    assert pump['ECurveIndex'] == 0
+    assert pump['ECurveName'] is None
+    assert pump['ECost'] == 0
+    assert pump['EPattern'] == 0
+    assert pump['EPatternName'] is None
+    assert pump['LinkType'] == 2
+    assert pump['VerticesX'] == [1.1]
+    assert pump['VerticesY'] == [2.2]

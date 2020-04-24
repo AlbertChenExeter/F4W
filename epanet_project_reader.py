@@ -394,8 +394,6 @@ def get_link_pump_data(
         'StartNodeType': common_data.StartNodeType,
         'EndNodeType': common_data.EndNodeType,
         'InitStatus': common_data.InitStatus,
-        'KBulk': common_data.KBulk,  # only used for pipes
-        'KWall': common_data.KWall,  # only used for pipes
         'InitSetting': en.getlinkvalue(epanet_proj, index, en.INITSETTING),
         'Pattern': pattern_index,
         'PatternName': pattern_name,
