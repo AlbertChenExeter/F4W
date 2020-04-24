@@ -219,7 +219,7 @@ def test_get_node_reservoir_data_with_concen_source(proj_zero_pattern_start):
     # Then when the reservoir with index '9' is extracted
     index = 9
     reservoir = epr.get_node_junction_data(proj_zero_pattern_start, index)
-    # The source data for this junction should match that in the .inp file
+    # The data for this junction should match that in the .inp file
     assert reservoir['Name'] == 'R1'
     assert reservoir['Position'] == [20, 70]
     assert reservoir['Elevation'] == 800
@@ -235,7 +235,7 @@ def test_get_node_tank_data(proj_zero_pattern_start):
     # Then when the tank with index '10' is extracted
     index = 10
     tank = epr.get_node_tank_data(proj_zero_pattern_start, index)
-    # The source data for this junction should match that in the .inp file
+    # The data for this junction should match that in the .inp file
     assert tank['Name'] == 'T1'
     assert tank['Position'] == [30, 70]
     assert tank['Elevation'] == 850
@@ -284,8 +284,7 @@ def test_get_link_pipe_data_with_open_pipe(proj_zero_pattern_start):
     # Then when the pipe with index '1' is extracted
     index = 1
     pipe = epr.get_link_pipe_data(proj_zero_pattern_start, index)
-    print('\n\npipe = \n{}\n\n'.format(pipe))
-    # The source data for this pipe should match that in the .inp file
+    # The data for this pipe should match that in the .inp file
     assert pipe['Name'] == 'P1'
     assert pipe['StartNodeIndex'] == 9
     assert pipe['EndNodeIndex'] == 1
@@ -305,3 +304,93 @@ def test_get_link_pipe_data_with_open_pipe(proj_zero_pattern_start):
     assert pipe['VerticesY'] == [2, 3]
 
 
+def test_get_link_pipe_data_with_closed_pipe(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which link 3 is a pipe with an
+    # 'closed' status
+    # Then when the pipe with index '3' is extracted
+    index = 3
+    pipe = epr.get_link_pipe_data(proj_zero_pattern_start, index)
+    # Then the status of this pipe should be '0' (closed)
+    assert pipe['InitStatus'] == 0
+
+
+def test_get_link_pipe_data_with_cv_pipe(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which link 2 is a pipe with a
+    # 'CV' type
+    # Then when the pipe with index '2' is extracted
+    index = 2
+    pipe = epr.get_link_pipe_data(proj_zero_pattern_start, index)
+    # Then the type of this pipe should be '0' (CV)
+    assert pipe['LinkType'] == 0
+
+
+def test_get_link_valve_data_with_prv(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which link 5 is a PRV
+    # Then when the valve with index '5' is extracted
+    index = 5
+    valve = epr.get_link_valve_data(proj_zero_pattern_start, index)
+    # The data for this valve should match that in the .inp file
+    assert valve['Name'] == 'prv'
+    assert valve['StartNodeIndex'] == 1
+    assert valve['EndNodeIndex'] == 2
+    assert valve['StartNodeID'] == 'J0'
+    assert valve['EndNodeID'] == 'J1'
+    assert valve['StartNodeType'] == 0
+    assert valve['EndNodeType'] == 0
+    assert valve['InitStatus'] == 1
+    assert valve['Diameter'] == 11
+    assert round(valve['MinorLossCoeff'], 4) == 0
+    assert valve['InitSetting'] == 10
+    assert valve['LinkType'] == 3
+    assert valve['VerticesX'] is None
+    assert valve['VerticesY'] is None
+
+
+def test_get_link_valve_data_with_psv(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which link 6 is a PSV
+    # Then when the valve with index '6' is extracted
+    index = 6
+    valve = epr.get_link_valve_data(proj_zero_pattern_start, index)
+    # Then the type of this valve should be '4' (PSV)
+    assert valve['LinkType'] == 4
+
+
+def test_get_link_valve_data_with_pbv(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which link 7 is a PBV
+    # Then when the valve with index '7' is extracted
+    index = 7
+    valve = epr.get_link_valve_data(proj_zero_pattern_start, index)
+    # Then the type of this valve should be '5' (PBV)
+    assert valve['LinkType'] == 5
+
+
+def test_get_link_valve_data_with_fcv(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which link 8 is a FCV
+    # Then when the valve with index '8' is extracted
+    index = 8
+    valve = epr.get_link_valve_data(proj_zero_pattern_start, index)
+    print('\n\nvalve = \n{}\n\n'.format(valve))
+    # Then the type of this valve should be '6' (FCV)
+    assert valve['LinkType'] == 6
+
+
+def test_get_link_valve_data_with_tcv(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which link 9 is a TCV
+    # Then when the valve with index '9' is extracted
+    index = 9
+    valve = epr.get_link_valve_data(proj_zero_pattern_start, index)
+    print('\n\nvalve = \n{}\n\n'.format(valve))
+    # Then the type of this valve should be '7' (TCV)
+    assert valve['LinkType'] == 7
+
+
+def test_get_link_valve_data_with_gpv(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which link 10 is a GPV
+    # Then when the valve with index '10' is extracted
+    index = 10
+    valve = epr.get_link_valve_data(proj_zero_pattern_start, index)
+    print('\n\nvalve = \n{}\n\n'.format(valve))
+    # Then the type of this valve should be '8' (GPV)
+    assert valve['LinkType'] == 8
+    # And the setting should be curve index '2' ('curve_gpv)
+    assert valve['InitSetting'] == 2
