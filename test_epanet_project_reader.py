@@ -1,4 +1,5 @@
 import pytest
+from math import pi
 import epanet.toolkit as en
 
 import epanet_project_reader as epr
@@ -215,7 +216,7 @@ def test_get_node_junction_data_with_flowpaced_source(proj_zero_pattern_start):
 def test_get_node_reservoir_data_with_concen_source(proj_zero_pattern_start):
     # If a project is supplied from an .inp in which node 9 is a reservoir and
     # a 'concen' source
-    # Then when the reservoir with index '1' is extracted
+    # Then when the reservoir with index '9' is extracted
     index = 9
     reservoir = epr.get_node_junction_data(proj_zero_pattern_start, index)
     # The source data for this junction should match that in the .inp file
@@ -227,3 +228,80 @@ def test_get_node_reservoir_data_with_concen_source(proj_zero_pattern_start):
     assert reservoir['SourcePattern'] == 1
     assert reservoir['SourcePatternName'] == 'pattern1'
     assert reservoir['SourceType'] == 0
+
+
+def test_get_node_tank_data(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which node 10 is a tank
+    # Then when the tank with index '10' is extracted
+    index = 10
+    tank = epr.get_node_tank_data(proj_zero_pattern_start, index)
+    # The source data for this junction should match that in the .inp file
+    assert tank['Name'] == 'T1'
+    assert tank['Position'] == [30, 70]
+    assert tank['Elevation'] == 850
+    assert tank['InitQuality'] == 1
+    assert tank['SourceQuality'] is None
+    assert tank['SourcePattern'] is None
+    assert tank['SourcePatternName'] is None
+    assert tank['SourceType'] is None
+    assert round(tank['InitLevel'], 4) == 120
+    assert tank['MinLevel'] == 100
+    assert tank['MaxLevel'] == 150
+    assert tank['Diameter'] == 50.5
+    assert tank['VolumeCurveIndex'] == 0
+    assert tank['VolumeCurveName'] is None
+    assert tank['CanOverflow'] == 0
+    assert tank['KBulk'] == -0.5
+    # And the the min tank volume should match that calculated from the
+    # diameter and min level, since a zero value in the inp file is not used
+    # and there is no volume curve
+    diameter = tank['Diameter']
+    min_level = tank['MinLevel']
+    expected_min_volume = min_level * pi * (diameter / 2) ** 2
+    assert round(tank['MinVolume'], 2) == round(expected_min_volume, 2)
+    # And the the init tank volume should match that calculated from the
+    # diameter and init level since there is no volume curve
+    init_level = tank['InitLevel']
+    expected_init_volume = init_level * pi * (diameter / 2) ** 2
+    assert round(tank['InitVolume'], 2) == round(expected_init_volume, 2)
+    # And the the max tank volume should match that calculated from the
+    # diameter and max level since there is no volume curve
+    max_level = tank['MaxLevel']
+    expected_max_volume = max_level * pi * (diameter / 2) ** 2
+    assert round(tank['MaxVolume'], 2) == round(expected_max_volume, 2)
+    # And the mix model should be 0 (the default) because none is specified
+    assert tank['MixModel'] == 0
+    # And the mix fraction should be 1 because a complete mix model is used
+    assert tank['MixFraction'] == 1
+    # And the mix zone volume should equal the total tank volume because a
+    # complete mix model is used
+    assert round(tank['MixZoneVolume'], 2) == round(expected_max_volume, 2)
+
+
+def test_get_link_pipe_data_with_open_pipe(proj_zero_pattern_start):
+    # If a project is supplied from an .inp in which link 1 is a pipe with an
+    # 'open' status
+    # Then when the pipe with index '1' is extracted
+    index = 1
+    pipe = epr.get_link_pipe_data(proj_zero_pattern_start, index)
+    print('\n\npipe = \n{}\n\n'.format(pipe))
+    # The source data for this pipe should match that in the .inp file
+    assert pipe['Name'] == 'P1'
+    assert pipe['StartNodeIndex'] == 9
+    assert pipe['EndNodeIndex'] == 1
+    assert pipe['StartNodeID'] == 'R1'
+    assert pipe['EndNodeID'] == 'J0'
+    assert pipe['StartNodeType'] == 1
+    assert pipe['EndNodeType'] == 0
+    assert pipe['InitStatus'] == 1
+    assert pipe['KBulk'] == -0.5
+    assert pipe['KWall'] == -1
+    assert pipe['Length'] == 10530
+    assert pipe['Diameter'] == 18
+    assert pipe['Roughness'] == 100
+    assert round(pipe['MinorLossCoeff'], 4) == 0.01
+    assert pipe['LinkType'] == 1
+    assert pipe['VerticesX'] == [1, 2]
+    assert pipe['VerticesY'] == [2, 3]
+
+

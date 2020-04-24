@@ -18,7 +18,7 @@ Test network
 
 [TANKS]
 ;ID              	Elevation   	InitLevel   	MinLevel    	MaxLevel    	Diameter    	MinVol      	VolCurve
- T1               	850         	120         	100         	150         	50.5        	0           	                	;
+ T1               	850         	120         	100         	150         	50.5        	0           	*              No  	;
 
 [PIPES]
 ;ID              	Node1           	Node2           	Length      	Diameter    	Roughness   	MinorLoss   	Status
