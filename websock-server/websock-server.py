@@ -135,6 +135,79 @@ async def websockets_server(websocket, path):
 			print('got:' + incomming_packet['header'])
 
 			##dispatch it ...
+			if incomming_packet['header'] == 'get_network_4_leaflet':
+				#what do do?
+				#1. load level
+				epanet_inp_file = '../inputs/WIS309_names_shortened.inp'
+				network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
+				socket_lookup[websocket] = EPAnetModel(network_name, epanet_inp_file)
+				socket_lookup[websocket].init_hyd_from_inp()
+				#2. get data out of it
+				#-junction, tank & reservior data
+				#-links: 0-8
+				#3. profit
+
+				leaflet_model = {}
+				leaflet_model['junction'] = {}
+				for key in socket_lookup[websocket].model['Junction']:
+					name = socket_lookup[websocket].model['Junction'][key]['Name']
+
+					leaflet_model['junction'][name] = {}
+					leaflet_model['junction'][name]['x'] = socket_lookup[websocket].model['Junction'][key]['Position'][0]
+					leaflet_model['junction'][name]['y'] = socket_lookup[websocket].model['Junction'][key]['Position'][1]
+
+				leaflet_model['tank'] = {}
+				for key in socket_lookup[websocket].model['Tank']:
+					name = socket_lookup[websocket].model['Tank'][key]['Name']
+
+					leaflet_model['tank'][name] = {}
+					leaflet_model['tank'][name]['x'] = socket_lookup[websocket].model['Tank'][key]['Position'][0]
+					leaflet_model['tank'][name]['y'] = socket_lookup[websocket].model['Tank'][key]['Position'][1]
+
+				leaflet_model['reservoir'] = {}
+				for key in socket_lookup[websocket].model['Reservoir']:
+					name = socket_lookup[websocket].model['Reservoir'][key]['Name']
+
+					leaflet_model['reservoir'][name] = {}
+					leaflet_model['reservoir'][name]['x'] = socket_lookup[websocket].model['Reservoir'][key]['Position'][0]
+					leaflet_model['reservoir'][name]['y'] = socket_lookup[websocket].model['Reservoir'][key]['Position'][1]
+
+				for link_type in epr.LINK_TYPES:
+					label = epr.LINK_TYPES[link_type]
+					if label in socket_lookup[websocket].model:
+						leaflet_model[label.lower()] = {}
+
+						print("Writing "+ label +" ->" + str(len(socket_lookup[websocket].model[label])))
+
+						if len(socket_lookup[websocket].model[label]) > 0:
+							for link_index in socket_lookup[websocket].model[label]:
+								data = socket_lookup[websocket].model[label][link_index]
+								name = socket_lookup[websocket].model[label][link_index]['Name']
+								leaflet_model[label.lower()][name] = {}
+								leaflet_model[label.lower()][name]['start'] = data['StartNodeID']
+								leaflet_model[label.lower()][name]['end'] = data['EndNodeID']
+
+								try:
+									leaflet_model[label.lower()][name]['length'] = round(data['Length'],2)
+								except:
+									leaflet_model[label.lower()][name]['length'] = -1
+
+								try:
+									leaflet_model[label.lower()][name]['dia'] = round(data['Diameter'],2)
+								except:
+									leaflet_model[label.lower()][name]['dia'] = -1
+
+				packet = {}
+				packet['header'] = 'leaflet_topology_data'
+				packet['data'] = leaflet_model
+
+				data = json.dumps(packet)
+				compressed_data = pako_deflate(data)
+				print('Network packet:' + str(len(data)) + '->' + str(len(compressed_data)))
+				original_data = pako_inflate(compressed_data)
+
+				await websocket.send(compressed_data)
+
 			if incomming_packet['header'] == 'get network':
 				#epanet_inp_file = '../inputs/d-town.inp'
 				#epanet_inp_file = '../inputs/WIS309_names_shortened.inp'
@@ -178,9 +251,9 @@ async def websockets_server(websocket, path):
 				await websocket.send(compressed_data)
 
 def main():
-	hostName = '192.168.0.11'
+	#hostName = '192.168.0.11'
 
-	#hostName = 'localhost'
+	hostName = 'localhost'
 	#hostName = '167.172.49.166'
 	hostPort = 9500
 
