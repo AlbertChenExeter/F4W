@@ -453,6 +453,12 @@ def add_tank_data(generated_proj, tank_data: dict,
             property=en.MIXFRACTION,
             value=1
         )
+    en.setnodevalue(
+            ph=generated_proj,
+            index=tank_data['IndexNew'],
+            property=en.TANK_KBULK,
+            value=tank_data['KBulk']
+        )
     generated_proj = _set_source(generated_proj, tank_data, curves)
     return generated_proj
 
