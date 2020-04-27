@@ -372,6 +372,12 @@ def add_junction_data(generated_proj, junction_data: dict,
         dmnd=junction_data['BaseDemand'],
         dmndpat=pattern_id
     )
+    en.setnodevalue(
+        ph=generated_proj,
+        index=junction_data['IndexNew'],
+        property=en.EMITTER,
+        value=junction_data['Emitter']
+    )
     generated_proj = _set_source(generated_proj, junction_data, patterns)
     return generated_proj
 
@@ -392,7 +398,6 @@ def add_reservoir_data(generated_proj, reservoir_data: dict,
 
 def add_tank_data(generated_proj, tank_data: dict,
                   curves: dict):
-    # print('Setting tank elevation to', tank_data['Elevation'])
     if tank_data['VolumeCurveName']:
         volume_curve_id = tank_data['VolumeCurveName']
     else:
@@ -428,7 +433,6 @@ def add_tank_data(generated_proj, tank_data: dict,
         property=en.MAXLEVEL,
         value=tank_data['MaxLevel']
     )
-    # print('Elevation set to', en.getnodevalue(generated_proj, tank_data['IndexNew'], en.ELEVATION))
     generated_proj = _set_source(generated_proj, tank_data, curves)
     return generated_proj
 
