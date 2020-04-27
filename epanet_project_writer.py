@@ -439,6 +439,20 @@ def add_tank_data(generated_proj, tank_data: dict,
         property=en.MAXLEVEL,
         value=tank_data['MaxLevel']
     )
+    if tank_data['MixZoneVolume']:
+        en.setnodevalue(
+            ph=generated_proj,
+            index=tank_data['IndexNew'],
+            property=en.MIXFRACTION,
+            value=tank_data['MixFraction']
+        )
+    else:
+        en.setnodevalue(
+            ph=generated_proj,
+            index=tank_data['IndexNew'],
+            property=en.MIXFRACTION,
+            value=1
+        )
     generated_proj = _set_source(generated_proj, tank_data, curves)
     return generated_proj
 
