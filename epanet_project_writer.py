@@ -191,6 +191,12 @@ def _create_nodes(proj, component_type: str, model_dict: dict):
         en.addnode(ph=proj, id=data['Name'], nodeType=type_index)
         index_new = en.getnodeindex(ph=proj, id=data['Name'])
         model_dict[component_type][index]['IndexNew'] = index_new
+        en.setnodevalue(
+            ph=proj,
+            index=index_new,
+            property=en.INITQUAL,
+            value=data['InitQuality']
+        )
     return proj, model_dict
 
 
