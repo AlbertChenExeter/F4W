@@ -57,9 +57,6 @@ def _set_times(proj, component_type: str, model_dict: dict):
 
 def _set_options(proj, component_type: str, model_dict: dict):
     options_data = model_dict[component_type]
-    junctions = model_dict['Junction']
-    tanks = model_dict['Tank']
-    reservoirs = model_dict['Reservoir']
     if options_data['Trials']:
         en.setoption(proj, en.TRIALS, options_data['Trials'])
     if options_data['Accuracy']:
@@ -107,17 +104,10 @@ def _set_options(proj, component_type: str, model_dict: dict):
         en.setoption(proj, en.TANKORDER, options_data['TankOrder'])
     if options_data['ConcenLimit']:
         en.setoption(proj, en.CONCENLIMIT, options_data['ConcenLimit'])
-    if options_data['TraceNodeIndex']:
-        index_trace_node_old = options_data['TraceNodeIndex']
-        if index_trace_node_old != 0:
-            nodes = {**junctions, **tanks, **reservoirs}
-            index_trace_node_new = nodes[index_trace_node_old]['IndexNew']
-        else:
-            index_trace_node_new = ''
-        en.setqualtype(
-            proj, options_data['QualityType'], options_data['ChemName'],
-            options_data['ChemUnits'], index_trace_node_new
-        )
+    en.setqualtype(
+        proj, options_data['QualityType'], options_data['ChemName'],
+        options_data['ChemUnits'], options_data['TraceNodeID']
+    )
     return proj, model_dict
 
 
@@ -290,7 +280,15 @@ def add_valve_data(generated_proj, valve_data: dict):
             property=en.MINORLOSS,
             value=valve_data['MinorLossCoeff']
         )
-    if valve_data['InitSetting'] >= 0:
+    if valve_data['LinkType'] == 8:
+        # InitSetting cannot be set for GPVs (link type 8). Instead, a head
+        # loss curve ID needs to be set, but there is no toolkit function for
+        # this at present.
+        raise RuntimeError(
+            """ERROR: Model contains a general purpose valve, but the """
+            """EPANET toolkit has no functionality at present to set """
+            """the head curve for these""")
+    else:
         en.setlinkvalue(
             ph=generated_proj,
             index=valve_data['IndexNew'],

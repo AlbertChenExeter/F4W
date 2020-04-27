@@ -103,7 +103,8 @@ def test_get_options(proj_zero_pattern_start):
         'QualityType': 1,
         'ChemName': 'Chlorine',
         'ChemUnits': 'mg/L',
-        'TraceNodeIndex': 0
+        'TraceNodeIndex': 0,
+        'TraceNodeID': ''
     }
 
 

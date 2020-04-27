@@ -103,6 +103,10 @@ def get_options(epanet_proj) -> dict:
     quality_type, chem_name, chem_units, trace_node_index = en.getqualinfo(
         epanet_proj
     )
+    if trace_node_index != 0:
+        trace_node_id = en.getnodeid(epanet_proj, trace_node_index)
+    else:
+        trace_node_id = ''
     return {
         'FlowUnits': en.getflowunits(epanet_proj),
         'Trials': en.getoption(epanet_proj, en.TRIALS),
@@ -131,7 +135,8 @@ def get_options(epanet_proj) -> dict:
         'QualityType': quality_type,
         'ChemName': chem_name,
         'ChemUnits': chem_units,
-        'TraceNodeIndex': trace_node_index
+        'TraceNodeIndex': trace_node_index,
+        'TraceNodeID': trace_node_id
     }
 
 
