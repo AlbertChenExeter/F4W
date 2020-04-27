@@ -128,6 +128,8 @@ async def websockets_server(websocket, path):
 			client_msg = await websocket.recv()
 		except Exception as e:
 			print('Lost client:' +repr(e) )
+			socket_lookup[websocket] = None
+			del socket_lookup[websocket]
 			running = False
 
 		if running:
