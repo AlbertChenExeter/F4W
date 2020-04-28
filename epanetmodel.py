@@ -79,14 +79,6 @@ class EPAnetModel:
         for index in range(1, count.Curves+1):
             self.epanet_model['Curve'][index] = None
 
-        # Initialise controls
-        for index in range(1, count.Controls+1):
-            self.epanet_model['Control'][index] = None
-
-        # # Initialise rules
-        # for index in range(1, count.Rules+1):
-        #     self.epanet_model['Rule'][index] = None
-
         # Get data for every component
         for component in self.epanet_model:
             self._populate_component_data(component)

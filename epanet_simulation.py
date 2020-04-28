@@ -15,6 +15,7 @@ OutputsDynamic = NamedTuple('OutputsDynamic', [
 
 
 def simulate_rpt(epanet_proj) -> None:
+    en.resetreport(ph=epanet_proj)
     # Set to pressure driven model
     en.setdemandmodel(ph=epanet_proj, type=en.PDA, pmin=0,
                       preq=0.1, pexp=0.5)
@@ -23,6 +24,8 @@ def simulate_rpt(epanet_proj) -> None:
     en.setreport(ph=epanet_proj, format='SUMMARY YES')
     en.setreport(ph=epanet_proj, format='NODES ALL')
     en.setreport(ph=epanet_proj, format='LINKS ALL')
+    en.setreport(ph=epanet_proj, format='status yes')
+    en.setreport(ph=epanet_proj, format='quality yes')
     en.report(ph=epanet_proj)
     return None
 
