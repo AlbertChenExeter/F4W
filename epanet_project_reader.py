@@ -237,9 +237,13 @@ def _get_node_common_data(
     except Exception:
         source_pattern = None
         source_pattern_name = None
+    try:
+        position = en.getcoord(epanet_proj, index)
+    except Exception:
+        position = [0, 0]
     return NodeCommonData(
         Name=en.getnodeid(epanet_proj, index),
-        Position=en.getcoord(epanet_proj, index),
+        Position=position,
         Elevation=en.getnodevalue(epanet_proj, index, en.ELEVATION),
         InitQuality=en.getnodevalue(epanet_proj, index, en.INITQUAL),
         SourceQuality=source_quality,
