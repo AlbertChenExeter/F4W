@@ -197,14 +197,15 @@ def test_populate_project_links(
     assert True
 
 
-def test_compare_inp_files(
-        dict_from_inp_without_gpv, proj_from_inp_without_gpv):
-    # To assist with trouble shooting, create .inp files from the two projects
-    # for comparison. Components should match but may be in different orders.
-    proj_new = epw.populate_project(
-        dict_from_inp_without_gpv, rpt_file='outputs/test.rpt')
-    en.saveinpfile(proj_from_inp_without_gpv, 'outputs/from_proj_inp.inp')
-    en.saveinpfile(proj_new, 'outputs/from_proj_new.inp')
+# def test_compare_inp_files(
+#         dict_from_inp_without_gpv, proj_from_inp_without_gpv):
+#     # To assist with trouble shooting, create .inp files from the two
+#     # projects for comparison. Components should match but may be in
+#     # different orders.
+#     proj_new = epw.populate_project(
+#         dict_from_inp_without_gpv, rpt_file='outputs/test.rpt')
+#     en.saveinpfile(proj_from_inp_without_gpv, 'outputs/from_proj_inp.inp')
+#     en.saveinpfile(proj_new, 'outputs/from_proj_new.inp')
 
 
 def test_simulation_results_match(
@@ -220,74 +221,82 @@ def test_simulation_results_match(
     outputs_inp = es.simulate_df(proj_from_inp_without_gpv)
     # 1. Ranges
     for key in outputs_new.Ranges:
-        assert round(outputs_new.Ranges[key]['minval'], 0) == round(
-            outputs_inp.Ranges[key]['minval'], 0)
-        assert round(outputs_new.Ranges[key]['maxval'], 0) == round(
-            outputs_inp.Ranges[key]['maxval'], 0)
+        assert round(outputs_new.Ranges[key]['minval'], 2) == round(
+            outputs_inp.Ranges[key]['minval'], 2)
+        assert round(outputs_new.Ranges[key]['maxval'], 2) == round(
+            outputs_inp.Ranges[key]['maxval'], 2)
     # 2. Results at time 0
     links = [
-        'P1', 'P2', 'P3', 'pump1', 'prv', 'psv', 'pbv', 'fcv', 'tcv', 'tcv2']
-    nodes = ['J0', 'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'R1', 'T1']
+        'P1', 'P2', 'P3', 'pump1', 'prv', 'psv', 'pbv', 'fcv', 'tcv']
+    nodes = ['J0', 'J1', 'J2', 'J3', 'J4', 'J5', 'J7', 'R1', 'T1']
     time = 0
     for link in links:
         for attribute in outputs_new.HydraulicLinks[time][link]:
             assert round(
-                outputs_new.HydraulicLinks[time][link][attribute], 0) == round(
-                    outputs_inp.HydraulicLinks[time][link][attribute], 0)
+                outputs_new.HydraulicLinks[time][link][attribute], 2) == round(
+                    outputs_inp.HydraulicLinks[time][link][attribute], 2)
         for attribute in outputs_new.QualityLinks[time][link]:
             assert round(
-                outputs_new.QualityLinks[time][link][attribute], 0) == round(
-                    outputs_inp.QualityLinks[time][link][attribute], 0)
+                outputs_new.QualityLinks[time][link][attribute], 2) == round(
+                    outputs_inp.QualityLinks[time][link][attribute], 2)
     for node in nodes:
         for attribute in outputs_new.HydraulicNodes[time][node]:
             assert round(
-                outputs_new.HydraulicNodes[time][node][attribute], 0) == round(
-                outputs_inp.HydraulicNodes[time][node][attribute], 0)
+                outputs_new.HydraulicNodes[time][node][attribute], 2) == round(
+                outputs_inp.HydraulicNodes[time][node][attribute], 2)
         for attribute in outputs_new.QualityNodes[time][node]:
             assert round(
-                outputs_new.QualityNodes[time][node][attribute], 0) == round(
-                outputs_inp.QualityNodes[time][node][attribute], 0)
+                outputs_new.QualityNodes[time][node][attribute], 2) == round(
+                outputs_inp.QualityNodes[time][node][attribute], 2)
     # 3. Results at time 86400
     time = 43200
     for link in links:
         for attribute in outputs_new.HydraulicLinks[time][link]:
             print('\noutputs_new.HydraulicLinks[{}][{}][{}] = {}'.format(
-                time, link, attribute, outputs_new.HydraulicLinks[time][link][attribute]
+                time, link, attribute, outputs_new.HydraulicLinks[
+                    time][link][attribute]
             ))
             print('outputs_inp.HydraulicLinks[{}][{}][{}] = {}\n'.format(
-                time, link, attribute, outputs_inp.HydraulicLinks[time][link][attribute]
+                time, link, attribute, outputs_inp.HydraulicLinks[
+                    time][link][attribute]
             ))
             assert round(
-                outputs_new.HydraulicLinks[time][link][attribute], 0) == round(
-                    outputs_inp.HydraulicLinks[time][link][attribute], 0)
+                outputs_new.HydraulicLinks[time][link][attribute], 2) == round(
+                    outputs_inp.HydraulicLinks[time][link][attribute], 2)
         for attribute in outputs_new.QualityLinks[time][link]:
             print('\noutputs_new.QualityLinks[{}][{}][{}] = {}'.format(
-                time, link, attribute, outputs_new.QualityLinks[time][link][attribute]
+                time, link, attribute, outputs_new.QualityLinks[
+                    time][link][attribute]
             ))
             print('outputs_inp.QualityLinks[{}][{}][{}] = {}\n'.format(
-                time, link, attribute, outputs_inp.QualityLinks[time][link][attribute]
+                time, link, attribute, outputs_inp.QualityLinks[
+                    time][link][attribute]
             ))
             assert round(
-                outputs_new.QualityLinks[time][link][attribute], 0) == round(
-                    outputs_inp.QualityLinks[time][link][attribute], 0)
+                outputs_new.QualityLinks[time][link][attribute], 2) == round(
+                    outputs_inp.QualityLinks[time][link][attribute], 2)
     for node in nodes:
         for attribute in outputs_new.HydraulicNodes[time][node]:
             print('\noutputs_new.HydraulicNodes[{}][{}][{}] = {}'.format(
-                time, node, attribute, outputs_new.HydraulicNodes[time][node][attribute]
+                time, node, attribute, outputs_new.HydraulicNodes[
+                    time][node][attribute]
             ))
             print('outputs_inp.HydraulicNodes[{}][{}][{}] = {}\n'.format(
-                time, node, attribute, outputs_inp.HydraulicNodes[time][node][attribute]
+                time, node, attribute, outputs_inp.HydraulicNodes[
+                    time][node][attribute]
             ))
             assert round(
-                outputs_new.HydraulicNodes[time][node][attribute], 0) == round(
-                outputs_inp.HydraulicNodes[time][node][attribute], 0)
+                outputs_new.HydraulicNodes[time][node][attribute], 2) == round(
+                outputs_inp.HydraulicNodes[time][node][attribute], 2)
         for attribute in outputs_new.QualityNodes[time][node]:
             print('\noutputs_new.QualityNodes[{}][{}][{}] = {}'.format(
-                time, node, attribute, outputs_new.QualityNodes[time][node][attribute]
+                time, node, attribute, outputs_new.QualityNodes[
+                    time][node][attribute]
             ))
             print('outputs_inp.QualityNodes[{}][{}][{}] = {}\n'.format(
-                time, node, attribute, outputs_inp.QualityNodes[time][node][attribute]
+                time, node, attribute, outputs_inp.QualityNodes[
+                    time][node][attribute]
             ))
             assert round(
-                outputs_new.QualityNodes[time][node][attribute], 0) == round(
-                outputs_inp.QualityNodes[time][node][attribute], 0)
+                outputs_new.QualityNodes[time][node][attribute], 2) == round(
+                outputs_inp.QualityNodes[time][node][attribute], 2)

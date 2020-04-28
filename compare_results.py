@@ -10,7 +10,7 @@ def main(link_id: str, node_id: str, plot_all: bool = False,
          sim_from_new_inps: bool = False):
 
     network_name1 = 'name1'
-    inp_file = './test_inputs/test_without_gpv.inp'
+    inp_file = './test_inputs/simple_test.inp'
     model_inp = EPAnetModel(network_name=network_name1, filename=inp_file)
     inp_proj = model_inp.inp_proj
     outputs_inp = es.simulate_df(inp_proj)
@@ -22,7 +22,7 @@ def main(link_id: str, node_id: str, plot_all: bool = False,
         outputs_inp = es.simulate_df(model_name1.inp_proj)
 
     network_name2 = 'name2'
-    inp_file = './test_inputs/test_without_gpv.inp'
+    inp_file = './test_inputs/simple_test.inp'
     model_proj = EPAnetModel(network_name=network_name2, filename=inp_file)
     inp_dict = model_proj.epanet_model
     proj_new = epw.populate_project(
@@ -81,7 +81,7 @@ def main(link_id: str, node_id: str, plot_all: bool = False,
             count += 1
         plt.show()
 
-    # Plot results for selected node
+    # Plot results for selected node9s)
     for node in nodes:
         count = 0
         num_attributes = len(
@@ -122,5 +122,5 @@ if __name__ == "__main__":
     link_id = 'P2'
     node_id = 'J7'
     plot_all = False
-    sim_from_new_inps = True
+    sim_from_new_inps = False
     main(link_id, node_id, plot_all, sim_from_new_inps)
