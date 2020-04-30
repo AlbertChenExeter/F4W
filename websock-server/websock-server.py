@@ -2,9 +2,7 @@ import sys
 sys.path.append('../')
 import os
 import time
-import socket
-
-#from websock import WebSocketServer
+import datetime
 
 import asyncio
 import websockets
@@ -137,6 +135,48 @@ async def websockets_server(websocket, path):
 			print('got:' + incomming_packet['header'])
 
 			##dispatch it ...
+
+			if incomming_packet['header'] == 'request_leaflet_animation_data':
+
+				try:
+					#what to do?
+					#1. at the moment, just bundle up sim data like we did before and lob it over to the client
+					#2. at some point in the future, we can use the client to say what simulation data it wants
+					#   & just send that over for packet size reduction
+
+					start_time = time.time()
+
+					if socket_lookup[websocket].inp_proj_hyd_status not in [SimStatus.finished, SimStatus.closed]:
+						socket_lookup[websocket].simulate_hyd_step_from_inp(True)
+					else:
+						##restart simulation?
+						socket_lookup[websocket].init_hyd_from_inp()
+						socket_lookup[websocket].simulate_hyd_step_from_inp(True)
+
+					duration = time.time() - start_time
+					print('Sim Time:' + str(duration))
+					packet = {}
+					packet['header'] = 'leaflet_animation_data'
+					packet['data'] = {}
+
+					timeKey = list(socket_lookup[websocket].inp_proj_result.HydraulicNodes.keys())
+					if len(timeKey) > 0:
+						comp_time = time.time()
+						packet['data']['time_step'] = timeKey[0]
+						#packet['data']['HydraulicNodes'] = socket_lookup[websocket].inp_proj_result.HydraulicNodes[timeKey[0]]
+						packet['data']['HydraulicLinks'] = socket_lookup[websocket].inp_proj_result.HydraulicLinks[timeKey[0]]
+
+						data = json.dumps(packet)
+						compressed_data = pako_deflate(data)
+						print('Anim packet:' + str(len(data)) +'->' + str(len(compressed_data)))
+						print('Comp time:' + str(time.time() - comp_time))
+						duration = time.time() - start_time
+						print('Total time:' + str(duration))
+						await websocket.send(compressed_data)
+
+				except Exception as err:
+					print("request_leaflet_animation_data failed - " + str(err) )
+
 			if incomming_packet['header'] == 'get_network_4_leaflet':
 				#what do do?
 				#1. load level
@@ -217,20 +257,23 @@ async def websockets_server(websocket, path):
 
 				epanet_inp_file = incomming_packet['data']
 
-				network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
-				socket_lookup[websocket] = EPAnetModel(network_name, epanet_inp_file)
-				socket_lookup[websocket].init_hyd_from_inp()
+				try:
+					network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
+					socket_lookup[websocket] = EPAnetModel(network_name, epanet_inp_file)
+					socket_lookup[websocket].init_hyd_from_inp()
 
-				packet = {}
-				packet['header'] = 'network'
-				packet['data'] = socket_lookup[websocket].model
+					packet = {}
+					packet['header'] = 'network'
+					packet['data'] = socket_lookup[websocket].model
 
-				data = json.dumps(packet)
-				compressed_data = pako_deflate(data)
-				print('Network packet:' + str(len(data)) +'->' + str(len(compressed_data)))
-				original_data = pako_inflate(compressed_data)
+					data = json.dumps(packet)
+					compressed_data = pako_deflate(data)
+					print('Network packet:' + str(len(data)) +'->' + str(len(compressed_data)))
+					original_data = pako_inflate(compressed_data)
 
-				await websocket.send(compressed_data)
+					await websocket.send(compressed_data)
+				except:
+					print('Malformed get network request')
 
 			if incomming_packet['header'] == 'give me some data':
 				if socket_lookup[websocket].inp_proj_hyd_status not in [SimStatus.finished, SimStatus.closed]:
