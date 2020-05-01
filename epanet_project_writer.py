@@ -104,11 +104,19 @@ def _set_options(proj, component_type: str, model_dict: dict):
         en.setoption(proj, en.TANKORDER, options_data['TankOrder'])
     if options_data['ConcenLimit']:
         en.setoption(proj, en.CONCENLIMIT, options_data['ConcenLimit'])
-    en.setqualtype(
-        proj, options_data['QualityType'], options_data['ChemName'],
-        options_data['ChemUnits'], options_data['TraceNodeID']
-    )
+    if all((key in options_data) for key in [
+            'QualityType', 'TraceNodeID', 'ChemName', 'ChemUnits']):
+        en.setqualtype(
+            proj, options_data['QualityType'], options_data['ChemName'],
+            options_data['ChemUnits'], options_data['TraceNodeID']
+        )
     return proj, model_dict
+
+
+def _empty_str_if_not_in_dict(key: str, dict: dict) -> str:
+    if key in dict:
+        return dict[key]
+    return ''
 
 
 def _generate_curves(proj, component_type: str, model_dict: dict):
@@ -439,7 +447,7 @@ def add_tank_data(generated_proj, tank_data: dict,
         property=en.MAXLEVEL,
         value=tank_data['MaxLevel']
     )
-    if tank_data['MixZoneVolume']:
+    if tank_data['MixFraction']:
         en.setnodevalue(
             ph=generated_proj,
             index=tank_data['IndexNew'],
