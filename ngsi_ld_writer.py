@@ -324,13 +324,14 @@ def json_ld_reservoir(data: dict, options: dict,
                 'value': data[
                     'SourceQuality'] * conversion_factors.Concentration,
                 'unitCode': STANDARD_UNITS['Concentration']
-            },
-            'sourcePattern': {
+            }
+        }
+        if data['SourcePatternName']:
+            data_model_dict['sourceCategory']['sourcePattern'] = {
                 'type': 'Relationship',
                 'object': 'urn:ngsi-ld:Pattern:{}'.format(
                     data['SourcePatternName'])
             }
-        }
     return data_model_dict
 
 
@@ -399,13 +400,14 @@ def json_ld_junction(data: dict, options: dict,
                 'value': data[
                     'SourceQuality'] * conversion_factors.Concentration,
                 'unitCode': STANDARD_UNITS['Concentration']
-            },
-            'sourcePattern': {
+            }
+        }
+        if data['SourcePatternName']:
+            data_model_dict['sourceCategory']['sourcePattern'] = {
                 'type': 'Relationship',
                 'object': 'urn:ngsi-ld:Pattern:{}'.format(
                     data['SourcePatternName'])
             }
-        }
     return data_model_dict
 
 
@@ -498,13 +500,14 @@ def json_ld_tank(data: dict, options: dict,
                 'value': data[
                     'SourceQuality'] * conversion_factors.Concentration,
                 'unitCode': STANDARD_UNITS['Concentration']
-            },
-            'sourcePattern': {
+            }
+        }
+        if data['SourcePatternName']:
+            data_model_dict['sourceCategory']['sourcePattern'] = {
                 'type': 'Relationship',
                 'object': 'urn:ngsi-ld:Pattern:{}'.format(
                     data['SourcePatternName'])
             }
-        }
     # print('\nTank data dict (original) =', data)
     # print('Tank ngsi-ld data model (posted) =', data_model_dict)
     return data_model_dict
