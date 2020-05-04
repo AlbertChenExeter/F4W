@@ -28,17 +28,17 @@ def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
     model = EPAnetModel(network_name, epanet_inp_file,
                         output_path, inp_coordinate_system)
 
-    # 2. Run simulation with .inp file
-    model.simulate_from_inp(df)
+    # # 2. Run simulation with .inp file
+    # model.simulate_from_inp(df)
 
-    # # Alternatively, run step by step hydraulic simulation with .inp file
-    # model.init_hyd_from_inp()
-    # while model.inp_proj_hyd_status in [
-    #         SimStatus.initialised, SimStatus.started]:
-    #     model.simulate_hyd_step_from_inp()
+    # Alternatively, run step by step hydraulic simulation with .inp file
+    model.init_from_inp()
+    while model.inp_proj_status in [
+            SimStatus.initialised, SimStatus.started]:
+        model.simulate_step_from_inp()
 
-    # print('result from inp file = \n{}'.format(
-    #     model.inp_proj_result))
+    print('result from inp file = \n{}'.format(
+        model.inp_proj_result))
 
     # # 3. Generate network in EPANET project using data from Python dictionaries
     # model.populate_project_from_inp()

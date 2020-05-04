@@ -76,11 +76,11 @@ def send_data(client, packet):
 def on_data_receive(client, data):
 	print('on_data_receive:' + str(data))
 
-	if socket_lookup[client].inp_proj_hyd_status not in [SimStatus.finished, SimStatus.closed]:
-		socket_lookup[client].simulate_hyd_step_from_inp(True)
+	if socket_lookup[client].inp_proj_status not in [SimStatus.finished, SimStatus.closed]:
+		socket_lookup[client].simulate_step_from_inp(True)
 	else:
 		##restart simulation?
-		socket_lookup[client].init_hyd_from_inp()
+		socket_lookup[client].init_from_inp()
 
 	packet = {}
 	packet['header'] = 'sim'
@@ -97,7 +97,7 @@ def on_connection_open(client):
 	epanet_inp_file = '../inputs/d-town.inp'
 	network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
 	socket_lookup[client] = EPAnetModel(network_name, epanet_inp_file)
-	socket_lookup[client].init_hyd_from_inp()
+	socket_lookup[client].init_from_inp()
 
 	packet = {}
 	packet['header'] = 'network'
@@ -146,12 +146,12 @@ async def websockets_server(websocket, path):
 
 					start_time = time.time()
 
-					if socket_lookup[websocket].inp_proj_hyd_status not in [SimStatus.finished, SimStatus.closed]:
-						socket_lookup[websocket].simulate_hyd_step_from_inp(True)
+					if socket_lookup[websocket].inp_proj_status not in [SimStatus.finished, SimStatus.closed]:
+						socket_lookup[websocket].simulate_step_from_inp(True)
 					else:
 						##restart simulation?
-						socket_lookup[websocket].init_hyd_from_inp()
-						socket_lookup[websocket].simulate_hyd_step_from_inp(True)
+						socket_lookup[websocket].init_from_inp()
+						socket_lookup[websocket].simulate_step_from_inp(True)
 
 					duration = time.time() - start_time
 					print('Sim Time:' + str(duration))
@@ -183,7 +183,7 @@ async def websockets_server(websocket, path):
 				epanet_inp_file = '../inputs/WIS309_names_shortened.inp'
 				network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
 				socket_lookup[websocket] = EPAnetModel(network_name, epanet_inp_file)
-				socket_lookup[websocket].init_hyd_from_inp()
+				socket_lookup[websocket].init_from_inp()
 				#2. get data out of it
 				#-junction, tank & reservior data
 				#-links: 0-8
@@ -260,7 +260,7 @@ async def websockets_server(websocket, path):
 				try:
 					network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
 					socket_lookup[websocket] = EPAnetModel(network_name, epanet_inp_file)
-					socket_lookup[websocket].init_hyd_from_inp()
+					socket_lookup[websocket].init_from_inp()
 
 					packet = {}
 					packet['header'] = 'network'
@@ -276,11 +276,11 @@ async def websockets_server(websocket, path):
 					print('Malformed get network request')
 
 			if incomming_packet['header'] == 'give me some data':
-				if socket_lookup[websocket].inp_proj_hyd_status not in [SimStatus.finished, SimStatus.closed]:
-					socket_lookup[websocket].simulate_hyd_step_from_inp(True)
+				if socket_lookup[websocket].inp_proj_status not in [SimStatus.finished, SimStatus.closed]:
+					socket_lookup[websocket].simulate_step_from_inp(True)
 				else:
 					##restart simulation?
-					socket_lookup[websocket].init_hyd_from_inp()
+					socket_lookup[websocket].init_from_inp()
 
 				packet = {}
 				packet['header'] = 'sim'

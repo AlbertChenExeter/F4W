@@ -30,14 +30,18 @@ def simulate_rpt(epanet_proj) -> None:
     return None
 
 
-def initialise_hyd_simulation(epanet_proj):
+def initialise_simulation(epanet_proj):
     count = epr.get_component_count(epanet_proj)
     en.setdemandmodel(ph=epanet_proj, type=en.PDA, pmin=0,
                       preq=0.1, pexp=0.5)
     en.openH(ph=epanet_proj)
-    en.initH(ph=epanet_proj, initFlag=1)
+    en.initH(ph=epanet_proj, initFlag=0)
+    en.openQ(ph=epanet_proj)
+    en.initQ(ph=epanet_proj, saveFlag=0)
     hydraulic_node_dict = {}
     hydraulic_link_dict = {}
+    quality_node_dict = {}
+    quality_link_dict = {}
     simulation_ranges = {}
     simulation_ranges['node_quality'] = ValueRange()
     simulation_ranges['junction_pressure'] = ValueRange()
@@ -49,20 +53,20 @@ def initialise_hyd_simulation(epanet_proj):
     simulation_ranges['link_quality'] = ValueRange()
     simulation_ranges['valve_status'] = ValueRange()
     simulation_ranges['pump_state'] = ValueRange()
-    return [epanet_proj, count, hydraulic_node_dict,
-            hydraulic_link_dict, simulation_ranges]
+    return [epanet_proj, count,
+            OutputsDynamic(
+                HydraulicNodes=hydraulic_node_dict,
+                HydraulicLinks=hydraulic_link_dict,
+                QualityNodes=quality_node_dict,
+                QualityLinks=quality_link_dict,
+                Ranges=simulation_ranges
+                )
+            ]
 
 
-def initialise_quality_simulation(epanet_proj):
-    en.openQ(ph=epanet_proj)
-    en.initQ(ph=epanet_proj, saveFlag=0)
-    quality_node_dict = {}
-    quality_link_dict = {}
-    return [epanet_proj, quality_node_dict, quality_link_dict]
-
-
-def finish_hyd_simulation(epanet_proj):
+def finish_simulation(epanet_proj):
     en.closeH(ph=epanet_proj)
+    en.closeQ(ph=epanet_proj)
     return epanet_proj
 
 
@@ -71,18 +75,45 @@ def finish_quality_simulation(epanet_proj):
     return epanet_proj
 
 
-def simulate_hyd_step(epanet_proj, count: epr.Count, hydraulic_node_dict: dict,
-                      hydraulic_link_dict: dict, simulation_ranges: dict):
+def simulate_step(epanet_proj, count: epr.Count, proj_result: OutputsDynamic):
     en.runH(ph=epanet_proj)
+    en.runQ(ph=epanet_proj)
     [hydraulic_node_dict, simulation_ranges] = update_node_hyd_results(
-        hydraulic_node_dict, epanet_proj, count.Nodes, simulation_ranges
+        proj_result.HydraulicNodes,
+        epanet_proj,
+        count.Nodes,
+        proj_result.Ranges
     )
     [hydraulic_link_dict, simulation_ranges] = update_link_hyd_results(
-        hydraulic_link_dict, epanet_proj, count.Links, simulation_ranges
+        proj_result.HydraulicLinks,
+        epanet_proj,
+        count.Links,
+        simulation_ranges
+    )
+    [quality_node_dict, simulation_ranges] = update_node_hyd_results(
+        proj_result.QualityNodes,
+        epanet_proj,
+        count.Nodes,
+        simulation_ranges
+    )
+    [quality_link_dict, simulation_ranges] = update_link_quality_results(
+        proj_result.QualityLinks,
+        epanet_proj,
+        count.Links,
+        simulation_ranges
     )
     t = en.nextH(ph=epanet_proj)
-    return [epanet_proj, t, hydraulic_node_dict, hydraulic_link_dict,
-            simulation_ranges]
+    t = en.nextQ(ph=epanet_proj)
+    return [epanet_proj,
+            t,
+            OutputsDynamic(
+                HydraulicNodes=hydraulic_node_dict,
+                HydraulicLinks=hydraulic_link_dict,
+                QualityNodes=quality_node_dict,
+                QualityLinks=quality_link_dict,
+                Ranges=simulation_ranges
+                )
+            ]
 
 
 def simulate_quality_step(epanet_proj, count: epr.Count,
@@ -200,39 +231,17 @@ def simulate_df(epanet_proj) -> OutputsDynamic:
     # Generate inp file for comparison
     en.saveinpfile(ph=epanet_proj, filename='outputs/epanet_proj.inp')
 
-    # Initialise hydraulic simulation and storage
-    [epanet_proj, count, hydraulic_node_dict,
-     hydraulic_link_dict, simulation_ranges] = initialise_hyd_simulation(
-         epanet_proj)
+    # Initialise hydraulic and quality simulation and storage
+    [epanet_proj, count, proj_result] = initialise_simulation(epanet_proj)
 
     # Run hydraulic simulation
     while True:
-        [epanet_proj, t, hydraulic_node_dict,
-         hydraulic_link_dict, simulation_ranges] = simulate_hyd_step(
-            epanet_proj, count, hydraulic_node_dict, hydraulic_link_dict,
-            simulation_ranges)
+        [epanet_proj, t, proj_result] = simulate_step(
+            epanet_proj, count, proj_result)
         if t <= 0:
             break
-    epanet_proj = finish_hyd_simulation(epanet_proj)
-
-    # Run quality simulation
-    [epanet_proj, quality_node_dict,
-     quality_link_dict] = initialise_quality_simulation(epanet_proj)
-    while True:
-        [epanet_proj, t, quality_node_dict,
-         quality_link_dict, simulation_ranges] = simulate_quality_step(
-            epanet_proj, count, quality_node_dict, quality_link_dict,
-            simulation_ranges)
-        if t <= 0:
-            break
-    finish_quality_simulation(epanet_proj)
+    epanet_proj = finish_simulation(epanet_proj)
 
     print('Sim. time: ' + str(time.time() - profile_time))
 
-    return OutputsDynamic(
-        HydraulicNodes=hydraulic_node_dict,
-        HydraulicLinks=hydraulic_link_dict,
-        QualityNodes=quality_node_dict,
-        QualityLinks=quality_link_dict,
-        Ranges=simulation_ranges
-    )
+    return proj_result

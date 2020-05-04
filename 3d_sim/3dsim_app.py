@@ -83,7 +83,7 @@ def main():
 	network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
 	current_model = EPAnetModel(network_name, epanet_inp_file)
 
-	current_model.init_hyd_from_inp()
+	current_model.init_from_inp()
 
 	visualisationModel = sim3d_visualiser(current_model)
 
