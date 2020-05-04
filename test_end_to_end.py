@@ -33,28 +33,28 @@ def model_retrieved():
 # Then the dictionary components used in
 # epanet_project_writer.py should match the components of a dictionary
 
-def test_patterns_with_fiware(model_posted, model_retrieved):
-    # 1. There should be the correct number of patterns
-    assert len(model_posted.epanet_model['Pattern']) == len(
-        model_retrieved.fiware_model['Pattern'])
+# def test_patterns_with_fiware(model_posted, model_retrieved):
+#     # 1. There should be the correct number of patterns
+#     assert len(model_posted.epanet_model['Pattern']) == len(
+#         model_retrieved.fiware_model['Pattern'])
 
 
-def test_curves_with_fiware(model_posted, model_retrieved):
-    # 1. There should be the correct number of curves
-    assert len(model_posted.epanet_model['Curve']) == len(
-        model_retrieved.fiware_model['Curve'])
+# def test_curves_with_fiware(model_posted, model_retrieved):
+#     # 1. There should be the correct number of curves
+#     assert len(model_posted.epanet_model['Curve']) == len(
+#         model_retrieved.fiware_model['Curve'])
 
 
-def test_cv_pipes_with_fiware(model_posted, model_retrieved):
-    # 1. There should be the correct number of check valve pipes
-    assert len(model_posted.epanet_model['CheckValvePipe']) == len(
-        model_retrieved.fiware_model['CheckValvePipe'])
+# def test_cv_pipes_with_fiware(model_posted, model_retrieved):
+#     # 1. There should be the correct number of check valve pipes
+#     assert len(model_posted.epanet_model['CheckValvePipe']) == len(
+#         model_retrieved.fiware_model['CheckValvePipe'])
 
 
-def test_pipes_with_fiware(model_posted, model_retrieved):
-    # 1. There should be the correct number of pipes
-    assert len(model_posted.epanet_model['Pipe']) == len(
-        model_retrieved.fiware_model['Pipe'])
+# def test_pipes_with_fiware(model_posted, model_retrieved):
+#     # 1. There should be the correct number of pipes
+#     assert len(model_posted.epanet_model['Pipe']) == len(
+#         model_retrieved.fiware_model['Pipe'])
 
 
 # def test_pumps_with_fiware(model_posted, model_retrieved):
@@ -84,7 +84,7 @@ def test_pipes_with_fiware(model_posted, model_retrieved):
 # def test_fcvs_with_fiware(model_posted, model_retrieved):
 #     # 1. There should be the correct number of fcvs
 #     assert len(model_posted.epanet_model['FCValve']) == len(
-#         model_retrieved.fiware_model['FCalve'])
+#         model_retrieved.fiware_model['FCValve'])
 
 
 # def test_tcvs_with_fiware(model_posted, model_retrieved):
@@ -95,26 +95,26 @@ def test_pipes_with_fiware(model_posted, model_retrieved):
 
 # def test_gpvs_with_fiware(model_posted, model_retrieved):
 #     # 1. There should be the correct number of gpvs
-#     assert len(model_posted.epanet_model['GPRValve']) == len(
+#     assert len(model_posted.epanet_model['GPValve']) == len(
 #         model_retrieved.fiware_model['GPValve'])
 
 
-# def test_reservoirs_with_fiware(model_posted, model_retrieved):
-#     # 1. There should be the correct number of reservoirs
-#     assert len(model_posted.epanet_model['Reservoir']) == len(
-#         model_retrieved.fiware_model['Reservoir'])
+def test_reservoirs_with_fiware(model_posted, model_retrieved):
+    # 1. There should be the correct number of reservoirs
+    assert len(model_posted.epanet_model['Reservoir']) == len(
+        model_retrieved.fiware_model['Reservoir'])
 
 
-# def test_tanks_with_fiware(model_posted, model_retrieved):
-#     # 1. There should be the correct number of tanks
-#     assert len(model_posted.epanet_model['Tank']) == len(
-#         model_retrieved.fiware_model['Tank'])
+def test_tanks_with_fiware(model_posted, model_retrieved):
+    # 1. There should be the correct number of tanks
+    assert len(model_posted.epanet_model['Tank']) == len(
+        model_retrieved.fiware_model['Tank'])
 
 
-# def test_junctions_with_fiware(model_posted, model_retrieved):
-#     # 1. There should be the correct number of junctions
-#     assert len(model_posted.epanet_model['Junction']) == len(
-#         model_retrieved.fiware_model['Junction'])
+def test_junctions_with_fiware(model_posted, model_retrieved):
+    # 1. There should be the correct number of junctions
+    assert len(model_posted.epanet_model['Junction']) == len(
+        model_retrieved.fiware_model['Junction'])
 
 
 # def test_options_with_fiware(model_posted, model_retrieved):
