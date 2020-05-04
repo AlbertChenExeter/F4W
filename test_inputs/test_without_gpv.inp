@@ -54,8 +54,7 @@ pattern_def            	1.0         	0.8         	0.6         	0.4         	0.6 
 
 [CURVES]
 ;ID              	X-Value     	Y-Value
-curve_pump               	1500        	250        
-curve_gpv               	10        	20     
+curve_pump               	1500        	250
 
 [CONTROLS]
 

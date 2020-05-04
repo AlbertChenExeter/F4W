@@ -32,7 +32,7 @@ def _type_from_id(entity_id: list) -> str:
 
 def _pipe_type_from_entity(pipe_ngsi_ld: list) -> list:
     init_status = pipe_ngsi_ld['initialStatus']['value']
-    if init_status == 2:
+    if init_status == 'CV':
         return [0, 'CheckValvePipe']
     return [1, 'Pipe']
 
@@ -390,8 +390,6 @@ def model_from_fiware(client_id: str, client_secret: str,
     for tank in tanks:
         node_count += 1
         model['Tank'][node_count] = _tank_dict(tank)
-        # print('Tank ngsi-ld data model (retrieved) =', tank)
-        # print('\nTank data dict (generated) =', model['Tank'][node_count])
     junctions = fc.retrieve_entities(
         access_token, 'Junction', gateway_server, network_name)
     for junction in junctions:

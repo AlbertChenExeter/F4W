@@ -508,8 +508,6 @@ def json_ld_tank(data: dict, options: dict,
                 'object': 'urn:ngsi-ld:Pattern:{}'.format(
                     data['SourcePatternName'])
             }
-    # print('\nTank data dict (original) =', data)
-    # print('Tank ngsi-ld data model (posted) =', data_model_dict)
     return data_model_dict
 
 

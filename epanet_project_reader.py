@@ -329,6 +329,10 @@ def get_node_tank_data(
 def get_link_pipe_data(
         epanet_proj, index: int) -> dict:
     common_data = _get_link_common_data(epanet_proj, index)
+    if common_data.LinkType == 0:
+        init_status = 2
+    else:
+        init_status = common_data.InitStatus
     return {
         'Name': common_data.Name,
         'StartNodeIndex': common_data.StartNodeIndex,
@@ -337,7 +341,7 @@ def get_link_pipe_data(
         'EndNodeID': common_data.EndNodeID,
         'StartNodeType': common_data.StartNodeType,
         'EndNodeType': common_data.EndNodeType,
-        'InitStatus': common_data.InitStatus,
+        'InitStatus': init_status,
         'KBulk': common_data.KBulk,
         'KWall': common_data.KWall,
         'Length': en.getlinkvalue(epanet_proj, index, en.LENGTH),
