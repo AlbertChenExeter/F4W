@@ -6,6 +6,7 @@ import datetime
 
 import asyncio
 import websockets
+import json
 
 
 from epanetmodel import *
@@ -129,40 +130,40 @@ async def websockets_server(websocket, path):
 
 				leaflet_model = {}
 				leaflet_model['junction'] = {}
-				for key in socket_lookup[websocket].model['Junction']:
-					name = socket_lookup[websocket].model['Junction'][key]['Name']
+				for key in socket_lookup[websocket].epanet_model['Junction']:
+					name = socket_lookup[websocket].epanet_model['Junction'][key]['Name']
 
 					leaflet_model['junction'][name] = {}
-					leaflet_model['junction'][name]['x'] = socket_lookup[websocket].model['Junction'][key]['Position'][0]
-					leaflet_model['junction'][name]['y'] = socket_lookup[websocket].model['Junction'][key]['Position'][1]
+					leaflet_model['junction'][name]['x'] = socket_lookup[websocket].epanet_model['Junction'][key]['Position'][0]
+					leaflet_model['junction'][name]['y'] = socket_lookup[websocket].epanet_model['Junction'][key]['Position'][1]
 
 				leaflet_model['tank'] = {}
-				for key in socket_lookup[websocket].model['Tank']:
-					name = socket_lookup[websocket].model['Tank'][key]['Name']
+				for key in socket_lookup[websocket].epanet_model['Tank']:
+					name = socket_lookup[websocket].epanet_model['Tank'][key]['Name']
 
 					leaflet_model['tank'][name] = {}
-					leaflet_model['tank'][name]['x'] = socket_lookup[websocket].model['Tank'][key]['Position'][0]
-					leaflet_model['tank'][name]['y'] = socket_lookup[websocket].model['Tank'][key]['Position'][1]
+					leaflet_model['tank'][name]['x'] = socket_lookup[websocket].epanet_model['Tank'][key]['Position'][0]
+					leaflet_model['tank'][name]['y'] = socket_lookup[websocket].epanet_model['Tank'][key]['Position'][1]
 
 				leaflet_model['reservoir'] = {}
-				for key in socket_lookup[websocket].model['Reservoir']:
-					name = socket_lookup[websocket].model['Reservoir'][key]['Name']
+				for key in socket_lookup[websocket].epanet_model['Reservoir']:
+					name = socket_lookup[websocket].epanet_model['Reservoir'][key]['Name']
 
 					leaflet_model['reservoir'][name] = {}
-					leaflet_model['reservoir'][name]['x'] = socket_lookup[websocket].model['Reservoir'][key]['Position'][0]
-					leaflet_model['reservoir'][name]['y'] = socket_lookup[websocket].model['Reservoir'][key]['Position'][1]
+					leaflet_model['reservoir'][name]['x'] = socket_lookup[websocket].epanet_model['Reservoir'][key]['Position'][0]
+					leaflet_model['reservoir'][name]['y'] = socket_lookup[websocket].epanet_model['Reservoir'][key]['Position'][1]
 
 				for link_type in epr.LINK_TYPES:
 					label = epr.LINK_TYPES[link_type]
-					if label in socket_lookup[websocket].model:
+					if label in socket_lookup[websocket].epanet_model:
 						leaflet_model[label.lower()] = {}
 
-						print("Writing "+ label +" ->" + str(len(socket_lookup[websocket].model[label])))
+						print("Writing "+ label +" ->" + str(len(socket_lookup[websocket].epanet_model[label])))
 
-						if len(socket_lookup[websocket].model[label]) > 0:
-							for link_index in socket_lookup[websocket].model[label]:
-								data = socket_lookup[websocket].model[label][link_index]
-								name = socket_lookup[websocket].model[label][link_index]['Name']
+						if len(socket_lookup[websocket].epanet_model[label]) > 0:
+							for link_index in socket_lookup[websocket].epanet_model[label]:
+								data = socket_lookup[websocket].epanet_model[label][link_index]
+								name = socket_lookup[websocket].epanet_model[label][link_index]['Name']
 								leaflet_model[label.lower()][name] = {}
 								leaflet_model[label.lower()][name]['start'] = data['StartNodeID']
 								leaflet_model[label.lower()][name]['end'] = data['EndNodeID']
@@ -202,7 +203,7 @@ async def websockets_server(websocket, path):
 
 					packet = {}
 					packet['header'] = 'network'
-					packet['data'] = socket_lookup[websocket].model
+					packet['data'] = socket_lookup[websocket].epanet_model
 
 					data = json.dumps(packet)
 					compressed_data = pako_deflate(data)
