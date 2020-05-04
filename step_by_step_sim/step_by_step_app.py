@@ -83,7 +83,7 @@ def main():
     network_name = os.path.splitext(os.path.basename(epanet_inp_file))[0]
     current_model = EPAnetModel(network_name, epanet_inp_file)
 
-    current_model.init_hyd_from_inp()
+    current_model.init_from_inp()
 
     visualisationModel = SimVisualiser(current_model)
 
@@ -129,8 +129,8 @@ def main():
         visualisationModel.keyframe_controller.update(1)
 
         if visualisationModel.keyframe_controller.update_simulation is True:
-            if current_model.inp_proj_hyd_status not in [SimStatus.finished, SimStatus.closed]:
-                current_model.simulate_hyd_step_from_inp(True)
+            if current_model.inp_proj_status not in [SimStatus.finished, SimStatus.closed]:
+                current_model.simulate_step_from_inp(True)
 
             visualisationModel.keyframe_controller.update_simulation = False
 

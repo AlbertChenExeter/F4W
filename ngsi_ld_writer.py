@@ -1,9 +1,18 @@
-from typing import NamedTuple, Union
+from typing import NamedTuple, Union, List
 import json
+from enum import Enum
 import numpy as np
+# from convertbng.util import convert_lonlat
+from pyproj import CRS, Transformer
 
-from epanet_project_writer import level
-from epanet_project_reader import Options, NODE_TYPES
+from epanet_project_reader import NODE_TYPES
+
+
+class CoordinateSystem(Enum):
+    undefined = CRS.from_epsg(4326)
+    wgs84 = CRS.from_epsg(4326)
+    osgb = CRS.from_epsg(27700)
+    sp = CRS.from_epsg(2278)
 
 
 Units = NamedTuple('Units', [
@@ -77,40 +86,59 @@ STATUSES = {
 
 STANDARD_UNITS = {
     'Concentration': 'M1',              # mg/l
-    'Demand': 'G52',                    # 
+    'Demand': 'G52',                    # m3/d
     'DiameterPipes': 'MMT',             # mm
     'DiameterTanks': 'MTR',             # meters
     'Efficiency': 'P1',                 # percent
     'Elevation': 'MTR',                 # meters
     'EmitterCoeff': 'G52',              # Currently m3/d. Should be m2/d (demand units divided by one unit of pressure drop, i.e. m^3/d/m), but no CEFACT code for this
     'Energy': 'KWH',                    # kWh
-    'Flow': 'G52',                      # 
+    'Flow': 'G52',                      # m3/d
     'Frictionfactor': 'C62',            # unitless
     'Head': 'MTR',                      # meters
     'Length': 'MTR',                    # meters
     'MinorLossCoeff': 'C62',            # unitless
     'Power': 'KWT',                     # kW
     'Pressure': 'MTR',                  # meters
-    'ReactionCoeffBulk': 'xxx',         # 
-    'ReactionCoeffWall0Order': 'xxx',   # 
-    'ReactionCoeffWall1Order': 'xxx',   # 
+    'ReactionCoeffBulk': 'E91',         # 1/d
+    'ReactionCoeffWall0Order': 'RRC',   # mg/m2/day (not a CEFACT unit code but proposed in spec)
+    'ReactionCoeffWall1Order': 'xxx',   # m/day
     'RoughnessCoeffDW': 'MMT',          # mm
     'RoughnessCoeffOther': 'C62',       # unitless
-    'SourceMassInjection': 'xxx',       # 
+    'SourceMassInjection': 'xxx',       # ...
     'Velocity': 'MTS',                  # m/s
     'Volume': 'MTQ',                    # m
     'WaterAge': 'HUR',                  # hours
 }
 
 
-def metric(flow_units_int: int):
-    if flow_units_int >= 6:
+def _coordinates_to_wgs84(coords: List[float],
+                          coordinate_system: CoordinateSystem) -> List[float]:
+    inp_system = coordinate_system.value
+    target_sytem = CRS.from_epsg(4326)
+    transformer = Transformer.from_crs(inp_system, target_sytem)
+    inp_easting = coords[0],
+    inp_northing = coords[1]
+    target_northing, target_easting = transformer.transform(
+        inp_easting, inp_northing)
+    if any([target_northing[0] > 90,
+            target_northing[0] < -90,
+            target_easting > 180,
+            target_easting < -180]):
+        raise RuntimeError("""Invalid WGS84 coordinates. Check that the """
+                           """correct coordinate referencing system is """
+                           """specified.""")
+    return [target_easting, target_northing[0]]
+
+
+def _metric(flow_units_int: int):
+    if flow_units_int >= 5:
         return True
     return False
 
 
-def get_unit_conversion_factors(flow_units_int):
-    if flow_units_int < 1 | flow_units_int > 10:
+def _get_unit_conversion_factors(flow_units_int):
+    if flow_units_int < 0 | flow_units_int > 9:
         raise ValueError(
             'Error: Invalid flow units')
     flow_conversions = {
@@ -125,7 +153,7 @@ def get_unit_conversion_factors(flow_units_int):
         8: 24,                  # Cubic meters per hour to m3/d
         9: 1,                   # Cubic meters per day to m3/d
     }
-    if metric(flow_units_int):
+    if _metric(flow_units_int):
         diameter_pipes = 1
         diameter_tanks = 1
         elevation = 1
@@ -133,8 +161,8 @@ def get_unit_conversion_factors(flow_units_int):
         length = 1
         power = 1
         pressure = 1
-        reaction_coeff_wall_0order = 'mass/sq-m/day'
-        reaction_coeff_wall_1order = 'm/day'
+        reaction_coeff_wall_0order = 1
+        reaction_coeff_wall_1order = 1
         roughness_coeff_dw = 1
         velocity = 1
         volume = 1
@@ -146,8 +174,8 @@ def get_unit_conversion_factors(flow_units_int):
         length = 0.3048                     # feet to meters
         power = 1 / 1.341                   # hp to kW
         pressure = 0.70324961490205         # psi to meters
-        reaction_coeff_wall_0order = 'mass/sq-ft/day'
-        reaction_coeff_wall_1order = 'ft/day'
+        reaction_coeff_wall_0order = 1 / (0.3048 ** 2)  # mass/sq-ft/day to mass/sq-m/day
+        reaction_coeff_wall_1order = 0.3048  # ft/day to m/day
         roughness_coeff_dw = 0.3048         # millifeet to mm
         velocity = 0.3048                   # ft/s to m/s
         volume = 0.3048 ** 3                # ft3 to m3
@@ -180,7 +208,8 @@ def get_unit_conversion_factors(flow_units_int):
     )
 
 
-def json_ld_pattern(data: dict, options: Options) -> json:
+def json_ld_pattern(data: dict, options: dict,
+                    coordinate_system: CoordinateSystem) -> json:
     entity_id = 'urn:ngsi-ld:Pattern:{}'.format(data['Name'])
     data_model_dict = {
         'id': entity_id,
@@ -190,18 +219,26 @@ def json_ld_pattern(data: dict, options: Options) -> json:
             'value': data['Values'],
             'unitCode': 'C62'   # C62 = no unit
             },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        'timeStep': {
+            'type': 'Property',
+            'value': data['PatternStep'],
+            'unitCode': 'SEC'
+        },
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context'
+        ]
     }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
-def json_ld_curve(data: dict, options: Options) -> json:
+def json_ld_curve(data: dict, options: dict,
+                  coordinate_system: CoordinateSystem) -> json:
     # Return None if curve is a generic type (i.e. unused)
     if data['Type'] == 4:
         return None
     entity_id = 'urn:ngsi-ld:Curve:{}'.format(data['Name'])
-    flow_units = options.FlowUnits
-    conversion_factors = get_unit_conversion_factors(flow_units)
+    flow_units = options['FlowUnits']
+    conversion_factors = _get_unit_conversion_factors(flow_units)
     x_array = np.asarray(data['XValues'])
     y_array = np.asarray(data['YValues'])
     if data['Type'] == 0:
@@ -235,21 +272,28 @@ def json_ld_curve(data: dict, options: Options) -> json:
             'value': list(y_data),
             'unitCode': y_unit
         },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context'
+        ]
     }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
-def json_ld_reservoir(data: dict, options: Options) -> json:
-    flow_units = options.FlowUnits
-    conversion_factors = get_unit_conversion_factors(flow_units)
+def json_ld_reservoir(data: dict, options: dict,
+                      coordinate_system: CoordinateSystem) -> json:
+    flow_units = options['FlowUnits']
+    conversion_factors = _get_unit_conversion_factors(flow_units)
     entity_id = 'urn:ngsi-ld:Reservoir:{}'.format(data['Name'])
+    coordinates = _coordinates_to_wgs84(data['Position'], coordinate_system)
     data_model_dict = {
         'id': entity_id,
         'type': 'Reservoir',
         'location': {
             'type': 'GeoProperty',
-            'coordinates': data['Position'],
+            'value': {
+                'type': 'Point',
+                'coordinates': coordinates
+            }
         },
         'reservoirHead': {
             'type': 'Property',
@@ -262,7 +306,10 @@ def json_ld_reservoir(data: dict, options: Options) -> json:
                 'InitQuality'] * conversion_factors.Concentration,
             'unitCode': STANDARD_UNITS['Concentration']
         },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            # 'https://schema.lab.fiware.org/ld/context',
+            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+        ]
     }
     if data['SourceType']:
         data_model_dict['sourceCategory'] = {
@@ -277,26 +324,32 @@ def json_ld_reservoir(data: dict, options: Options) -> json:
                 'value': data[
                     'SourceQuality'] * conversion_factors.Concentration,
                 'unitCode': STANDARD_UNITS['Concentration']
-            },
-            'sourcePattern': {
+            }
+        }
+        if data['SourcePatternName']:
+            data_model_dict['sourceCategory']['sourcePattern'] = {
                 'type': 'Relationship',
                 'object': 'urn:ngsi-ld:Pattern:{}'.format(
                     data['SourcePatternName'])
             }
-        }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
-def json_ld_junction(data: dict, options: Options) -> json:
-    flow_units = options.FlowUnits
-    conversion_factors = get_unit_conversion_factors(flow_units)
+def json_ld_junction(data: dict, options: dict,
+                     coordinate_system: CoordinateSystem) -> json:
+    flow_units = options['FlowUnits']
+    conversion_factors = _get_unit_conversion_factors(flow_units)
     entity_id = 'urn:ngsi-ld:Junction:{}'.format(data['Name'])
+    coordinates = _coordinates_to_wgs84(data['Position'], coordinate_system)
     data_model_dict = {
         'id': entity_id,
         'type': 'Junction',
         'location': {
             'type': 'GeoProperty',
-            'coordinates': data['Position'],
+            'value': {
+                'type': 'Point',
+                'coordinates': coordinates
+            }
         },
         'elevation': {
             'type': 'Property',
@@ -310,12 +363,7 @@ def json_ld_junction(data: dict, options: Options) -> json:
                 'type': 'Property',
                 'value': data['BaseDemand'] * conversion_factors.Demand,
                 'unitCode': STANDARD_UNITS['Demand']
-            },
-            'demandPattern': {
-                'type': 'Relationship',
-                'object': 'urn:ngsi-ld:Pattern:{}'.format(
-                    data['DemandPatternName'])
-            }       
+            }
         },
         'initialQuality': {
             'type': 'Property',
@@ -328,8 +376,17 @@ def json_ld_junction(data: dict, options: Options) -> json:
             'value': data['Emitter'] * conversion_factors.EmitterCoeff,
             'unitCode': STANDARD_UNITS['EmitterCoeff']
         },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            # 'https://schema.lab.fiware.org/ld/context',
+            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+        ]
     }
+    if data['DemandPatternName']:
+        data_model_dict['demandCategory']['demandPattern'] = {
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:Pattern:{}'.format(
+                data['DemandPatternName'])
+        }
     if data['SourceType']:
         data_model_dict['sourceCategory'] = {
             'type': 'Property',
@@ -343,32 +400,32 @@ def json_ld_junction(data: dict, options: Options) -> json:
                 'value': data[
                     'SourceQuality'] * conversion_factors.Concentration,
                 'unitCode': STANDARD_UNITS['Concentration']
-            },
-            'sourcePattern': {
+            }
+        }
+        if data['SourcePatternName']:
+            data_model_dict['sourceCategory']['sourcePattern'] = {
                 'type': 'Relationship',
                 'object': 'urn:ngsi-ld:Pattern:{}'.format(
                     data['SourcePatternName'])
             }
-        }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
-def json_ld_tank(data: dict, options: Options) -> json:
-    flow_units = options.FlowUnits
-    conversion_factors = get_unit_conversion_factors(flow_units)
+def json_ld_tank(data: dict, options: dict,
+                 coordinate_system: CoordinateSystem) -> json:
+    flow_units = options['FlowUnits']
+    conversion_factors = _get_unit_conversion_factors(flow_units)
     entity_id = 'urn:ngsi-ld:Tank:{}'.format(data['Name'])
-    index_volume_curve = data['VolumeCurveIndex']
-    init_level = level(
-        diameter=data['Diameter'],
-        volume=data['InitVolume'],
-        volume_curve=index_volume_curve
-    )
+    coordinates = _coordinates_to_wgs84(data['Position'], coordinate_system)
     data_model_dict = {
         'id': entity_id,
         'type': 'Tank',
         'location': {
             'type': 'GeoProperty',
-            'coordinates': data['Position'],
+            'value': {
+                'type': 'Point',
+                'coordinates': coordinates
+            }
         },
         'elevation': {
             'type': 'Property',
@@ -377,7 +434,7 @@ def json_ld_tank(data: dict, options: Options) -> json:
         },
         'initLevel': {
             'type': 'Property',
-            'value': init_level * conversion_factors.Head,
+            'value': data['InitLevel'] * conversion_factors.Head,
             'unitCode': STANDARD_UNITS['Head']
         },
         "minLevel": {
@@ -420,17 +477,15 @@ def json_ld_tank(data: dict, options: Options) -> json:
             'value': data['KBulk'] * conversion_factors.ReactionCoeffBulk,
             'unitCode': STANDARD_UNITS['ReactionCoeffBulk']
         },
-        # 'emitterCoefficient': {
-        #     'type': 'Property',
-        #     'value': data['Emitter'] * conversion_factors.EmitterCoeff,
-        #     'unitCode': STANDARD_UNITS['EmitterCoeff']
-        # },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            # 'https://schema.lab.fiware.org/ld/context',
+            'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+        ]
     }
     if data['VolumeCurveIndex'] != 0:
         data_model_dict['volumeCurve'] = {
             'type': 'Relationship',
-            'object': 'urn:ngsi-ld:Curve:{}'.format(data['VolumeCurveIndex'])
+            'object': 'urn:ngsi-ld:Curve:{}'.format(data['VolumeCurveName'])
         }
     if data['SourceType']:
         data_model_dict['sourceCategory'] = {
@@ -445,31 +500,37 @@ def json_ld_tank(data: dict, options: Options) -> json:
                 'value': data[
                     'SourceQuality'] * conversion_factors.Concentration,
                 'unitCode': STANDARD_UNITS['Concentration']
-            },
-            'sourcePattern': {
+            }
+        }
+        if data['SourcePatternName']:
+            data_model_dict['sourceCategory']['sourcePattern'] = {
                 'type': 'Relationship',
                 'object': 'urn:ngsi-ld:Pattern:{}'.format(
                     data['SourcePatternName'])
             }
-        }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
-def json_ld_pipe(data: dict, options: Options) -> json:
-    flow_units = options.FlowUnits
-    conversion_factors = get_unit_conversion_factors(flow_units)
-    headloss_type = options.HeadLossFormula
-    if headloss_type == 2:
+def json_ld_pipe(data: dict, options: dict,
+                 coordinate_system: CoordinateSystem) -> json:
+    flow_units = options['FlowUnits']
+    conversion_factors = _get_unit_conversion_factors(flow_units)
+    headloss_type = options['HeadLossFormula']
+    if headloss_type == 1:
         roughness_conversion = conversion_factors.RoughnessCoeffDW
         roughness_units = STANDARD_UNITS['RoughnessCoeffDW']
     else:
         roughness_conversion = conversion_factors.RoughnessCoeffOther
         roughness_units = STANDARD_UNITS['RoughnessCoeffOther']
+    wall_order = options['WallOrder']
+    if wall_order == 0:
+        wall_coeff_conversion = conversion_factors.ReactionCoeffWall0Order
+        wall_coeff_units = STANDARD_UNITS['ReactionCoeffWall0Order']
+    else:
+        wall_coeff_conversion = conversion_factors.ReactionCoeffWall1Order
+        wall_coeff_units = STANDARD_UNITS['ReactionCoeffWall1Order']
+
     entity_id = 'urn:ngsi-ld:Pipe:{}'.format(data['Name'])
-    
-    if data['InitStatus'] == 2:
-        print(data)
-    
     data_model_dict = {
         'id': entity_id,
         'type': 'Pipe',
@@ -487,6 +548,17 @@ def json_ld_pipe(data: dict, options: Options) -> json:
             'value': data['Diameter'] * conversion_factors.DiameterPipes,
             'unitCode': STANDARD_UNITS['DiameterPipes']
             },
+        'wallCoeff': {
+            'type': 'Property',
+            'value': data['KWall'] * wall_coeff_conversion,
+            'unitCode': wall_coeff_units
+            },
+        'bulkCoeff': {
+            'type': 'Property',
+            'value': data[
+                'KBulk'] * conversion_factors.ReactionCoeffBulk,
+            'unitCode': STANDARD_UNITS['ReactionCoeffBulk']
+            },
         'roughness': {
             'type': 'Property',
             'value': data['Roughness'] * roughness_conversion,
@@ -499,23 +571,26 @@ def json_ld_pipe(data: dict, options: Options) -> json:
             'unitCode': STANDARD_UNITS['MinorLossCoeff']
             },
         'startsAt': {
-            'type': 'Property',
-            'value': 'urn:ngsi-ld:{}:{}'.format(
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['StartNodeType']], data['StartNodeID']),
             },
         'endsAt': {
-            'type': 'Property',
-            'value': 'urn:ngsi-ld:{}:{}'.format(
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['EndNodeType']], data['EndNodeID']),
             },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context'
+        ]
     }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
-def json_ld_pump(data: dict, options: Options) -> json:
-    flow_units = options.FlowUnits
-    conversion_factors = get_unit_conversion_factors(flow_units)
+def json_ld_pump(data: dict, options: dict,
+                 coordinate_system: CoordinateSystem) -> json:
+    flow_units = options['FlowUnits']
+    conversion_factors = _get_unit_conversion_factors(flow_units)
     entity_id = 'urn:ngsi-ld:Pump:{}'.format(data['Name'])
     data_model_dict = {
         'id': entity_id,
@@ -530,12 +605,12 @@ def json_ld_pump(data: dict, options: Options) -> json:
             'unitCode': 'C62'
             },
         'startsAt': {
-            'type': 'Property',
+            'type': 'Relationship',
             'object': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['StartNodeType']], data['StartNodeID'])
             },
         'endsAt': {
-            'type': 'Property',
+            'type': 'Relationship',
             'object': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['EndNodeType']], data['EndNodeID'])
             },
@@ -544,7 +619,9 @@ def json_ld_pump(data: dict, options: Options) -> json:
             'value': data['ECost'],
             'unitCode': 'C62'
             },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context'
+        ]
     }
     if data['PowerRating'] > 0:
         data_model_dict['power'] = {
@@ -572,19 +649,22 @@ def json_ld_pump(data: dict, options: Options) -> json:
             'type': 'Relationship',
             'object': 'urn:ngsi-ld:Pattern:{}'.format(data['EPatternName'])
         }
-    return json.dumps(data_model_dict)
+    return data_model_dict
 
 
-def json_ld_valve(data: dict, options: Options) -> json:
-    flow_units = options.FlowUnits
-    conversion_factors = get_unit_conversion_factors(flow_units)
-    # headloss_type = options.HeadLossFormula
-    # if headloss_type == 2:
-    #     roughness_conversion = conversion_factors.RoughnessCoeffDW
-    #     roughness_units = STANDARD_UNITS['RoughnessCoeffDW']
-    # else:
-    #     roughness_conversion = conversion_factors.RoughnessCoeffOther
-    #     roughness_units = STANDARD_UNITS['RoughnessCoeffOther']
+def json_ld_valve(data: dict, options: dict,
+                  coordinate_system: CoordinateSystem) -> json:
+    flow_units = options['FlowUnits']
+    conversion_factors = _get_unit_conversion_factors(flow_units)
+    if data['LinkType'] <= 5:
+        setting_value = data['InitSetting'] * conversion_factors.Pressure
+        setting_units = STANDARD_UNITS['Pressure']
+    elif data['LinkType'] == 6:
+        setting_value = data['InitSetting'] * conversion_factors.Flow
+        setting_units = STANDARD_UNITS['Flow']
+    else:
+        setting_value = data['InitSetting']
+        setting_units = 'C62'
     entity_id = 'urn:ngsi-ld:Valve:{}'.format(data['Name'])
     data_model_dict = {
         'id': entity_id,
@@ -602,20 +682,10 @@ def json_ld_valve(data: dict, options: Options) -> json:
             'type': 'Property',
             'value': VALVE_TYPES[data['LinkType']]
             },
-        
-        
-        
-        
-        
-        'length': {
+        'setting': {
             'type': 'Property',
-            'value': data['Length'] * conversion_factors.Length,
-            'unitCode': STANDARD_UNITS['Length']
-            },
-        'roughness': {
-            'type': 'Property',
-            'value': data['Roughness'] * roughness_conversion,
-            'unitCode': roughness_units
+            'value': setting_value,
+            'unitCode': setting_units
             },
         'minorLoss': {
             'type': 'Property',
@@ -624,15 +694,22 @@ def json_ld_valve(data: dict, options: Options) -> json:
             'unitCode': STANDARD_UNITS['MinorLossCoeff']
             },
         'startsAt': {
-            'type': 'Property',
-            'value': 'urn:ngsi-ld:{}:{}'.format(
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['StartNodeType']], data['StartNodeID']),
             },
         'endsAt': {
-            'type': 'Property',
-            'value': 'urn:ngsi-ld:{}:{}'.format(
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:{}:{}'.format(
                 NODE_TYPES[data['EndNodeType']], data['EndNodeID']),
             },
-        '@context': ['https://schema.lab.fiware.org/ld/context']
+        '@context': [
+            'https://schema.lab.fiware.org/ld/context'
+        ]
     }
-    return json.dumps(data_model_dict)
+    if data['LinkType'] == 8:
+        data_model_dict['valveCurve'] = {
+            'type': 'Relationship',
+            'object': 'urn:ngsi-ld:Curve:{}'.format(setting_value)
+        }
+    return data_model_dict

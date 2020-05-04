@@ -134,7 +134,7 @@ wall reactions are included.
  DEMANDDEFICIT         YES
 
 [OPTIONS]
- Units              	GPM
+ Units              	CMD
  Headloss           	H-W
  Specific Gravity   	1.0
  Viscosity          	1.0
@@ -166,14 +166,15 @@ wall reactions are included.
  23              	70.00           	40.00           
  31              	30.00           	10.00           
  32              	50.00           	10.00           
- 9               	10.00           	70.00           
+ 9               	439725           	557002           
  2               	50.00           	90.00           
 
 [VERTICES]
 ;Link            	X-Coord         	Y-Coord
-;10                  1                   2
-;11                  3                   4
-;12                  5                   6
+10                  1                   2
+10                  1.1                 2.2
+11                  3                   4
+12                  5                   6
 
 [LABELS]
 ;X-Coord           Y-Coord          Label & Anchor Node

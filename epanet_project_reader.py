@@ -37,7 +37,6 @@ Count = NamedTuple('Count', [
 
 
 LinkCommonData = NamedTuple('LinkCommonData', [
-    ('IndexNew', Union[int, None]),
     ('Name', str),
     ('StartNodeIndex', int),
     ('EndNodeIndex', int),
@@ -48,12 +47,13 @@ LinkCommonData = NamedTuple('LinkCommonData', [
     ('InitStatus', int),
     ('KBulk', float),
     ('KWall', float),
-    ('LinkType', int)
+    ('LinkType', int),
+    ('VerticesX', Union[int, List[float]]),
+    ('VerticesY', Union[int, List[float]]),
 ])
 
 
 NodeCommonData = NamedTuple('NodeCommonData', [
-    ('IndexNew', Union[int, None]),
     ('Name', str),
     ('Position', List[float]),
     ('Elevation', float),
@@ -65,102 +65,79 @@ NodeCommonData = NamedTuple('NodeCommonData', [
 ])
 
 
-Options = NamedTuple('Options', [
-    ('FlowUnits', int),
-    ('Trials', float),
-    ('Accuracy', float),
-    ('Tolerance', float),
-    ('EmitterExponent', float),
-    ('GlobalDemandMultiplier', float),
-    ('HeadError', float),
-    ('FlowChange', float),
-    ('HeadLossFormula', float),
-    ('GlobalEfficiency', float),
-    ('GlobalEnergyPrice', float),
-    ('GlobalEnergyPatternIndex', float),
-    ('DemandCharge', float),
-    ('SpecificGravity', float),
-    ('SpecificViscosity', float),
-    ('Unbalanced', float),
-    ('CheckFreq', float),
-    ('MaxCheck', float),
-    ('DampLimit', float),
-    ('SpecificDiffusivity', float),
-    ('BulkOrder', float),
-    ('WallOrder', float),
-    ('TankOrder', float),
-    ('ConcenLimit', float),
-    ('QualityType', int),
-    ('ChemName', str),
-    ('ChemUnits', str),
-    ('TraceNodeIndex', int)
-])
+def empty_model_dict():
+    model = {}
+    model['coordinates'] = {}
+    model['Pattern'] = {}
+    model['Curve'] = {}
+    model['Control'] = {}
+    model['Rule'] = {}
+    model['Options'] = {}
+    model['Times'] = {}
+    for key in NODE_TYPES:
+        model[NODE_TYPES[key]] = {}
+    for key in LINK_TYPES:
+        model[LINK_TYPES[key]] = {}
+    return model
 
 
-# Note all times in seconds
-Times = NamedTuple('Times', [
-    ('Duration', float),
-    ('HydraulicStep', float),
-    ('QualityStep', float),
-    ('PatternStep', float),
-    ('PatternStart', float),
-    ('ReportStep', float),
-    ('ReportStart', float),
-    ('RuleStep', float),
-    ('Statistic', float),
-    ('StartTime', float)
-])
+def get_times(epanet_proj) -> dict:
+    pattern_start = en.gettimeparam(epanet_proj, en.PATTERNSTART)
+    if pattern_start != 0:
+        print("""WARNING: Pattern start time is non-zero."""
+              """This will be set to zero in FIWARE integration""")
+    return {
+        'Duration': en.gettimeparam(epanet_proj, en.DURATION),
+        'HydraulicStep': en.gettimeparam(epanet_proj, en.HYDSTEP),
+        'QualityStep': en.gettimeparam(epanet_proj, en.QUALSTEP),
+        'PatternStart': en.gettimeparam(epanet_proj, en.PATTERNSTART),
+        'ReportStep': en.gettimeparam(epanet_proj, en.REPORTSTEP),
+        'ReportStart': en.gettimeparam(epanet_proj, en.REPORTSTART),
+        'RuleStep': en.gettimeparam(epanet_proj, en.RULESTEP),
+        'Statistic': en.gettimeparam(epanet_proj, en.STATISTIC),
+        'StartTime': en.gettimeparam(epanet_proj, en.STARTTIME),
+    }
 
 
-def get_times(epanet_proj) -> Times:
-    return Times(
-        Duration=en.gettimeparam(epanet_proj, en.DURATION),
-        HydraulicStep=en.gettimeparam(epanet_proj, en.HYDSTEP),
-        QualityStep=en.gettimeparam(epanet_proj, en.QUALSTEP),
-        PatternStep=en.gettimeparam(epanet_proj, en.PATTERNSTEP),
-        PatternStart=en.gettimeparam(epanet_proj, en.PATTERNSTART),
-        ReportStep=en.gettimeparam(epanet_proj, en.REPORTSTEP),
-        ReportStart=en.gettimeparam(epanet_proj, en.REPORTSTART),
-        RuleStep=en.gettimeparam(epanet_proj, en.RULESTEP),
-        Statistic=en.gettimeparam(epanet_proj, en.STATISTIC),
-        StartTime=en.gettimeparam(epanet_proj, en.STARTTIME),
-    )
-
-
-def get_options(epanet_proj) -> Options:
+def get_options(epanet_proj) -> dict:
     quality_type, chem_name, chem_units, trace_node_index = en.getqualinfo(
         epanet_proj
     )
-    return Options(
-        FlowUnits=en.getflowunits(epanet_proj),
-        Trials=en.getoption(epanet_proj, en.TRIALS),
-        Accuracy=en.getoption(epanet_proj, en.ACCURACY),
-        Tolerance=en.getoption(epanet_proj, en.TOLERANCE),
-        EmitterExponent=en.getoption(epanet_proj, en.EMITEXPON),
-        GlobalDemandMultiplier=en.getoption(epanet_proj, en.DEMANDMULT),
-        HeadError=en.getoption(epanet_proj, en.HEADERROR),
-        FlowChange=en.getoption(epanet_proj, en.FLOWCHANGE),
-        HeadLossFormula=en.getoption(epanet_proj, en.HEADLOSSFORM),
-        GlobalEfficiency=en.getoption(epanet_proj, en.GLOBALEFFIC),
-        GlobalEnergyPrice=en.getoption(epanet_proj, en.GLOBALPRICE),
-        GlobalEnergyPatternIndex=en.getoption(epanet_proj, en.GLOBALPATTERN),
-        DemandCharge=en.getoption(epanet_proj, en.DEMANDCHARGE),
-        SpecificGravity=en.getoption(epanet_proj, en.SP_GRAVITY),
-        SpecificViscosity=en.getoption(epanet_proj, en.SP_VISCOS),
-        Unbalanced=en.getoption(epanet_proj, en.UNBALANCED),
-        CheckFreq=en.getoption(epanet_proj, en.CHECKFREQ),
-        MaxCheck=en.getoption(epanet_proj, en.MAXCHECK),
-        DampLimit=en.getoption(epanet_proj, en.DAMPLIMIT),
-        SpecificDiffusivity=en.getoption(epanet_proj, en.SP_DIFFUS),
-        BulkOrder=en.getoption(epanet_proj, en.BULKORDER),
-        WallOrder=en.getoption(epanet_proj, en.WALLORDER),
-        TankOrder=en.getoption(epanet_proj, en.TANKORDER),
-        ConcenLimit=en.getoption(epanet_proj, en.CONCENLIMIT),
-        QualityType=quality_type,
-        ChemName=chem_name,
-        ChemUnits=chem_units,
-        TraceNodeIndex=trace_node_index
-    )
+    if trace_node_index != 0:
+        trace_node_id = en.getnodeid(epanet_proj, trace_node_index)
+    else:
+        trace_node_id = ''
+    return {
+        'FlowUnits': en.getflowunits(epanet_proj),
+        'Trials': en.getoption(epanet_proj, en.TRIALS),
+        'Accuracy': en.getoption(epanet_proj, en.ACCURACY),
+        'Tolerance': en.getoption(epanet_proj, en.TOLERANCE),
+        'EmitterExponent': en.getoption(epanet_proj, en.EMITEXPON),
+        'GlobalDemandMultiplier': en.getoption(epanet_proj, en.DEMANDMULT),
+        'HeadError': en.getoption(epanet_proj, en.HEADERROR),
+        'FlowChange': en.getoption(epanet_proj, en.FLOWCHANGE),
+        'HeadLossFormula': en.getoption(epanet_proj, en.HEADLOSSFORM),
+        'GlobalEfficiency': en.getoption(epanet_proj, en.GLOBALEFFIC),
+        'GlobalEnergyPrice': en.getoption(epanet_proj, en.GLOBALPRICE),
+        'GlobalEnergyPatternIndex': en.getoption(epanet_proj, en.GLOBALPATTERN),
+        'DemandCharge': en.getoption(epanet_proj, en.DEMANDCHARGE),
+        'SpecificGravity': en.getoption(epanet_proj, en.SP_GRAVITY),
+        'SpecificViscosity': en.getoption(epanet_proj, en.SP_VISCOS),
+        'Unbalanced': en.getoption(epanet_proj, en.UNBALANCED),
+        'CheckFreq': en.getoption(epanet_proj, en.CHECKFREQ),
+        'MaxCheck': en.getoption(epanet_proj, en.MAXCHECK),
+        'DampLimit': en.getoption(epanet_proj, en.DAMPLIMIT),
+        'SpecificDiffusivity': en.getoption(epanet_proj, en.SP_DIFFUS),
+        'BulkOrder': en.getoption(epanet_proj, en.BULKORDER),
+        'WallOrder': en.getoption(epanet_proj, en.WALLORDER),
+        'TankOrder': en.getoption(epanet_proj, en.TANKORDER),
+        'ConcenLimit': en.getoption(epanet_proj, en.CONCENLIMIT),
+        'QualityType': quality_type,
+        'ChemName': chem_name,
+        'ChemUnits': chem_units,
+        'TraceNodeIndex': trace_node_index,
+        'TraceNodeID': trace_node_id
+    }
 
 
 def get_component_count(epanet_proj) -> Count:
@@ -181,7 +158,8 @@ def get_pattern_data(epanet_proj, index: int) -> dict:
     return {
         'Name': en.getpatternid(epanet_proj, index),
         'Length': length,
-        'Values': values
+        'Values': values,
+        'PatternStep': en.gettimeparam(epanet_proj, en.PATTERNSTEP)
     }
 
 
@@ -193,7 +171,6 @@ def get_curve_data(epanet_proj, index: int) -> dict:
     y_values = [en.getcurvevalue(epanet_proj, index, step)[1]
                 for step in range(1, length + 1)]
     return {
-        'IndexNew': None,
         'Name': en.getcurveid(epanet_proj, index),
         'Length': length,
         'XValues': x_values,
@@ -206,7 +183,6 @@ def get_control_data(epanet_proj, index: int) -> dict:
     component_type, link_index, setting, node_index, level = en.getcontrol(
         ph=epanet_proj, index=index)
     return {
-        'IndexNew': None,
         'Type': component_type,
         'LinkIndex': link_index,
         'Setting': setting,
@@ -215,23 +191,22 @@ def get_control_data(epanet_proj, index: int) -> dict:
     }
 
 
-# def get_rule_data(epanet_proj, index: int) -> RuleData:
-#     length = en.getpatternlen(ph=epanet_proj, index=index)
-#     values = [en.getpatternvalue(epanet_proj, index, step)
-#               for step in range(1, length + 1)]
-#     return RuleData(
-#         IndexNew=None,
-#         Name=en.getpatternid(epanet_proj, index),
-#         Length=length,
-#         Values=values
-#     )
+def _get_link_vertices(epanet_proj, link_index: int):
+    num_vertices = en.getvertexcount(epanet_proj, link_index)
+    if num_vertices == 0:
+        return [None, None]
+    x_coords = [en.getvertex(epanet_proj, link_index, vertex)[0]
+                for vertex in range(1, num_vertices + 1)]
+    y_coords = [en.getvertex(epanet_proj, link_index, vertex)[1]
+                for vertex in range(1, num_vertices + 1)]
+    return [x_coords, y_coords]
 
 
 def _get_link_common_data(
         epanet_proj, index: int) -> LinkCommonData:
     link_node_indices = en.getlinknodes(epanet_proj, index)
+    [vertices_x, vertices_y] = _get_link_vertices(epanet_proj, index)
     return LinkCommonData(
-        IndexNew=None,
         Name=en.getlinkid(epanet_proj, index),
         StartNodeIndex=link_node_indices[0],
         EndNodeIndex=link_node_indices[1],
@@ -242,7 +217,9 @@ def _get_link_common_data(
         InitStatus=en.getlinkvalue(epanet_proj, index, en.INITSTATUS),
         KBulk=en.getlinkvalue(epanet_proj, index, en.KBULK),
         KWall=en.getlinkvalue(epanet_proj, index, en.KWALL),
-        LinkType=en.getlinktype(epanet_proj, index)
+        LinkType=en.getlinktype(epanet_proj, index),
+        VerticesX=vertices_x,
+        VerticesY=vertices_y
     )
 
 
@@ -250,18 +227,23 @@ def _get_node_common_data(
         epanet_proj, index: int) -> NodeCommonData:
     try:
         source_quality = en.getnodevalue(epanet_proj, index, en.SOURCEQUAL)
+        source_type = en.getnodevalue(epanet_proj, index, en.SOURCETYPE)
+    except Exception:
+        source_quality = None
+        source_type = None
+    try:
         source_pattern = int(en.getnodevalue(epanet_proj, index, en.SOURCEPAT))
         source_pattern_name = en.getpatternid(epanet_proj, source_pattern)
-        source_type = en.getnodevalue(epanet_proj, index, en.SOURCETYPE)
-    except:
-        source_quality = None
+    except Exception:
         source_pattern = None
         source_pattern_name = None
-        source_type = None
+    try:
+        position = en.getcoord(epanet_proj, index)
+    except Exception:
+        position = [0, 0]
     return NodeCommonData(
-        IndexNew=None,
         Name=en.getnodeid(epanet_proj, index),
-        Position=en.getcoord(epanet_proj, index),
+        Position=position,
         Elevation=en.getnodevalue(epanet_proj, index, en.ELEVATION),
         InitQuality=en.getnodevalue(epanet_proj, index, en.INITQUAL),
         SourceQuality=source_quality,
@@ -280,7 +262,6 @@ def get_node_junction_data(
     else:
         pattern_name = None
     return {
-        'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
         'Position': common_data.Position,
         'Elevation': common_data.Elevation,
@@ -300,7 +281,6 @@ def get_node_reservoir_data(
         epanet_proj, index: int) -> dict:
     common_data = _get_node_common_data(epanet_proj, index)
     return {
-        'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
         'Position': common_data.Position,
         'Elevation': common_data.Elevation,
@@ -315,8 +295,12 @@ def get_node_reservoir_data(
 def get_node_tank_data(
         epanet_proj, index: int) -> dict:
     common_data = _get_node_common_data(epanet_proj, index)
+    volume_curve_index = int(en.getnodevalue(epanet_proj, index, en.VOLCURVE))
+    if volume_curve_index > 0:
+        volume_curve_name = en.getcurveid(epanet_proj, volume_curve_index)
+    else:
+        volume_curve_name = None
     return {
-        'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
         'Position': common_data.Position,
         'Elevation': common_data.Elevation,
@@ -325,13 +309,15 @@ def get_node_tank_data(
         'SourcePattern': common_data.SourcePattern,
         'SourcePatternName': common_data.SourcePatternName,
         'SourceType': common_data.SourceType,
+        'InitLevel': en.getnodevalue(epanet_proj, index, en.TANKLEVEL),
         'InitVolume': en.getnodevalue(epanet_proj, index, en.INITVOLUME),
         'MaxVolume': en.getnodevalue(epanet_proj, index, en.MAXVOLUME),
         'MinLevel': en.getnodevalue(epanet_proj, index, en.MINLEVEL),
         'MaxLevel': en.getnodevalue(epanet_proj, index, en.MAXLEVEL),
         'Diameter': en.getnodevalue(epanet_proj, index, en.TANKDIAM),
         'MinVolume': en.getnodevalue(epanet_proj, index, en.MINVOLUME),
-        'VolumeCurveIndex': en.getnodevalue(epanet_proj, index, en.VOLCURVE),
+        'VolumeCurveIndex': volume_curve_index,
+        'VolumeCurveName': volume_curve_name,
         'CanOverflow': en.getnodevalue(epanet_proj, index, en.CANOVERFLOW),
         'MixModel': en.getnodevalue(epanet_proj, index, en.MIXMODEL),
         'MixZoneVolume': en.getnodevalue(epanet_proj, index, en.MIXZONEVOL),
@@ -343,8 +329,11 @@ def get_node_tank_data(
 def get_link_pipe_data(
         epanet_proj, index: int) -> dict:
     common_data = _get_link_common_data(epanet_proj, index)
+    if common_data.LinkType == 0:
+        init_status = 2
+    else:
+        init_status = common_data.InitStatus
     return {
-        'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
         'StartNodeIndex': common_data.StartNodeIndex,
         'EndNodeIndex': common_data.EndNodeIndex,
@@ -352,14 +341,16 @@ def get_link_pipe_data(
         'EndNodeID': common_data.EndNodeID,
         'StartNodeType': common_data.StartNodeType,
         'EndNodeType': common_data.EndNodeType,
-        'InitStatus': common_data.InitStatus,
+        'InitStatus': init_status,
         'KBulk': common_data.KBulk,
         'KWall': common_data.KWall,
         'Length': en.getlinkvalue(epanet_proj, index, en.LENGTH),
         'Diameter': en.getlinkvalue(epanet_proj, index, en.DIAMETER),
         'Roughness': en.getlinkvalue(epanet_proj, index, en.ROUGHNESS),
         'MinorLossCoeff': en.getlinkvalue(epanet_proj, index, en.MINORLOSS),
-        'LinkType': common_data.LinkType
+        'LinkType': common_data.LinkType,
+        'VerticesX': common_data.VerticesX,
+        'VerticesY': common_data.VerticesY
     }
 
 
@@ -367,7 +358,6 @@ def get_link_valve_data(
         epanet_proj, index: int) -> dict:
     common_data = _get_link_common_data(epanet_proj, index)
     return {
-        'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
         'StartNodeIndex': common_data.StartNodeIndex,
         'EndNodeIndex': common_data.EndNodeIndex,
@@ -376,14 +366,12 @@ def get_link_valve_data(
         'StartNodeType': common_data.StartNodeType,
         'EndNodeType': common_data.EndNodeType,
         'InitStatus': common_data.InitStatus,
-        'KBulk': common_data.KBulk,
-        'KWall': common_data.KWall,
-        'Length': en.getlinkvalue(epanet_proj, index, en.LENGTH),
         'Diameter': en.getlinkvalue(epanet_proj, index, en.DIAMETER),
-        'Roughness': en.getlinkvalue(epanet_proj, index, en.ROUGHNESS),
         'MinorLossCoeff': en.getlinkvalue(epanet_proj, index, en.MINORLOSS),
         'InitSetting': en.getlinkvalue(epanet_proj, index, en.INITSETTING),
-        'LinkType': common_data.LinkType
+        'LinkType': common_data.LinkType,
+        'VerticesX': common_data.VerticesX,
+        'VerticesY': common_data.VerticesY
     }
 
 
@@ -411,7 +399,6 @@ def get_link_pump_data(
     else:
         e_pattern_name = None
     return {
-        'IndexNew': common_data.IndexNew,
         'Name': common_data.Name,
         'StartNodeIndex': common_data.StartNodeIndex,
         'EndNodeIndex': common_data.EndNodeIndex,
@@ -420,8 +407,6 @@ def get_link_pump_data(
         'StartNodeType': common_data.StartNodeType,
         'EndNodeType': common_data.EndNodeType,
         'InitStatus': common_data.InitStatus,
-        'KBulk': common_data.KBulk,
-        'KWall': common_data.KWall,
         'InitSetting': en.getlinkvalue(epanet_proj, index, en.INITSETTING),
         'Pattern': pattern_index,
         'PatternName': pattern_name,
@@ -433,5 +418,7 @@ def get_link_pump_data(
         'ECost': en.getlinkvalue(epanet_proj, index, en.PUMP_ECOST),
         'EPattern': e_pattern_index,
         'EPatternName': e_pattern_name,
-        'LinkType': common_data.LinkType
+        'LinkType': common_data.LinkType,
+        'VerticesX': common_data.VerticesX,
+        'VerticesY': common_data.VerticesY
     }

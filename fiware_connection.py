@@ -1,130 +1,155 @@
-import sys
 import requests
 from requests.exceptions import HTTPError
-import json
+from typing import Union
+# import time
+# import json
 
 
-GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
-AUTH_URL = 'https://data-hub.eglobalmark.com/auth/realms/datahub/protocol/openid-connect/token'
-APIC_LINK = 'https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/apic/jsonld-contexts/apic-compound.jsonld'
+MAX_RETRIES = 20
 
 
-def get_access_token(client_id: str, client_secret: str) -> str:
+def get_access_token(
+        client_id: str, client_secret: str, auth_url: str) -> str:
+    if not client_id or not client_secret or not auth_url:
+        return None
     data_post = {'grant_type': 'client_credentials'}
     try:
         response = requests.post(
-            AUTH_URL,
+            auth_url,
             auth=(client_id, client_secret),
             data=data_post
             )
         response.raise_for_status()
     except HTTPError as http_err:
-        print('HTTP error occurred: {}'.format(http_err))
+        raise RuntimeError('HTTP error occurred: {}'.format(http_err))
     except Exception as err:
-        print('Other error occurred: {}'.format(err))
-    else:
-        access_token = response.json()['access_token']
-        print('Success! Access token acquired\n')
-    return access_token
+        raise RuntimeError('Other error occurred: {}'.format(err))
+    return response.json()['access_token']
 
 
-def create_entity(access_token: str, data: str):
-    # Delete entity if already exists
-    delete_entity(access_token, json.loads(data)['id'])
-    # POST new entity
-    url = '{}/ngsi-ld/v1/entities'.format(GATEWAY_SERVER)
+def _initialise_session(
+        access_token: Union[str, None], network_name: str
+        ) -> requests.sessions.Session:
     headers = {
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/ld+json',
         'Accept': 'application/ld+json',
-        'Link': '<{}>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"'.format(APIC_LINK),
-        'Authorization': 'Bearer {}'.format(access_token)
+        'NGSILD-Tenant': network_name
         }
-    try:
-        response = requests.request(
-            'POST',
-            url,
-            headers=headers,
-            data=data
-            )
-        response.raise_for_status()
-    except HTTPError as http_err:
-        print('HTTP error occurred: {}'.format(http_err))
-    except Exception as err:
-        print('Other error occurred: {}'.format(err))
-    else:
-        print('Success! Entity created\n')
+    if access_token:
+        headers['Authorization'] = 'Bearer {}'.format(access_token)
+    session = requests.Session()
+    session.headers.update(headers)
+    adapter = requests.adapters.HTTPAdapter(max_retries=MAX_RETRIES)
+    session.mount('https://', adapter)
+    session.mount('http://', adapter)
+    return session
 
 
-def delete_entity(access_token: str, id: str):
-    url = '{}/ngsi-ld/v1/entities/{}/'.format(GATEWAY_SERVER, id)
-    headers = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/ld+json',
-        'Authorization': 'Bearer {}'.format(access_token)
-        }
-    try:
-        response = requests.request(
-            'DELETE',
-            url,
-            headers=headers
-            )
-        response.raise_for_status()
-    except HTTPError as http_err:
-        # print('HTTP error occurred: {}'.format(http_err))
-        return
-    except Exception as err:
-        print('Other error occurred: {}'.format(err))
-    else:
-        # print('Success! Entity deleted\n')
-        return
+def create_entities(access_token: Union[str, None],
+                    data: list, gateway_server: str, network_name: str):
+    session = _initialise_session(access_token, network_name)
+    for entity_data in data:
+        create_entity(session, entity_data, gateway_server)
 
 
-def retrieve_entity(access_token: str, id: str) -> str:
-    url = '{}/ngsi-ld/v1/entities/{}'.format(GATEWAY_SERVER, id)
-    try:
-        response = requests.get(
-            url,
-            headers={
-                'Accept': 'application/ld+json',
-                'Content-Type': 'application/ld+json',
-                # 'Link': '<{}>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"'.format(APIC_LINK),
-                'Authorization': 'Bearer {}'.format(access_token),
-            },
-            # params={'options': "keyValues"}
-        )
-        response.raise_for_status()
-    except HTTPError as http_err:
-        print('HTTP error occurred: {}'.format(http_err))
-        return None
-    except Exception as err:
-        print('Other error occurred: {}'.format(err))
-        return None
-    print('Success! Entity retrieved\n')
-    return response.json()
-
-
-def retrieve_entities(
-        gateway_server: str, access_token: str, type: str) -> str:
-    # url = '{}/ngsi-ld/v1/entities/?type=Beekeeper'.format(gateway_server)
+def create_entity(session: requests.sessions.Session,
+                  entity_data: dict,
+                  gateway_server: str):
     url = '{}/ngsi-ld/v1/entities'.format(gateway_server)
     try:
-        response = requests.request(
-            'GET',
-            url,
-            headers={
-                'Accept': 'application/ld+json',
-                'Content-Type': 'application/ld+json',
-                'Link': '<{}>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"'.format(APIC_LINK),
-                'Authorization': 'Bearer {}'.format(access_token)
-            },
-            params={'type': type},
-        )
+        response = session.post(url, json=entity_data)
         response.raise_for_status()
     except HTTPError as http_err:
-        print('HTTP error occurred: {}'.format(http_err))
-        return None
+        raise RuntimeError('HTTP error occurred: {}'.format(http_err))
     except Exception as err:
-        print('Other error occurred: {}'.format(err))
-        return None
-    print('Success! Entities retrieved\n')
-    return response.json()
+        raise RuntimeError('Other error occurred: {}'.format(err))
+    print('Entity {} created'.format(entity_data['id']))
+    # print('using ', json.dumps(entity_data))
+    return
+
+
+def delete_entity(session: requests.sessions.Session, entity_id: str,
+                  gateway_server: str):
+    url = '{}/ngsi-ld/v1/entities/{}/'.format(gateway_server, entity_id)
+    try:
+        session.delete(url)
+    except HTTPError as http_err:
+        raise RuntimeError('HTTP error occurred: {}'.format(http_err))
+    except Exception as err:
+        raise RuntimeError(
+            'Other error occurred deleting {}: {}'.format(entity_id, err))
+    # print('{} deleted'.format(entity_id))
+    return
+
+
+def delete_network(access_token: Union[str, None], gateway_server: str,
+                   network_name: str):
+    print('Deleting previously stored network entities')
+    for entity_type in ['Junction', 'Reservoir', 'Tank', 'Pipe', 'Pump',
+                        'Valve', 'Pattern', 'Curve']:
+        _delete_entities(
+            access_token, entity_type, gateway_server, network_name)
+
+
+def _delete_entities(access_token: Union[str, None], entity_type: str,
+                     gateway_server: str, network_name: str):
+    entities = retrieve_entities(access_token, entity_type,
+                                 gateway_server, network_name)
+    session = _initialise_session(access_token, network_name)
+    for entity in entities:
+        entity_id = entity['id']
+        delete_entity(session, entity_id, gateway_server)
+
+
+# def retrieve_entity(access_token: Union[str, None], entity_id: str,
+#                     gateway_server: str, network_name: str) -> list:
+#     session = _initialise_session(access_token, network_name)
+#     url = '{}/ngsi-ld/v1/entities/{}'.format(gateway_server, entity_id)
+#     try:
+#         response = session.get(url)
+#         response.raise_for_status()
+#     except HTTPError as http_err:
+#         raise RuntimeError('HTTP error occurred: {}'.format(http_err))
+#     except Exception as err:
+#         raise RuntimeError('Other error occurred: {}'.format(err))
+#     # print('{} retrieved'.format(entity_id))
+#     return response.json()
+
+
+def retrieve_entities(access_token: Union[str, None],
+                      entity_type: str, gateway_server: str, network_name: str
+                      ) -> list:
+    session = _initialise_session(access_token, network_name)
+    url = '{}/ngsi-ld/v1/entities'.format(gateway_server)
+    batch_num = 0
+    batch_size = 20
+    responses_json = []
+    retrieved_all = False
+    while retrieved_all is False:
+        entity_first = batch_num * batch_size
+        try:
+            response = session.get(
+                url,
+                params={
+                    'type': entity_type,
+                    'offset': entity_first,
+                    'limit': batch_size
+                }
+            )
+            response.raise_for_status()
+        except HTTPError as http_err:
+            raise RuntimeError('HTTP error occurred: {}'.format(http_err))
+        except Exception as err:
+            raise RuntimeError('Other error occurred: {}'.format(err))
+        response_json = response.json()
+        responses_json += response_json
+        if len(response_json) == 0:
+            print('{}s retrieved'.format(entity_type))
+            # print('responses_json = ', responses_json)
+            retrieved_all = True
+        else:
+            print('batch {} of {}s retrieved'.format(batch_num, entity_type))
+            # print('batch results = ', response_json)
+            batch_num += 1
+            # time.sleep(10)
+    return responses_json
