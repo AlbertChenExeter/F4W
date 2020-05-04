@@ -5,7 +5,7 @@ import numpy as np
 # from convertbng.util import convert_lonlat
 from pyproj import CRS, Transformer
 
-from epanet_project_reader import NODE_TYPES
+from epanet_project_reader import NodeTypes
 
 
 class CoordinateSystem(Enum):
@@ -573,12 +573,12 @@ def json_ld_pipe(data: dict, options: dict,
         'startsAt': {
             'type': 'Relationship',
             'object': 'urn:ngsi-ld:{}:{}'.format(
-                NODE_TYPES[data['StartNodeType']], data['StartNodeID']),
+                NodeTypes(data['StartNodeType']).name, data['StartNodeID']),
             },
         'endsAt': {
             'type': 'Relationship',
             'object': 'urn:ngsi-ld:{}:{}'.format(
-                NODE_TYPES[data['EndNodeType']], data['EndNodeID']),
+                NodeTypes(data['EndNodeType']).name, data['EndNodeID']),
             },
         '@context': [
             'https://schema.lab.fiware.org/ld/context'
@@ -607,12 +607,12 @@ def json_ld_pump(data: dict, options: dict,
         'startsAt': {
             'type': 'Relationship',
             'object': 'urn:ngsi-ld:{}:{}'.format(
-                NODE_TYPES[data['StartNodeType']], data['StartNodeID'])
+                NodeTypes(data['StartNodeType']).name, data['StartNodeID'])
             },
         'endsAt': {
             'type': 'Relationship',
             'object': 'urn:ngsi-ld:{}:{}'.format(
-                NODE_TYPES[data['EndNodeType']], data['EndNodeID'])
+                NodeTypes(data['EndNodeType']).name, data['EndNodeID'])
             },
         'energyPrice': {
             'type': 'Property',
@@ -696,12 +696,12 @@ def json_ld_valve(data: dict, options: dict,
         'startsAt': {
             'type': 'Relationship',
             'object': 'urn:ngsi-ld:{}:{}'.format(
-                NODE_TYPES[data['StartNodeType']], data['StartNodeID']),
+                NodeTypes(data['StartNodeType']).name, data['StartNodeID']),
             },
         'endsAt': {
             'type': 'Relationship',
             'object': 'urn:ngsi-ld:{}:{}'.format(
-                NODE_TYPES[data['EndNodeType']], data['EndNodeID']),
+                NodeTypes(data['EndNodeType']).name, data['EndNodeID']),
             },
         '@context': [
             'https://schema.lab.fiware.org/ld/context'

@@ -22,7 +22,7 @@ class epanetvisualisation_base:
         self.max = glm.vec3(float('-inf'), float('-inf'), float('-inf'))
         self.min = glm.vec3(float('inf'), float('inf'), float('inf'))
 
-        type = epr.NODE_TYPES[0]
+        type = epr.NodeTypes(0).name
         for node_index in epamodel.model[type]:
             coord = epamodel.model['coordinates'][node_index]
             junction = epamodel.model[type][node_index]

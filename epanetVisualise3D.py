@@ -54,8 +54,8 @@ class EpanetVisualise3D (epanetvisualisation_base):
 		minZ = float('inf')
 
 		scale = 2000
-		for link_type in epr.LINK_TYPES:
-			label = epr.LINK_TYPES[link_type]
+		for link_type in epr.LinkTypes:
+			label = link_type.name
 			if label in epamodel.model:
 				for link_index in epamodel.model[label]:
 

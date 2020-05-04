@@ -153,8 +153,8 @@ async def websockets_server(websocket, path):
 					leaflet_model['reservoir'][name]['x'] = socket_lookup[websocket].epanet_model['Reservoir'][key]['Position'][0]
 					leaflet_model['reservoir'][name]['y'] = socket_lookup[websocket].epanet_model['Reservoir'][key]['Position'][1]
 
-				for link_type in epr.LINK_TYPES:
-					label = epr.LINK_TYPES[link_type]
+				for link_type in epr.LinkTypes:
+					label = link_type.name
 					if label in socket_lookup[websocket].epanet_model:
 						leaflet_model[label.lower()] = {}
 

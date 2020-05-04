@@ -1,7 +1,7 @@
 from epanetmodel import *
 from OpenGL.GL import *
 from OpenGL.GLU import *
-from epanet_project_reader import NODE_TYPES, LINK_TYPES
+from epanet_project_reader import NodeTypes, LinkTypes
 from main import *
 import glm
 import numpy
@@ -34,8 +34,8 @@ class VisualisationModel:
         }
 
         random.seed(0)
-        for link_type in LINK_TYPES:
-            label = LINK_TYPES[link_type]
+        for link_type in LinkTypes:
+            label = link_type.name
             if label in epamodel.model:
                 for link_index in epamodel.model[label]:
 

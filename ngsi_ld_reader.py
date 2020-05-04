@@ -48,7 +48,7 @@ def _valve_type_from_entity(valve_ngsi_ld: list) -> list:
     type_ngsi_ld = valve_ngsi_ld['valveType']['value']
     types_ngsi_ld_rev = {v: k for k, v in nlw.VALVE_TYPES.items()}
     type_index = types_ngsi_ld_rev[type_ngsi_ld]
-    type_name = epr.LINK_TYPES[type_index]
+    type_name = epr.LinkTypes(type_index).name
     return [type_index, type_name]
 
 

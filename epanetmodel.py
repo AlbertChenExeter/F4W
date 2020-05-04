@@ -63,12 +63,12 @@ class EPAnetModel:
         # Initialise individual links
         for index in range(1, count.Links + 1):
             component_type = en.getlinktype(self.inp_proj, index)
-            self.epanet_model[epr.LINK_TYPES[component_type]][index] = None
+            self.epanet_model[epr.LinkTypes(component_type).name][index] = None
 
         # Initialise individual nodes and coordinates
         for index in range(1, count.Nodes+1):
             component_type = en.getnodetype(self.inp_proj, index)
-            self.epanet_model[epr.NODE_TYPES[component_type]][index] = None
+            self.epanet_model[epr.NodeTypes(component_type).name][index] = None
             self.epanet_model['coordinates'][index] = {}
 
         # Initialise patterns

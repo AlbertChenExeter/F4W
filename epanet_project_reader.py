@@ -1,29 +1,26 @@
 from typing import NamedTuple, List, Union
+from enum import Enum, unique
 import epanet.toolkit as en
 
 
-LINK_TYPES = {
-    0: 'CheckValvePipe',
-    1: 'Pipe',
-    2: 'Pump',
-    3: 'PRValve',
-    4: 'PSValve',
-    5: 'PBValve',
-    6: 'FCValve',
-    7: 'TCValve',
-    8: 'GPValve'
-}
+@unique
+class LinkTypes(Enum):
+    CheckValvePipe = 0
+    Pipe = 1
+    Pump = 2
+    PRValve = 3
+    PSValve = 4
+    PBValve = 5
+    FCValve = 6
+    TCValve = 7
+    GPValve = 8
 
 
-NODE_TYPES = {
-    0: 'Junction',
-    1: 'Reservoir',
-    2: 'Tank'
-}
-
-
-LINK_TYPES_REV = {v: k for k, v in LINK_TYPES.items()}
-NODE_TYPES_REV = {v: k for k, v in NODE_TYPES.items()}
+@unique
+class NodeTypes(Enum):
+    Junction = 0
+    Reservoir = 1
+    Tank = 2
 
 
 Count = NamedTuple('Count', [
@@ -74,10 +71,10 @@ def empty_model_dict():
     model['Rule'] = {}
     model['Options'] = {}
     model['Times'] = {}
-    for key in NODE_TYPES:
-        model[NODE_TYPES[key]] = {}
-    for key in LINK_TYPES:
-        model[LINK_TYPES[key]] = {}
+    for key in NodeTypes:
+        model[key.name] = {}
+    for key in LinkTypes:
+        model[key.name] = {}
     return model
 
 

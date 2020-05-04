@@ -257,8 +257,8 @@ class HistoricSIM (epanetvisualisation_base):
             v1 = glm.vec3()
             col = Colour(1,1,1)
 
-            for link_type in epr.LINK_TYPES:
-                label = epr.LINK_TYPES[link_type]
+            for link_type in epr.LinkTypes:
+                label = link_type.name
                 if label in self.epamodel.model:
                     for link_index in self.epamodel.model[label]:
                         data = self.epamodel.model[label][link_index]
@@ -290,18 +290,18 @@ class HistoricSIM (epanetvisualisation_base):
 
                         self.linkbuffer.set(glm.vec3(v1.x, v1.y, 0), col)
 
-                        if label == epr.LINK_TYPES[2]: #pump
+                        if label == epr.LinkTypes(2).name: #pump
                             pass
 
-                        if label == epr.LINK_TYPES[3] :  # valve 3,4,5,6,7,8
+                        if label == epr.LinkTypes(3).name :  # valve 3,4,5,6,7,8
                             pass
             self.linkbuffer.commit()
         else:
             if self.keyframe_controller.update_visualisation is True:
                 self.linkbuffer.colour = []
 
-                for link_type in epr.LINK_TYPES:
-                    label = epr.LINK_TYPES[link_type]
+                for link_type in epr.LinkTypes:
+                    label = epr.LinkTypes(link_type).name
                     if label in self.epamodel.model:
                         for link_index in self.epamodel.model[label]:
                             data = self.epamodel.model[label][link_index]
@@ -329,8 +329,8 @@ class HistoricSIM (epanetvisualisation_base):
 
             t0 = time.time()
 
-            for node_type in epr.NODE_TYPES:
-                label = epr.NODE_TYPES[node_type]
+            for node_type in epr.NodeTypes:
+                label = node_type.name
                 if label in self.epamodel.model:
                     for link_index in self.epamodel.model[label]:
                         data = self.epamodel.model[label][link_index]
@@ -340,7 +340,7 @@ class HistoricSIM (epanetvisualisation_base):
                         centre = glm.vec3(data['Position'][0], data['Position'][1], 0)
                         size = (15 * self.model_range.x)/5000.0
 
-                        if label != epr.NODE_TYPES[0]:
+                        if label != epr.NodeTypes(0).name:
                             size *= 2
 
                         self.nodebuffer.SetPosition(centre.x - size, centre.y - size, 0)
@@ -368,8 +368,8 @@ class HistoricSIM (epanetvisualisation_base):
             if self.keyframe_controller.update_visualisation is True:
                 self.nodebuffer.colour = []
 
-                for node_type in epr.NODE_TYPES:
-                    label = epr.NODE_TYPES[node_type]
+                for node_type in epr.NodeTypes:
+                    label = node_type.name
                     if label in self.epamodel.model:
                         for link_index in self.epamodel.model[label]:
                             data = self.epamodel.model[label][link_index]
@@ -482,7 +482,7 @@ class HistoricSIM (epanetvisualisation_base):
 
         node_types = [2,1,0]
         for node_type in node_types: #epr.NODE_TYPES:
-            label = epr.NODE_TYPES[node_type]
+            label = epr.NodeType(node_type).name
             if label in self.epamodel.model:
                 for link_index in self.epamodel.model[label]:
                     data = self.epamodel.model[label][link_index]
@@ -507,8 +507,8 @@ class HistoricSIM (epanetvisualisation_base):
         v0 = glm.vec2()
         v1 = glm.vec2()
 
-        for link_type in epr.LINK_TYPES:
-            label = epr.LINK_TYPES[link_type]
+        for link_type in epr.LinkType:
+            label = link_type.name
             if label in self.epamodel.model:
                 for link_index in self.epamodel.model[label]:
                     data = self.epamodel.model[label][link_index]

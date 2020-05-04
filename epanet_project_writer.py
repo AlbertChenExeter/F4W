@@ -152,7 +152,7 @@ def _generate_patterns(proj, component_type: str, model_dict: dict):
 
 
 def _create_links(proj, component_type: str, model_dict: dict):
-    type_index = epr.LINK_TYPES_REV[component_type]
+    type_index = epr.LinkTypes[component_type].value
     for index in model_dict[component_type]:
         data = model_dict[component_type][index]
         en.addlink(
@@ -193,7 +193,7 @@ def _generate_pumps(proj, component_type: str, model_dict: dict):
 
 
 def _create_nodes(proj, component_type: str, model_dict: dict):
-    type_index = epr.NODE_TYPES_REV[component_type]
+    type_index = epr.NodeTypes[component_type].value
     for index in model_dict[component_type]:
         data = model_dict[component_type][index]
         en.addnode(ph=proj, id=data['Name'], nodeType=type_index)
