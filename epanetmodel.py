@@ -1,5 +1,5 @@
 import epanet.toolkit as en
-from typing import Optional, Union
+from typing import Optional, Union, List
 from enum import Enum
 
 import epanet_project_reader as epr
@@ -43,6 +43,25 @@ class EPAnetModel:
         self.inp_proj_qual_status = SimStatus.none
         if filename:
             self._load_model_from_inp()
+
+    def select_model(self):
+        if self.fiware_model:
+            return self.fiware_model
+        elif self.epanet_model:
+            return self.epanet_model
+        else:
+            raise RuntimeError(
+                'Error: No model loaded. Load model using FIWARE or .inp file')
+
+    def get_node_ids(self, node_type: epr.NodeTypes) -> List[str]:
+        model = self.select_model()
+        components = model[node_type.name]
+        return [components[component]['Name'] for component in components]
+
+    def get_link_ids(self, link_type: epr.LinkTypes) -> List[str]:
+        model = self.select_model()
+        components = model[link_type.name]
+        return [components[component]['Name'] for component in components]
 
     def to_string(self):
         result = ''
