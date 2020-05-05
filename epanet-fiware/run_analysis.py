@@ -3,8 +3,9 @@ import click
 
 from epanetmodel import EPAnetModel, SimStatus
 from ngsi_ld_writer import CoordinateSystem
-import epanet_project_reader as epr
+# import epanet_project_reader as epr
 import enumerations as enu
+
 
 @click.command()
 @click.argument('epanet-inp-file', type=click.Path(exists=True))
@@ -81,7 +82,8 @@ def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
         junction_id in junction_ids]
     print('junction_base_demands =', junction_base_demands)
 
-    # # 3. Generate network in EPANET project using data from Python dictionaries
+    # # 3. Generate network in EPANET project using data from Python
+    # dictionaries
     # model.populate_project_from_inp()
 
     # # 4. Run simulation using network generated from Python dictionaries

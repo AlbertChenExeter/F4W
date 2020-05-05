@@ -1,5 +1,4 @@
 import epanet.toolkit as en
-import epanet_project_reader as epr
 from enumerations import LinkTypes, NodeTypes
 
 
@@ -67,7 +66,8 @@ def _set_options(proj, component_type: str, model_dict: dict):
     if options_data['EmitterExponent']:
         en.setoption(proj, en.EMITEXPON, options_data['EmitterExponent'])
     if options_data['GlobalDemandMultiplier']:
-        en.setoption(proj, en.DEMANDMULT, options_data['GlobalDemandMultiplier'])
+        en.setoption(
+            proj, en.DEMANDMULT, options_data['GlobalDemandMultiplier'])
     if options_data['HeadError']:
         en.setoption(proj, en.HEADERROR, options_data['HeadError'])
     if options_data['FlowChange']:
@@ -153,7 +153,7 @@ def _generate_patterns(proj, component_type: str, model_dict: dict):
 
 
 def _create_links(proj, component_type: str, model_dict: dict):
-    type_index = epr.LinkTypes[component_type].value
+    type_index = LinkTypes[component_type].value
     for index in model_dict[component_type]:
         data = model_dict[component_type][index]
         en.addlink(
@@ -194,7 +194,7 @@ def _generate_pumps(proj, component_type: str, model_dict: dict):
 
 
 def _create_nodes(proj, component_type: str, model_dict: dict):
-    type_index = epr.NodeTypes[component_type].value
+    type_index = NodeTypes[component_type].value
     for index in model_dict[component_type]:
         data = model_dict[component_type][index]
         en.addnode(ph=proj, id=data['Name'], nodeType=type_index)
@@ -428,8 +428,8 @@ def add_tank_data(generated_proj, tank_data: dict,
         minvol=tank_data['MinVolume'],
         volcurve=volume_curve_id
     )
-    # EPANET source code does not deal with elevation and levels correctly in settankdata,
-    # so set again with setnodevalue.
+    # EPANET source code does not deal with elevation and levels correctly in
+    # settankdata, so set again with setnodevalue.
     en.setnodevalue(
         ph=generated_proj,
         index=tank_data['IndexNew'],

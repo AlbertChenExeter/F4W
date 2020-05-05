@@ -1,5 +1,4 @@
 import pytest
-import matplotlib.pyplot as plt
 import epanet.toolkit as en
 
 import epanet_project_writer as epw
