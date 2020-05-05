@@ -2,25 +2,7 @@ from typing import NamedTuple, List, Union
 from enum import Enum, unique
 import epanet.toolkit as en
 
-
-@unique
-class LinkTypes(Enum):
-    CheckValvePipe = 0
-    Pipe = 1
-    Pump = 2
-    PRValve = 3
-    PSValve = 4
-    PBValve = 5
-    FCValve = 6
-    TCValve = 7
-    GPValve = 8
-
-
-@unique
-class NodeTypes(Enum):
-    Junction = 0
-    Reservoir = 1
-    Tank = 2
+from enumerations import LinkTypes, NodeTypes
 
 
 Count = NamedTuple('Count', [

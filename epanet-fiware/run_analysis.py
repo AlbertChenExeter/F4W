@@ -4,6 +4,7 @@ import click
 from epanetmodel import EPAnetModel, SimStatus
 from ngsi_ld_writer import CoordinateSystem
 import epanet_project_reader as epr
+import enumerations as enu
 
 @click.command()
 @click.argument('epanet-inp-file', type=click.Path(exists=True))
@@ -42,30 +43,43 @@ def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
     #     model.inp_proj_result))
 
     # Get IDs
-    junction_ids = model.get_node_ids(epr.NodeTypes.Junction)
+    junction_ids = model.get_node_ids(enu.NodeTypes.Junction)
     print('junction_ids = {}'.format(junction_ids))
-    reservoir_ids = model.get_node_ids(epr.NodeTypes.Reservoir)
+    reservoir_ids = model.get_node_ids(enu.NodeTypes.Reservoir)
     print('reservoir_ids = {}'.format(reservoir_ids))
-    tank_ids = model.get_node_ids(epr.NodeTypes.Tank)
+    tank_ids = model.get_node_ids(enu.NodeTypes.Tank)
     print('tank_ids = {}'.format(tank_ids))
-    pipe_ids = model.get_node_ids(epr.LinkTypes.Pipe)
+    pipe_ids = model.get_node_ids(enu.LinkTypes.Pipe)
     print('pipe_ids = {}'.format(pipe_ids))
-    cv_pipe_ids = model.get_node_ids(epr.LinkTypes.CheckValvePipe)
+    cv_pipe_ids = model.get_node_ids(enu.LinkTypes.CheckValvePipe)
     print('cv_pipe_ids = {}'.format(cv_pipe_ids))
-    pump_ids = model.get_node_ids(epr.LinkTypes.Pump)
+    pump_ids = model.get_node_ids(enu.LinkTypes.Pump)
     print('pump_ids = {}'.format(pump_ids))
-    prv_ids = model.get_node_ids(epr.LinkTypes.PRValve)
+    prv_ids = model.get_node_ids(enu.LinkTypes.PRValve)
     print('prv_ids = {}'.format(prv_ids))
-    psv_ids = model.get_node_ids(epr.LinkTypes.PSValve)
+    psv_ids = model.get_node_ids(enu.LinkTypes.PSValve)
     print('psv_ids = {}'.format(psv_ids))
-    pbv_ids = model.get_node_ids(epr.LinkTypes.PBValve)
+    pbv_ids = model.get_node_ids(enu.LinkTypes.PBValve)
     print('pbv_ids = {}'.format(pbv_ids))
-    fcv_ids = model.get_node_ids(epr.LinkTypes.FCValve)
+    fcv_ids = model.get_node_ids(enu.LinkTypes.FCValve)
     print('fcv_ids = {}'.format(fcv_ids))
-    tcv_ids = model.get_node_ids(epr.LinkTypes.TCValve)
+    tcv_ids = model.get_node_ids(enu.LinkTypes.TCValve)
     print('tcv_ids = {}'.format(tcv_ids))
-    gpv_ids = model.get_node_ids(epr.LinkTypes.GPValve)
+    gpv_ids = model.get_node_ids(enu.LinkTypes.GPValve)
     print('gpv_ids = {}'.format(gpv_ids))
+
+    # Get some properties
+    # a) All pipe diameters
+    pipe_diameters = [
+        model.get_pipe_property(pipe_id, enu.PipeProperties.Diameter) for
+        pipe_id in pipe_ids]
+    print('pipe_diameters =', pipe_diameters)
+    # a) All junction diameters
+    junction_base_demands = [
+        model.get_junction_property(
+            junction_id, enu.JunctionProperties.BaseDemand) for
+        junction_id in junction_ids]
+    print('junction_base_demands =', junction_base_demands)
 
     # # 3. Generate network in EPANET project using data from Python dictionaries
     # model.populate_project_from_inp()

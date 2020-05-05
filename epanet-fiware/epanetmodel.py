@@ -9,6 +9,7 @@ import epanet_simulation as es
 import fiware_connection as fc
 import ngsi_ld_writer as nlw
 import ngsi_ld_reader as nlr
+import enumerations as enu
 
 
 class SimStatus(Enum):
@@ -17,6 +18,13 @@ class SimStatus(Enum):
     started = 'started'
     finished = 'finished'
     closed = 'closed'
+
+
+def _check_enum(prop, expected_enum):
+    if prop not in expected_enum:
+        raise RuntimeError(
+            'Error: Property {} invalid. Property in {} expected.'.format(
+                prop, expected_enum))
 
 
 class EPAnetModel:
@@ -53,15 +61,115 @@ class EPAnetModel:
             raise RuntimeError(
                 'Error: No model loaded. Load model using FIWARE or .inp file')
 
-    def get_node_ids(self, node_type: epr.NodeTypes) -> List[str]:
+    def get_node_ids(self, node_type: enu.NodeTypes) -> List[str]:
         model = self.select_model()
         components = model[node_type.name]
         return [components[component]['Name'] for component in components]
 
-    def get_link_ids(self, link_type: epr.LinkTypes) -> List[str]:
+    def get_link_ids(self, link_type: enu.LinkTypes) -> List[str]:
         model = self.select_model()
         components = model[link_type.name]
         return [components[component]['Name'] for component in components]
+
+    def get_pipe_property(
+            self, link_id: str, prop: enu.PipeProperties):
+        link_type = self._check_link_type(link_id, [
+            enu.LinkTypes.Pipe, enu.LinkTypes.CheckValvePipe])
+        _check_enum(prop, enu.PipeProperties)
+        return self._get_link_property(link_type, link_id, prop)
+
+    def get_pump_property(
+            self, link_id: str, prop: enu.PumpProperties):
+        link_type = self._check_link_type(link_id, [enu.LinkTypes.Pump])
+        _check_enum(prop, enu.PumpProperties)
+        return self._get_link_property(link_type, link_id, prop)
+
+    def get_valve_property(
+            self, link_id: str, prop: enu.ValveProperties):
+        link_type = self._check_link_type(link_id, [
+            enu.LinkTypes.PRValve, enu.LinkTypes.PSValve,
+            enu.LinkTypes.PBValve, enu.LinkTypes.FCValve,
+            enu.LinkTypes.TCValve, enu.LinkTypes.GPValve])
+        _check_enum(prop, enu.ValveProperties)
+        return self._get_link_property(link_type, link_id, prop)
+
+    def get_junction_property(
+            self, node_id: str, prop: enu.JunctionProperties):
+        node_type = self._check_node_type(node_id, [enu.NodeTypes.Junction])
+        _check_enum(prop, enu.JunctionProperties)
+        return self._get_link_property(node_type, node_id, prop)
+
+    def get_reservoir_property(
+            self, node_id: str, prop: enu.ReservoirProperties):
+        node_type = self._check_node_type(node_id, [enu.NodeTypes.Reservoir])
+        _check_enum(prop, enu.ReservoirProperties)
+        return self._get_link_property(node_type, node_id, prop)
+
+    def get_tankproperty(
+            self, node_id: str, prop: enu.TankProperties):
+        node_type = self._check_node_type(node_id, [enu.NodeTypes.Tank])
+        _check_enum(prop, enu.TankProperties)
+        return self._get_link_property(node_type, node_id, prop)
+
+    def _check_node_type(
+            self, node_id: str, allowable_types: List[enu.NodeTypes]):
+        node_type = self._get_node_type(node_id)
+        if node_type not in allowable_types:
+            raise RuntimeError(
+                """Error: Node {} is not not the expected type. """
+                """Should be in {}""".format(node_id, allowable_types))
+        return node_type
+
+    def _check_link_type(
+            self, link_id: str, allowable_types: List[enu.LinkTypes]):
+        link_type = self._get_link_type(link_id)
+        if link_type not in allowable_types:
+            raise RuntimeError(
+                """Error: Link {} is not not the expected type. """
+                """Should be in {}""".format(link_id, allowable_types))
+        return link_type
+
+    def _get_node_type(self, node_id: str) -> enu.NodeTypes:
+        model = self.select_model()
+        for node_type in enu.NodeTypes:
+            node_names = [
+                model[node_type.name][key]['Name'] for key in model[
+                    node_type.name]]
+            if node_id in node_names:
+                return node_type
+        raise RuntimeError('Error: Node {} not found'.format(node_id))
+
+    def _get_link_type(self, link_id: str) -> enu.LinkTypes:
+        model = self.select_model()
+        for link_type in enu.LinkTypes:
+            link_names = [
+                model[link_type.name][key]['Name'] for key in model[
+                    link_type.name]]
+            if link_id in link_names:
+                return link_type
+        raise RuntimeError('Error: Link {} not found'.format(link_id))
+
+    def _get_link_property(
+            self, link_type: enu.LinkTypes, link_id: str,
+            prop: Union[
+                enu.PipeProperties, enu.PumpProperties, enu.ValveProperties]):
+        model = self.select_model()
+        for link in model[link_type.name]:
+            name = model[link_type.name][link]['Name']
+            if name == link_id:
+                return model[link_type.name][link][prop.value]
+        raise RuntimeError('Error getting link property')
+
+    def _get_node_property(
+            self, node_type: enu.NodeTypes, node_id: str,
+            prop: Union[enu.JunctionProperties, enu.ReservoirProperties,
+                        enu.TankProperties]):
+        model = self.select_model()
+        for link in model[node_type.name]:
+            name = model[node_type.name][link]['Name']
+            if name == node_id:
+                return model[node_type.name][link][prop.value]
+        raise RuntimeError('Error getting node property')
 
     def to_string(self):
         result = ''
@@ -82,12 +190,12 @@ class EPAnetModel:
         # Initialise individual links
         for index in range(1, count.Links + 1):
             component_type = en.getlinktype(self.inp_proj, index)
-            self.epanet_model[epr.LinkTypes(component_type).name][index] = None
+            self.epanet_model[enu.LinkTypes(component_type).name][index] = None
 
         # Initialise individual nodes and coordinates
         for index in range(1, count.Nodes+1):
             component_type = en.getnodetype(self.inp_proj, index)
-            self.epanet_model[epr.NodeTypes(component_type).name][index] = None
+            self.epanet_model[enu.NodeTypes(component_type).name][index] = None
             self.epanet_model['coordinates'][index] = {}
 
         # Initialise patterns
