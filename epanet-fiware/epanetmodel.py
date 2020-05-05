@@ -52,22 +52,22 @@ class EPAnetModel:
         if filename:
             self._load_model_from_inp()
 
-    def select_model(self):
+    def _select_model(self):
         if self.fiware_model:
             return self.fiware_model
         elif self.epanet_model:
             return self.epanet_model
         else:
             raise RuntimeError(
-                'Error: No model loaded. Load model using FIWARE or .inp file')
+                'ERROR: No model loaded. Load model using FIWARE or .inp file')
 
     def get_node_ids(self, node_type: enu.NodeTypes) -> List[str]:
-        model = self.select_model()
+        model = self._select_model()
         components = model[node_type.name]
         return [components[component]['Name'] for component in components]
 
     def get_link_ids(self, link_type: enu.LinkTypes) -> List[str]:
-        model = self.select_model()
+        model = self._select_model()
         components = model[link_type.name]
         return [components[component]['Name'] for component in components]
 
@@ -116,7 +116,7 @@ class EPAnetModel:
         node_type = self._get_node_type(node_id)
         if node_type not in allowable_types:
             raise RuntimeError(
-                """Error: Node {} is not not the expected type. """
+                """ERROR: Node {} is not not the expected type. """
                 """Should be in {}""".format(node_id, allowable_types))
         return node_type
 
@@ -125,35 +125,35 @@ class EPAnetModel:
         link_type = self._get_link_type(link_id)
         if link_type not in allowable_types:
             raise RuntimeError(
-                """Error: Link {} is not not the expected type. """
+                """ERROR: Link {} is not not the expected type. """
                 """Should be in {}""".format(link_id, allowable_types))
         return link_type
 
     def _get_node_type(self, node_id: str) -> enu.NodeTypes:
-        model = self.select_model()
+        model = self._select_model()
         for node_type in enu.NodeTypes:
             node_names = [
                 model[node_type.name][key]['Name'] for key in model[
                     node_type.name]]
             if node_id in node_names:
                 return node_type
-        raise RuntimeError('Error: Node {} not found'.format(node_id))
+        raise RuntimeError('ERROR: Node {} not found'.format(node_id))
 
     def _get_link_type(self, link_id: str) -> enu.LinkTypes:
-        model = self.select_model()
+        model = self._select_model()
         for link_type in enu.LinkTypes:
             link_names = [
                 model[link_type.name][key]['Name'] for key in model[
                     link_type.name]]
             if link_id in link_names:
                 return link_type
-        raise RuntimeError('Error: Link {} not found'.format(link_id))
+        raise RuntimeError('ERROR: Link {} not found'.format(link_id))
 
     def _get_link_property(
             self, link_type: enu.LinkTypes, link_id: str,
             prop: Union[
                 enu.PipeProperties, enu.PumpProperties, enu.ValveProperties]):
-        model = self.select_model()
+        model = self._select_model()
         for link in model[link_type.name]:
             name = model[link_type.name][link]['Name']
             if name == link_id:
@@ -164,7 +164,7 @@ class EPAnetModel:
             self, node_type: enu.NodeTypes, node_id: str,
             prop: Union[enu.JunctionProperties, enu.ReservoirProperties,
                         enu.TankProperties]):
-        model = self.select_model()
+        model = self._select_model()
         for link in model[node_type.name]:
             name = model[node_type.name][link]['Name']
             if name == node_id:

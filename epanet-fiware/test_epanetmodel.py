@@ -24,7 +24,7 @@ def test_init_with_invalid_inp():
     assert str(e.value) == "Error 302: cannot open input file"
 
 
-def test_init_with_inp_with_non_zero_pattern_start(capsys):
+def test_init_with_inp_with_non_zero_pattern_start():
     # If an .inp file is provided
     network_name = 'name'
     filename = './test_inputs/test_zero_pattern_start.inp'
@@ -37,3 +37,40 @@ def test_init_with_inp_with_non_zero_pattern_start(capsys):
     model.simulate_from_inp()
     # # And the length and content of the dictionaries created should match the
     # # components in the .inp file
+
+
+def test_select_model_no_data():
+    # If an empty model is generated
+    network_name = 'name'
+    model = EPAnetModel(network_name=network_name)
+    # Then when selecting a model, an exception with an appropriate message
+    # should be raised
+    with pytest.raises(Exception) as e:
+        assert model._select_model()
+        assert 'ERROR: No model loaded' in str(e.value)
+
+
+def test_select_model_inp_data():
+    # If an  model is generated that contains an epanet model
+    network_name = 'name'
+    epanet_model = 'epanet_model'
+    model = EPAnetModel(network_name=network_name)
+    model.epanet_model = epanet_model
+    # Then when model data is selected
+    model_data = model._select_model()
+    # The model data returned should match the epanet model
+    assert model_data == epanet_model
+
+
+def test_select_model_fiware_data():
+    # If an  model is generated that contains an epanet model and fiware model
+    network_name = 'name'
+    epanet_model = 'epanet_model'
+    fiware_model = 'fiware_model'
+    model = EPAnetModel(network_name=network_name)
+    model.epanet_model = epanet_model
+    model.fiware_model = fiware_model
+    # Then when model data is selected
+    model_data = model._select_model()
+    # The model data returned should match the fiware model
+    assert model_data == fiware_model
