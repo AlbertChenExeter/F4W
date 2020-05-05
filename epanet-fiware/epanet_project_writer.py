@@ -1,5 +1,6 @@
 import epanet.toolkit as en
 import epanet_project_reader as epr
+from enumerations import LinkTypes, NodeTypes
 
 
 def populate_project(model_dict: dict, rpt_file: str):
