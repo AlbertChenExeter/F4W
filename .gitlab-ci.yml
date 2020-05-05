@@ -13,7 +13,7 @@ flake8:
     - ci
   stage: build
   script:
-    - flake8
+    - flake8 --max-line-length=80
 
 pytest:
   tags:

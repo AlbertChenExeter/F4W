@@ -123,22 +123,21 @@
 # #         model_retrieved.fiware_model['Options'])
 
 
-
-
 # # # def test_simulation_with_fiware():
-# # #     # If a network is stored in a database, using the WaterNetworkManagement
-# # #     # datamodel
+# # #     # If a network is stored in a database, using the
+# # #     # WaterNetworkManagement datamodel
 # # #     network_name = 'name'
 # # #     filename = './test_inputs/test_without_gpv.inp'
-# # #     model_posted = EPAnetModel(network_name=network_name, filename=filename)
+# # #     model_posted = EPAnetModel(
+# # #         network_name=network_name, filename=filename)
 # # #     gateway_server = 'http://52.209.14.104:1026'
 # # #     model_posted.post_network_model(gateway_server)
 
-# # #     # And this network is retrieved and used to run a simulation with the same
-# # #     # time parameters and options as in the original .inp file
+# # #     # And this network is retrieved and used to run a simulation with
+# # #     #  the same time parameters and options as in the original .inp file
 # # #     model_retrieved = EPAnetModel(network_name=network_name)
 # # #     model_retrieved.populate_project_from_fiware(gateway_server)
 # # #     model_retrieved.simulate_from_generated_model_from_fiware()
 
-# # #     # Then the results should match those of a simulation run directly from
-# # #     # the .inp file
+# # #     # Then the results should match those of a simulation run directly
+# # #     # from the .inp file

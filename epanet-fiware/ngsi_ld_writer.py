@@ -91,7 +91,9 @@ STANDARD_UNITS = {
     'DiameterTanks': 'MTR',             # meters
     'Efficiency': 'P1',                 # percent
     'Elevation': 'MTR',                 # meters
-    'EmitterCoeff': 'G52',              # Currently m3/d. Should be m2/d (demand units divided by one unit of pressure drop, i.e. m^3/d/m), but no CEFACT code for this
+    'EmitterCoeff': 'G52',              # Currently m3/d...
+    # ... Should be m2/d (demand units divided by one unit of pressure drop,
+    #  i.e.m^3/d/m), but no CEFACT code for this
     'Energy': 'KWH',                    # kWh
     'Flow': 'G52',                      # m3/d
     'Frictionfactor': 'C62',            # unitless
@@ -101,7 +103,8 @@ STANDARD_UNITS = {
     'Power': 'KWT',                     # kW
     'Pressure': 'MTR',                  # meters
     'ReactionCoeffBulk': 'E91',         # 1/d
-    'ReactionCoeffWall0Order': 'RRC',   # mg/m2/day (not a CEFACT unit code but proposed in spec)
+    'ReactionCoeffWall0Order': 'RRC',   # mg/m2/day (not a CEFACT unit...
+    # ...code but proposed in spec)
     'ReactionCoeffWall1Order': 'xxx',   # m/day
     'RoughnessCoeffDW': 'MMT',          # mm
     'RoughnessCoeffOther': 'C62',       # unitless
@@ -174,7 +177,8 @@ def _get_unit_conversion_factors(flow_units_int):
         length = 0.3048                     # feet to meters
         power = 1 / 1.341                   # hp to kW
         pressure = 0.70324961490205         # psi to meters
-        reaction_coeff_wall_0order = 1 / (0.3048 ** 2)  # mass/sq-ft/day to mass/sq-m/day
+        reaction_coeff_wall_0order = 1 / (0.3048 ** 2)  # mass/sq-ft/day...
+        # ...to mass/sq-m/day
         reaction_coeff_wall_1order = 0.3048  # ft/day to m/day
         roughness_coeff_dw = 0.3048         # millifeet to mm
         velocity = 0.3048                   # ft/s to m/s
@@ -187,7 +191,9 @@ def _get_unit_conversion_factors(flow_units_int):
         DiameterTanks=diameter_tanks,
         Efficiency=1,
         Elevation=elevation,
-        EmitterCoeff=flow_conversions[flow_units_int] / pressure,  # Demand units divided byone unit of pressure drop. For example m^3/hr/m or MQS/MTR
+        EmitterCoeff=flow_conversions[flow_units_int] / pressure,  # Demand...
+        # ...units divided byone unit of pressure drop. For example...
+        # ...m^3/hr/m or MQS/MTR
         Energy=1,
         Flow=flow_conversions[flow_units_int],
         Frictionfactor=1,

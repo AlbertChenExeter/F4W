@@ -5,6 +5,7 @@ import numpy as np
 import fiware_connection as fc
 import epanet_project_reader as epr
 import ngsi_ld_writer as nlw
+from enumerations import LinkTypes
 
 
 def _volume(diameter: float, level: float,
@@ -48,7 +49,7 @@ def _valve_type_from_entity(valve_ngsi_ld: list) -> list:
     type_ngsi_ld = valve_ngsi_ld['valveType']['value']
     types_ngsi_ld_rev = {v: k for k, v in nlw.VALVE_TYPES.items()}
     type_index = types_ngsi_ld_rev[type_ngsi_ld]
-    type_name = epr.LinkTypes(type_index).name
+    type_name = LinkTypes(type_index).name
     return [type_index, type_name]
 
 
@@ -301,7 +302,7 @@ def _wall_order_from_pipe(pipe_ngsi_ld: dict) -> int:
 
 def _options_from_pipe(pipe_ngsi_ld: dict) -> dict:
     return {
-        'FlowUnits': 9,    # All flows converted to EN_CMD (Cubic meters per day)
+        'FlowUnits': 9,  # All flows converted to EN_CMD (Cubic meters per day)
         'Trials': None,
         'Accuracy': None,
         'Tolerance': None,

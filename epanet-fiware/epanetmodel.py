@@ -38,14 +38,22 @@ class EPAnetModel:
         self.inp_coordinate_system = inp_coordinate_system
         self.rpt_file = '{}/{}.rpt'.format(output_path, self.name)
         self.out_file = '{}/{}.out'.format(output_path, self.name)
-        self.epanet_model = None    # Dictionary containing network data from EPANET inp file
-        self.fiware_model = None    # Dictionary containing network data from FIWARE
-        self.inp_proj = None            # EPANET project generated from EPANET inp file
-        self.epanet_model_proj = None   # EPANET project generated from self.epanet_model
-        self.fiware_model_proj = None   # EPANET project generated from self.fiware_model
-        self.inp_proj_result = None             # Simulation results from self.inp_proj
-        self.epanet_model_proj_result = None    # Simulation results from self.epanet_model_proj
-        self.fiware_model_proj_result = None    # Simulation results from self.fiware_model_proj
+        # Dictionary containing network data from EPANET inp file:
+        self.epanet_model = None
+        # Dictionary containing network data from FIWARE:
+        self.fiware_model = None
+        # EPANET project generated from EPANET inp file:
+        self.inp_proj = None
+        # EPANET project generated from self.epanet_model:
+        self.epanet_model_proj = None
+        # EPANET project generated from self.fiware_model:
+        self.fiware_model_proj = None
+        # Simulation results from self.inp_proj:
+        self.inp_proj_result = None
+        # Simulation results from self.epanet_model_proj:
+        self.epanet_model_proj_result = None
+        # Simulation results from self.fiware_model_proj
+        self.fiware_model_proj_result = None
         self.inp_proj_status = SimStatus.none
         self.inp_proj_hyd_results = {}
         self.inp_proj_qual_status = SimStatus.none

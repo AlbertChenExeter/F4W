@@ -1,5 +1,4 @@
 from typing import NamedTuple, List, Union
-from enum import Enum, unique
 import epanet.toolkit as en
 
 from enumerations import LinkTypes, NodeTypes
@@ -98,7 +97,8 @@ def get_options(epanet_proj) -> dict:
         'HeadLossFormula': en.getoption(epanet_proj, en.HEADLOSSFORM),
         'GlobalEfficiency': en.getoption(epanet_proj, en.GLOBALEFFIC),
         'GlobalEnergyPrice': en.getoption(epanet_proj, en.GLOBALPRICE),
-        'GlobalEnergyPatternIndex': en.getoption(epanet_proj, en.GLOBALPATTERN),
+        'GlobalEnergyPatternIndex': en.getoption(
+            epanet_proj, en.GLOBALPATTERN),
         'DemandCharge': en.getoption(epanet_proj, en.DEMANDCHARGE),
         'SpecificGravity': en.getoption(epanet_proj, en.SP_GRAVITY),
         'SpecificViscosity': en.getoption(epanet_proj, en.SP_VISCOS),
