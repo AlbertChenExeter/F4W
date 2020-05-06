@@ -34,6 +34,8 @@ class PipeProperties(Enum):
     Roughness = 'Roughness'
     MinorLossCoeff = 'MinorLossCoeff'
     InitStatus = 'InitStatus'
+    VerticesX = 'VerticesX'
+    VerticesY = 'VerticesY'
 
 
 @unique
@@ -45,6 +47,8 @@ class ValveProperties(Enum):
     Diameter = 'Diameter'
     MinorLossCoeff = 'MinorLossCoeff'
     InitSetting = 'InitSetting'
+    VerticesX = 'VerticesX'
+    VerticesY = 'VerticesY'
 
 
 @unique
@@ -60,6 +64,8 @@ class PumpProperties(Enum):
     ECurveName = 'ECurveName'
     ECost = 'ECost'
     EPatternName = 'EPatternName'
+    VerticesX = 'VerticesX'
+    VerticesY = 'VerticesY'
 
 
 @unique
@@ -71,6 +77,7 @@ class JunctionProperties(Enum):
     Elevation = 'Elevation'
     BaseDemand = 'BaseDemand'
     Emitter = 'Emitter'
+    Position = 'Position'
 
 
 @unique
@@ -85,6 +92,7 @@ class TankProperties(Enum):
     MaxLevel = 'MaxLevel'
     Diameter = 'Diameter'
     MinVolume = 'MinVolume'
+    Position = 'Position'
 
 
 @unique
@@ -93,3 +101,4 @@ class ReservoirProperties(Enum):
     NodeType = 'NodeType'
     InitQuality = 'InitQuality'
     Elevation = 'Elevation'
+    Position = 'Position'
