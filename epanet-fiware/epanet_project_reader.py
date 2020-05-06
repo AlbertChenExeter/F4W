@@ -39,7 +39,8 @@ NodeCommonData = NamedTuple('NodeCommonData', [
     ('SourceQuality', float),
     ('SourcePattern', int),
     ('SourcePatternName', str),
-    ('SourceType', int)
+    ('SourceType', int),
+    ('NodeType', int)
 ])
 
 
@@ -228,7 +229,8 @@ def _get_node_common_data(
         SourceQuality=source_quality,
         SourcePattern=source_pattern,
         SourcePatternName=source_pattern_name,
-        SourceType=source_type
+        SourceType=source_type,
+        NodeType=en.getnodetype(epanet_proj, index)
     )
 
 
@@ -252,7 +254,8 @@ def get_node_junction_data(
         'BaseDemand': en.getnodevalue(epanet_proj, index, en.BASEDEMAND),
         'DemandPattern': pattern_index,
         'DemandPatternName': pattern_name,
-        'Emitter': en.getnodevalue(epanet_proj, index, en.EMITTER)
+        'Emitter': en.getnodevalue(epanet_proj, index, en.EMITTER),
+        'NodeType': common_data.NodeType
     }
 
 
@@ -267,7 +270,8 @@ def get_node_reservoir_data(
         'SourceQuality': common_data.SourceQuality,
         'SourcePattern': common_data.SourcePattern,
         'SourcePatternName': common_data.SourcePatternName,
-        'SourceType': common_data.SourceType
+        'SourceType': common_data.SourceType,
+        'NodeType': common_data.NodeType
     }
 
 
@@ -301,7 +305,8 @@ def get_node_tank_data(
         'MixModel': en.getnodevalue(epanet_proj, index, en.MIXMODEL),
         'MixZoneVolume': en.getnodevalue(epanet_proj, index, en.MIXZONEVOL),
         'MixFraction': en.getnodevalue(epanet_proj, index, en.MIXFRACTION),
-        'KBulk': en.getnodevalue(epanet_proj, index, en.TANK_KBULK)
+        'KBulk': en.getnodevalue(epanet_proj, index, en.TANK_KBULK),
+        'NodeType': common_data.NodeType
     }
 
 
