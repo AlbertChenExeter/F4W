@@ -72,40 +72,40 @@ def main(epanet_inp_file: str, output_path: str, df: bool, fiware: bool):
     # Get some properties
     # a) All pipe diameters
     pipe_diameters = [
-        model.get_pipe_property(pipe_id, enu.PipeProperties.Diameter) for
+        model.get_link_property(pipe_id, enu.PipeProperties.Diameter) for
         pipe_id in pipe_ids]
     print('pipe_diameters =', pipe_diameters)
     # b) All junction diameters
     junction_base_demands = [
-        model.get_junction_property(
+        model.get_node_property(
             junction_id, enu.JunctionProperties.BaseDemand) for
         junction_id in junction_ids]
     print('junction_base_demands =', junction_base_demands)
     # c) All pipe vertex x coordinates
     pipe_vertices_x = [
-        model.get_pipe_property(pipe_id, enu.PipeProperties.VerticesX) for
+        model.get_link_property(pipe_id, enu.PipeProperties.VerticesX) for
         pipe_id in pipe_ids]
     print('pipe_vertices_x =', pipe_vertices_x)
     # d) All pipe vertex y coordinates
     pipe_vertices_y = [
-        model.get_pipe_property(pipe_id, enu.PipeProperties.VerticesY) for
+        model.get_link_property(pipe_id, enu.PipeProperties.VerticesY) for
         pipe_id in pipe_ids]
     print('pipe_vertices_y =', pipe_vertices_y)
     # e) All junction positions
     junction_position = [
-        model.get_junction_property(
+        model.get_node_property(
             junction_id, enu.JunctionProperties.Position) for
         junction_id in junction_ids]
     print('junction_position =', junction_position)
     # f) All junction types
     junction_types = [
-        model.get_junction_property(
+        model.get_node_property(
             junction_id, enu.JunctionProperties.NodeType) for
         junction_id in junction_ids]
     print('junction_types =', junction_types)
     # g) All tank types
     tank_types = [
-        model.get_tank_property(
+        model.get_node_property(
             tank_id, enu.TankProperties.NodeType) for
         tank_id in tank_ids]
     print('tank_types =', tank_types)

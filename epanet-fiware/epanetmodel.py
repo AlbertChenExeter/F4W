@@ -20,13 +20,6 @@ class SimStatus(Enum):
     closed = 'closed'
 
 
-def _check_enum(prop, expected_enum):
-    if prop not in expected_enum:
-        raise RuntimeError(
-            'Error: Property {} invalid. Property in {} expected.'.format(
-                prop, expected_enum))
-
-
 class EPAnetModel:
     def __init__(self, network_name: str,
                  filename: Optional[str] = None,
@@ -79,63 +72,47 @@ class EPAnetModel:
         components = model[link_type.name]
         return [components[component]['Name'] for component in components]
 
-    def get_pipe_property(
-            self, link_id: str, prop: enu.PipeProperties):
-        link_type = self._check_link_type(link_id, [
-            enu.LinkTypes.Pipe, enu.LinkTypes.CheckValvePipe])
-        _check_enum(prop, enu.PipeProperties)
-        return self._get_link_property(link_type, link_id, prop)
-
-    def get_pump_property(
-            self, link_id: str, prop: enu.PumpProperties):
-        link_type = self._check_link_type(link_id, [enu.LinkTypes.Pump])
-        _check_enum(prop, enu.PumpProperties)
-        return self._get_link_property(link_type, link_id, prop)
-
-    def get_valve_property(
-            self, link_id: str, prop: enu.ValveProperties):
-        link_type = self._check_link_type(link_id, [
-            enu.LinkTypes.PRValve, enu.LinkTypes.PSValve,
-            enu.LinkTypes.PBValve, enu.LinkTypes.FCValve,
-            enu.LinkTypes.TCValve, enu.LinkTypes.GPValve])
-        _check_enum(prop, enu.ValveProperties)
-        return self._get_link_property(link_type, link_id, prop)
-
-    def get_junction_property(
-            self, node_id: str, prop: enu.JunctionProperties):
-        node_type = self._check_node_type(node_id, [enu.NodeTypes.Junction])
-        _check_enum(prop, enu.JunctionProperties)
-        return self._get_link_property(node_type, node_id, prop)
-
-    def get_reservoir_property(
-            self, node_id: str, prop: enu.ReservoirProperties):
-        node_type = self._check_node_type(node_id, [enu.NodeTypes.Reservoir])
-        _check_enum(prop, enu.ReservoirProperties)
-        return self._get_link_property(node_type, node_id, prop)
-
-    def get_tank_property(
-            self, node_id: str, prop: enu.TankProperties):
-        node_type = self._check_node_type(node_id, [enu.NodeTypes.Tank])
-        _check_enum(prop, enu.TankProperties)
-        return self._get_link_property(node_type, node_id, prop)
-
-    def _check_node_type(
-            self, node_id: str, allowable_types: List[enu.NodeTypes]):
-        node_type = self._get_node_type(node_id)
-        if node_type not in allowable_types:
-            raise RuntimeError(
-                """ERROR: Node {} is not not the expected type. """
-                """Should be in {}""".format(node_id, allowable_types))
-        return node_type
-
-    def _check_link_type(
-            self, link_id: str, allowable_types: List[enu.LinkTypes]):
+    def get_link_property(
+            self, link_id: str,
+            prop: Union[
+                enu.PipeProperties, enu.PumpProperties, enu.ValveProperties]):
         link_type = self._get_link_type(link_id)
-        if link_type not in allowable_types:
+        print('prop = ', prop)
+        print('link_type.value = ', link_type.value)
+        if any([
+            (link_type.value <= 1) and (prop not in enu.PipeProperties),
+            (link_type.value == 2) and (prop not in enu.PumpProperties),
+            (link_type.value >= 3) and (prop not in enu.ValveProperties)
+        ]):
             raise RuntimeError(
-                """ERROR: Link {} is not not the expected type. """
-                """Should be in {}""".format(link_id, allowable_types))
-        return link_type
+                'ERROR: {} is not a valid {} property'.format(
+                    prop, link_type.name))
+        model = self._select_model()
+        for link in model[link_type.name]:
+            name = model[link_type.name][link]['Name']
+            if name == link_id:
+                return model[link_type.name][link][prop.value]
+        raise RuntimeError('Error getting link property')
+
+    def get_node_property(
+            self, node_id: str,
+            prop: Union[enu.JunctionProperties, enu.ReservoirProperties,
+                        enu.TankProperties]):
+        node_type = self._get_node_type(node_id)
+        if any([
+            (node_type.value == 0) and (prop not in enu.JunctionProperties),
+            (node_type.value == 1) and (prop not in enu.ReservoirProperties),
+            (node_type.value == 2) and (prop not in enu.TankProperties)
+        ]):
+            raise RuntimeError(
+                'ERROR: {} is not a valid {} property'.format(
+                    prop, node_type.name))
+        model = self._select_model()
+        for node in model[node_type.name]:
+            name = model[node_type.name][node]['Name']
+            if name == node_id:
+                return model[node_type.name][node][prop.value]
+        raise RuntimeError('Error getting link property')
 
     def _get_node_type(self, node_id: str) -> enu.NodeTypes:
         model = self._select_model()
@@ -156,35 +133,6 @@ class EPAnetModel:
             if link_id in link_names:
                 return link_type
         raise RuntimeError('ERROR: Link {} not found'.format(link_id))
-
-    def _get_link_property(
-            self, link_type: enu.LinkTypes, link_id: str,
-            prop: Union[
-                enu.PipeProperties, enu.PumpProperties, enu.ValveProperties]):
-        model = self._select_model()
-        for link in model[link_type.name]:
-            name = model[link_type.name][link]['Name']
-            if name == link_id:
-                return model[link_type.name][link][prop.value]
-        raise RuntimeError('Error getting link property')
-
-    def _get_node_property(
-            self, node_type: enu.NodeTypes, node_id: str,
-            prop: Union[enu.JunctionProperties, enu.ReservoirProperties,
-                        enu.TankProperties]):
-        model = self._select_model()
-        for link in model[node_type.name]:
-            name = model[node_type.name][link]['Name']
-            if name == node_id:
-                return model[node_type.name][link][prop.value]
-        raise RuntimeError('Error getting node property')
-
-    def to_string(self):
-        result = ''
-        for key in self.epanet_model:
-            result += key + ':' + str(len(self.epanet_model[key]))
-            result += '\n'
-        return result
 
     def _load_model_from_inp(self):
         self.epanet_model = epr.empty_model_dict()
