@@ -4,3 +4,5 @@ outputs/*
 *.rpt
 *.out
 .DS_Store
+
+epanet-fiware/.idea/workspace.xml
