@@ -77,8 +77,6 @@ class EPAnetModel:
             prop: Union[
                 enu.PipeProperties, enu.PumpProperties, enu.ValveProperties]):
         link_type = self._get_link_type(link_id)
-        print('prop = ', prop)
-        print('link_type.value = ', link_type.value)
         if any([
             (link_type.value <= 1) and (prop not in enu.PipeProperties),
             (link_type.value == 2) and (prop not in enu.PumpProperties),
