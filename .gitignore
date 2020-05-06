@@ -5,4 +5,5 @@ outputs/*
 *.out
 .DS_Store
 
-epanet-fiware/.idea/workspace.xml
+epanet-fiware/.idea/*
+.idea/*

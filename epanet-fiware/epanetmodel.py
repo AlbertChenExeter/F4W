@@ -113,7 +113,7 @@ class EPAnetModel:
         _check_enum(prop, enu.ReservoirProperties)
         return self._get_link_property(node_type, node_id, prop)
 
-    def get_tankproperty(
+    def get_tank_property(
             self, node_id: str, prop: enu.TankProperties):
         node_type = self._check_node_type(node_id, [enu.NodeTypes.Tank])
         _check_enum(prop, enu.TankProperties)
