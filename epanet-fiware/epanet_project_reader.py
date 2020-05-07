@@ -45,6 +45,76 @@ NodeCommonData = NamedTuple('NodeCommonData', [
 ])
 
 
+def get_node_position(proj, node_id: int, prop: None):
+    node_index = en.getnodeindex(ph=proj, id=node_id)
+    try:
+        position = en.getcoord(ph=proj, index=node_index)
+    except Exception:
+        position = [0, 0]
+    return position
+
+
+def get_name(proj, node_or_link_id: int, prop: None):
+    return node_or_link_id
+
+
+def get_link_curve_name(proj, link_id: int, prop: int):
+    curve_index = get_link_value(proj, link_id, prop)
+    return en.getcurveid(ph=proj, index=curve_index)
+
+
+def get_node_curve_name(proj, node_id: int, prop: int):
+    curve_index = get_node_value(proj, node_id, prop)
+    return en.getcurveid(ph=proj, index=curve_index)
+
+
+def get_link_patten_name(proj, link_id: int, prop: int):
+    pattern_index = get_link_value(proj, link_id, prop)
+    return en.getpatternid(ph=proj, index=pattern_index)
+
+
+def get_node_patten_name(proj, node_id: int, prop: int):
+    pattern_index = get_node_value(proj, node_id, prop)
+    return en.getpatternid(ph=proj, index=pattern_index)
+
+
+def get_link_node_id(proj, link_id: int, location: int):
+    link_index = en.getlinkindex(ph=proj, id=link_id)
+    link_node_indices = en.getlinknodes(ph=proj, index=link_index)
+    return en.getnodeid(proj, link_node_indices[location])
+
+
+def get_link_vertices(proj, link_id: int, axis: int):
+    link_index = en.getlinkindex(ph=proj, id=link_id)
+    num_vertices = en.getvertexcount(proj, link_index)
+    if num_vertices == 0:
+        return None
+    return [en.getvertex(proj, link_index, vertex)[axis]
+            for vertex in range(1, num_vertices + 1)]
+
+
+def get_link_type(proj, link_id: int, prop: int):
+    link_index = en.getlinkindex(ph=proj, id=link_id)
+    return en.getlinktype(ph=proj, index=link_index)
+
+
+def get_node_type(proj, node_id: int, prop: int):
+    node_index = en.getnodeindex(ph=proj, id=node_id)
+    return en.getnodetype(ph=proj, index=node_index)
+
+
+def get_link_value(proj, link_id: int, prop: int):
+    link_index = en.getlinkindex(ph=proj, id=link_id)
+    return en.getlinkvalue(ph=proj, index=link_index, property=prop)
+
+
+def get_node_value(proj, node_id: int, prop: int):
+    node_index = en.getnodeindex(ph=proj, id=node_id)
+    return en.getnodevalue(ph=proj, index=node_index, property=prop)
+
+
+
+
 def get_model(inp_file: str, rpt_file: str):
     model = empty_model_dict()
     proj = en.createproject()

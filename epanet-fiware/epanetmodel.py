@@ -123,7 +123,7 @@ class EPAnetModel:
         for link in self.model[link_type.name]:
             name = self.model[link_type.name][link]['Name']
             if name == link_id:
-                return self.model[link_type.name][link][prop.value]
+                return self.model[link_type.name][link][prop.name]
         raise RuntimeError('Error getting link property')
 
     def get_node_property(
@@ -142,7 +142,7 @@ class EPAnetModel:
         for node in self.model[node_type.name]:
             name = self.model[node_type.name][node]['Name']
             if name == node_id:
-                return self.model[node_type.name][node][prop.value]
+                return self.model[node_type.name][node][prop.name]
         raise RuntimeError('Error getting link property')
 
     def _get_node_type(self, node_id: str) -> enu.NodeTypes:

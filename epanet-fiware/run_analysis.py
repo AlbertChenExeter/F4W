@@ -3,7 +3,6 @@ import click
 
 from epanetmodel import EPAnetModel, SimStatus
 from ngsi_ld_writer import CoordinateSystem
-# import epanet_project_reader as epr
 import enumerations as enu
 
 
