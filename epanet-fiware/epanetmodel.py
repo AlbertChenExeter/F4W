@@ -120,11 +120,9 @@ class EPAnetModel:
             raise RuntimeError(
                 'ERROR: {} is not a valid {} property'.format(
                     prop, link_type.name))
-        for link in self.model[link_type.name]:
-            name = self.model[link_type.name][link]['Name']
-            if name == link_id:
-                return self.model[link_type.name][link][prop.name]
-        raise RuntimeError('Error getting link property')
+        identifier = prop.value.Identifier
+        method = getattr(epr, prop.value.MethodGet)
+        return method(self.proj_for_simulation, link_id, identifier)
 
     def get_node_property(
             self, node_id: str,
@@ -139,11 +137,9 @@ class EPAnetModel:
             raise RuntimeError(
                 'ERROR: {} is not a valid {} property'.format(
                     prop, node_type.name))
-        for node in self.model[node_type.name]:
-            name = self.model[node_type.name][node]['Name']
-            if name == node_id:
-                return self.model[node_type.name][node][prop.name]
-        raise RuntimeError('Error getting link property')
+        identifier = prop.value.Identifier
+        method = getattr(epr, prop.value.MethodGet)
+        return method(self.proj_for_simulation, node_id, identifier)
 
     def _get_node_type(self, node_id: str) -> enu.NodeTypes:
         for node_type in enu.NodeTypes:
