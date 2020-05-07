@@ -2,6 +2,20 @@ import epanet.toolkit as en
 from enumerations import LinkTypes, NodeTypes
 
 
+def set_link_value(
+        proj, link_id: int, prop: int, value: float):
+    link_index = en.getlinkindex(ph=proj, id=link_id)
+    en.setlinkvalue(ph=proj, index=link_index, property=prop, value=value)
+    return proj
+
+
+def set_node_value(
+        proj, node_id: int, prop: int, value: float):
+    node_index = en.getnodeindex(ph=proj, id=node_id)
+    en.setnodevalue(ph=proj, index=node_index, property=prop, value=value)
+    return proj
+
+
 def populate_project(model_dict: dict, rpt_file: str):
     print('Populating EPANET project from Python dictionary')
     units_type = int(model_dict['Options']['FlowUnits'])

@@ -107,19 +107,32 @@ class EPAnetModel:
         components = self.model[link_type.name]
         return [components[component]['Name'] for component in components]
 
-    def get_link_property(
+    def set_link_property(
             self, link_id: str,
             prop: Union[
+                enu.PipeProperties, enu.PumpProperties, enu.ValveProperties],
+            value: float):
+        self._check_valid_link_prop(link_id, prop)
+        self._check_method_set(prop)
+        identifier = prop.value.Identifier
+        method = getattr(epw, prop.value.MethodSet)
+        self.proj_for_simulation = method(
+            self.proj_for_simulation, link_id, identifier, value)
+
+    def set_node_property(
+            self, node_id: str,
+            prop: Union[enu.JunctionProperties, enu.ReservoirProperties,
+                        enu.TankProperties], value: float):
+        self._check_valid_node_prop(node_id, prop)
+        self._check_method_set(prop)
+        identifier = prop.value.Identifier
+        method = getattr(epr, prop.value.MethodSet)
+        return method(self.proj_for_simulation, node_id, identifier, value)
+
+    def get_link_property(
+            self, link_id: str, prop: Union[
                 enu.PipeProperties, enu.PumpProperties, enu.ValveProperties]):
-        link_type = self._get_link_type(link_id)
-        if any([
-            (link_type.value <= 1) and (prop not in enu.PipeProperties),
-            (link_type.value == 2) and (prop not in enu.PumpProperties),
-            (link_type.value >= 3) and (prop not in enu.ValveProperties)
-        ]):
-            raise RuntimeError(
-                'ERROR: {} is not a valid {} property'.format(
-                    prop, link_type.name))
+        self._check_valid_link_prop(link_id, prop)
         identifier = prop.value.Identifier
         method = getattr(epr, prop.value.MethodGet)
         return method(self.proj_for_simulation, link_id, identifier)
@@ -128,15 +141,7 @@ class EPAnetModel:
             self, node_id: str,
             prop: Union[enu.JunctionProperties, enu.ReservoirProperties,
                         enu.TankProperties]):
-        node_type = self._get_node_type(node_id)
-        if any([
-            (node_type.value == 0) and (prop not in enu.JunctionProperties),
-            (node_type.value == 1) and (prop not in enu.ReservoirProperties),
-            (node_type.value == 2) and (prop not in enu.TankProperties)
-        ]):
-            raise RuntimeError(
-                'ERROR: {} is not a valid {} property'.format(
-                    prop, node_type.name))
+        self._check_valid_node_prop(node_id, prop)
         identifier = prop.value.Identifier
         method = getattr(epr, prop.value.MethodGet)
         return method(self.proj_for_simulation, node_id, identifier)
@@ -158,6 +163,43 @@ class EPAnetModel:
             if link_id in link_names:
                 return link_type
         raise RuntimeError('ERROR: Link {} not found'.format(link_id))
+
+    def _check_valid_link_prop(
+            self, link_id: str,
+            prop: Union[enu.PipeProperties, enu.PumpProperties,
+                        enu.ValveProperties]) -> str:
+        link_type = self._get_link_type(link_id)
+        if any([
+            (link_type.value <= 1) and (prop not in enu.PipeProperties),
+            (link_type.value == 2) and (prop not in enu.PumpProperties),
+            (link_type.value >= 3) and (prop not in enu.ValveProperties)
+        ]):
+            raise RuntimeError(
+                'ERROR: {} is not a valid {} property'.format(
+                    prop, link_type.name))
+        return link_type.name
+
+    def _check_valid_node_prop(
+            self, node_id: str,
+            prop: Union[enu.JunctionProperties, enu.ReservoirProperties,
+                        enu.TankProperties]):
+        node_type = self._get_node_type(node_id)
+        if any([
+            (node_type.value == 0) and (prop not in enu.JunctionProperties),
+            (node_type.value == 1) and (prop not in enu.ReservoirProperties),
+            (node_type.value == 2) and (prop not in enu.TankProperties)
+        ]):
+            raise RuntimeError(
+                'ERROR: {} is not a valid {} property'.format(
+                    prop, node_type.name))
+
+    def _check_method_set(
+            prop: Union[enu.PipeProperties, enu.PumpProperties,
+                        enu.ValveProperties, enu.JunctionProperties,
+                        enu.ReservoirProperties, enu.TankProperties]):
+        if prop.value.MethodSet is None:
+            raise RuntimeError(
+                'ERROR: {} cannot be set (read only)'.format(prop))
 
     def simulate_init(self):
         [self.proj_for_simulation, self.component_count,

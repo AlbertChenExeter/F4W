@@ -113,8 +113,6 @@ def get_node_value(proj, node_id: int, prop: int):
     return en.getnodevalue(ph=proj, index=node_index, property=prop)
 
 
-
-
 def get_model(inp_file: str, rpt_file: str):
     model = empty_model_dict()
     proj = en.createproject()

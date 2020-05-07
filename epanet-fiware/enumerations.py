@@ -5,7 +5,7 @@ import epanet.toolkit as en
 # Identifier: Number used to get the property value from EPANET (directly or
 # indirectly)
 # MethodGet: Function to get the property value
-# MethodSet: Function to set the property value. None if cannot be set.
+# MethodSet: Function to set the property value. `None` if cannot be set.
 Properties = NamedTuple('Properties', [
     ('Identifier', Union[int, None]),
     ('MethodGet', str),
@@ -42,10 +42,13 @@ class NodeTypes(Enum):
 
 @unique
 class PipeProperties(Enum):
+    # Static properties (change only if updated manually):
     Name = Properties(None, 'get_name', None)
     LinkType = Properties(None, 'get_link_type', None)
     StartNodeID = Properties(0, 'get_link_node_id', None)
     EndNodeID = Properties(1, 'get_link_node_id', None)
+    VerticesX = Properties(0, 'get_link_vertices', None)
+    VerticesY = Properties(1, 'get_link_vertices', None)
     KBulk = Properties(en.KBULK, 'get_link_value', 'set_link_value')
     KWall = Properties(en.KWALL, 'get_link_value', 'set_link_value')
     Length = Properties(en.LENGTH, 'get_link_value', 'set_link_value')
@@ -54,18 +57,17 @@ class PipeProperties(Enum):
     MinorLossCoeff = Properties(
         en.MINORLOSS, 'get_link_value', 'set_link_value')
     InitStatus = Properties(en.INITSTATUS, 'get_link_value', 'set_link_value')
+    # Dynamic properties:
     Status = Properties(en.STATUS, 'get_link_value', 'set_link_value')
-    VerticesX = Properties(0, 'get_link_vertices', None)
-    VerticesY = Properties(1, 'get_link_vertices', None)
     Flow = Properties(en.FLOW, 'get_link_value', None)
     Velocity = Properties(en.VELOCITY, 'get_link_value', None)
     HeadLoss = Properties(en.HEADLOSS, 'get_link_value', None)
     Quality = Properties(en.QUALITY, 'get_link_value', None)
 
 
-
 @unique
 class ValveProperties(Enum):
+    # Static properties (change only if updated manually):
     Name = Properties(None, 'get_name', None)
     LinkType = Properties(None, 'get_link_type', None)
     StartNodeID = Properties(0, 'get_link_node_id', None)
@@ -74,11 +76,13 @@ class ValveProperties(Enum):
     MinorLossCoeff = Properties(
         en.MINORLOSS, 'get_link_value', 'set_link_value')
     InitStatus = Properties(en.INITSTATUS, 'get_link_value', 'set_link_value')
-    Status = Properties(en.STATUS, 'get_link_value', 'set_link_value')
-    InitSetting = Properties(en.INITSETTING, 'get_link_value', 'set_link_value')
-    Setting = Properties(en.SETTING, 'get_link_value', 'set_link_value')
+    InitSetting = Properties(
+        en.INITSETTING, 'get_link_value', 'set_link_value')
     VerticesX = Properties(0, 'get_link_vertices', None)
     VerticesY = Properties(1, 'get_link_vertices', None)
+    # Dynamic properties:
+    Status = Properties(en.STATUS, 'get_link_value', 'set_link_value')
+    Setting = Properties(en.SETTING, 'get_link_value', 'set_link_value')
     Flow = Properties(en.FLOW, 'get_link_value', None)
     Velocity = Properties(en.VELOCITY, 'get_link_value', None)
     HeadLoss = Properties(en.HEADLOSS, 'get_link_value', None)
@@ -87,14 +91,14 @@ class ValveProperties(Enum):
 
 @unique
 class PumpProperties(Enum):
+    # Static properties (change only if updated manually)
     Name = Properties(None, 'get_name', None)
     LinkType = Properties(None, 'get_link_type', None)
     StartNodeID = Properties(0, 'get_link_node_id', None)
     EndNodeID = Properties(1, 'get_link_node_id', None)
     InitStatus = Properties(en.INITSTATUS, 'get_link_value', 'set_link_value')
-    Status = Properties(en.STATUS, 'get_link_value', 'set_link_value')
-    InitSetting = Properties(en.INITSETTING, 'get_link_value', 'set_link_value')
-    Setting = Properties(en.SETTING, 'get_link_value', 'set_link_value')
+    InitSetting = Properties(
+        en.INITSETTING, 'get_link_value', 'set_link_value')
     HCurveName = Properties(en.PUMP_HCURVE, 'get_link_curve_name', None)
     PowerRating = Properties(en.PUMP_POWER, 'get_link_value', 'set_link_value')
     ECurveName = Properties(en.PUMP_ECURVE, 'get_link_curve_name', None)
@@ -102,32 +106,38 @@ class PumpProperties(Enum):
     EPatternName = Properties(en.PUMP_EPAT, 'get_link_patten_name', None)
     VerticesX = Properties(0, 'get_link_vertices', None)
     VerticesY = Properties(1, 'get_link_vertices', None)
+    PumpSpeedPatternIndex = Properties(
+        en.LINKPATTERN, 'get_link_patten_name', None)
+    # Dynamic properties
+    Status = Properties(en.STATUS, 'get_link_value', 'set_link_value')
+    Setting = Properties(en.SETTING, 'get_link_value', 'set_link_value')
     Flow = Properties(en.FLOW, 'get_link_value', None)
     Velocity = Properties(en.VELOCITY, 'get_link_value', None)
     HeadLoss = Properties(en.HEADLOSS, 'get_link_value', None)
     Quality = Properties(en.QUALITY, 'get_link_value', None)
     EnergyUse = Properties(en.ENERGY, 'get_link_value', None)
-    PumpSpeedPatternIndex = Properties(
-        en.LINKPATTERN, 'get_link_patten_name', None)
     PumpState = Properties(en.PUMP_STATE, 'get_link_value', None)
     PumpEffic = Properties(en.PUMP_EFFIC, 'get_link_value', None)
 
 
 @unique
 class JunctionProperties(Enum):
+    # Static properties (change only if updated manually)
     Name = Properties(None, 'get_name', None)
     NodeType = Properties(None, 'get_node_type', None)
     Position = Properties(en.CANOVERFLOW, 'get_node_position', None)
     Elevation = Properties(en.ELEVATION, 'get_node_value', 'set_node_value')
     BaseDemand = Properties(en.BASEDEMAND, 'get_node_value', 'set_node_value')
     DemandPatternName = Properties(en.PATTERN, 'get_node_patten_name', None)
-    Emitter = Properties(en.EMITTER, 'get_node_value', 'set_node_value')
     InitQuality = Properties(en.INITQUAL, 'get_node_value', 'set_node_value')
+    Emitter = Properties(en.EMITTER, 'get_node_value', 'set_node_value')
     SourceQuality = Properties(
         en.SOURCEQUAL, 'get_node_value', 'set_node_value')
     SourcePatternName = Properties(en.SOURCEPAT, 'get_node_patten_name', None)
     SourceType = Properties(en.SOURCETYPE, 'get_node_value', 'set_node_value')
+    # Dynamic properties
     Supply = Properties(en.DEMAND, 'get_node_value', None)
+    SupplyDeficit = Properties(en.DEMANDDEFICIT, 'get_node_value', None)
     Head = Properties(en.HEAD, 'get_node_value', None)
     Pressure = Properties(en.PRESSURE, 'get_node_value', None)
     Quality = Properties(en.QUALITY, 'get_node_value', None)
@@ -136,50 +146,56 @@ class JunctionProperties(Enum):
 
 @unique
 class TankProperties(Enum):
+    # Static properties (change only if updated manually)
     Name = Properties(None, 'get_name', None)
     NodeType = Properties(None, 'get_node_type', None)
     Position = Properties(en.CANOVERFLOW, 'get_node_position', None)
+    SourcePatternName = Properties(en.SOURCEPAT, 'get_node_patten_name', None)
     Elevation = Properties(en.ELEVATION, 'get_node_value', 'set_node_value')
     InitQuality = Properties(en.INITQUAL, 'get_node_value', 'set_node_value')
     SourceQuality = Properties(
         en.SOURCEQUAL, 'get_node_value', 'set_node_value')
-    SourcePatternName = Properties(en.SOURCEPAT, 'get_node_patten_name', None)
     SourceType = Properties(en.SOURCETYPE, 'get_node_value', 'set_node_value')
-    TankLevel = Properties(en.TANKLEVEL, 'get_node_value', None)
-    Supply = Properties(en.DEMAND, 'get_node_value', None)
-    Head = Properties(en.HEAD, 'get_node_value', None)
-    Pressure = Properties(en.PRESSURE, 'get_node_value', None)
-    Quality = Properties(en.QUALITY, 'get_node_value', None)
-    SourceMassInflow = Properties(en.SOURCEMASS, 'get_node_value', None)
     InitVolume = Properties(en.INITVOLUME, 'get_node_value', 'set_node_value')
     MixModel = Properties(en.MIXMODEL, 'get_node_value', 'set_node_value')
     MixZoneVolume = Properties(
         en.MIXZONEVOL, 'get_node_value', 'set_node_value')
     Diameter = Properties(en.TANKDIAM, 'get_node_value', 'set_node_value')
     MinVolume = Properties(en.MINVOLUME, 'get_node_value', 'set_node_value')
-    VolumeCurveName = Properties(en.VOLCURVE, 'get_node_curve_name', None)
     MinLevel = Properties(en.MINLEVEL, 'get_node_value', 'set_node_value')
     MaxLevel = Properties(en.MAXLEVEL, 'get_node_value', 'set_node_value')
-    MixFraction = Properties(en.MIXFRACTION, 'get_node_value', 'set_node_value')
+    MixFraction = Properties(
+        en.MIXFRACTION, 'get_node_value', 'set_node_value')
     KBulk = Properties(en.TANK_KBULK, 'get_node_value', 'set_node_value')
-    Volume = Properties(en.TANKVOLUME, 'get_node_value', None)
+    VolumeCurveName = Properties(en.VOLCURVE, 'get_node_curve_name', None)
     MaxVolume = Properties(en.MAXVOLUME, 'get_node_value', None)
     CanOverflow = Properties(en.CANOVERFLOW, 'get_node_value', None)
-    InitLevel = 'InitLevel'
+    # Dynamic properties
+    TankLevel = Properties(en.TANKLEVEL, 'get_node_value', None)
+    Supply = Properties(en.DEMAND, 'get_node_value', None)
+    SupplyDeficit = Properties(en.DEMANDDEFICIT, 'get_node_value', None)
+    Head = Properties(en.HEAD, 'get_node_value', None)
+    Pressure = Properties(en.PRESSURE, 'get_node_value', None)
+    Quality = Properties(en.QUALITY, 'get_node_value', None)
+    SourceMassInflow = Properties(en.SOURCEMASS, 'get_node_value', None)
+    Volume = Properties(en.TANKVOLUME, 'get_node_value', None)
 
 
 @unique
 class ReservoirProperties(Enum):
+    # Static properties (change only if updated manually)
     Name = Properties(None, 'get_name', None)
     NodeType = Properties(None, 'get_node_type', None)
     Position = Properties(en.CANOVERFLOW, 'get_node_position', None)
+    SourcePatternName = Properties(en.SOURCEPAT, 'get_node_patten_name', None)
     Elevation = Properties(en.ELEVATION, 'get_node_value', 'set_node_value')
     InitQuality = Properties(en.INITQUAL, 'get_node_value', 'set_node_value')
     SourceQuality = Properties(
         en.SOURCEQUAL, 'get_node_value', 'set_node_value')
-    SourcePatternName = Properties(en.SOURCEPAT, 'get_node_patten_name', None)
     SourceType = Properties(en.SOURCETYPE, 'get_node_value', 'set_node_value')
+    # Dynamic properties
     Supply = Properties(en.DEMAND, 'get_node_value', None)
+    SupplyDeficit = Properties(en.DEMANDDEFICIT, 'get_node_value', None)
     Head = Properties(en.HEAD, 'get_node_value', None)
     Pressure = Properties(en.PRESSURE, 'get_node_value', None)
     Quality = Properties(en.QUALITY, 'get_node_value', None)
