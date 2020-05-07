@@ -1,8 +1,6 @@
 import requests
 from requests.exceptions import HTTPError
 from typing import Union
-# import time
-# import json
 
 
 MAX_RETRIES = 20

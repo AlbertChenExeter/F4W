@@ -4,7 +4,7 @@ from enum import Enum
 
 import epanet_project_reader as epr
 import epanet_project_writer as epw
-from epanet_simulation import simulate_df, simulate_rpt, OutputsDynamic
+from epanet_simulation import simulate_df, OutputsDynamic
 import epanet_simulation as es
 import fiware_connection as fc
 import ngsi_ld_writer as nlw
@@ -25,51 +25,86 @@ class EPAnetModel:
                  filename: Optional[str] = None,
                  output_path: Optional[str] = '.',
                  inp_coordinate_system: Optional[
-                     nlw.CoordinateSystem] = nlw.CoordinateSystem.undefined):
+                     nlw.CoordinateSystem] = nlw.CoordinateSystem.undefined,
+                 gateway_server: Optional[str] = None,  # For existing model
+                 client_id: Optional[str] = None,
+                 client_secret: Optional[str] = None,
+                 auth_url: Optional[str] = None):
         self.name = network_name
         self.inp_file = filename
         self.inp_coordinate_system = inp_coordinate_system
+        self.gateway_server = gateway_server
+        self.client_id = client_id
+        self.client_secret = client_secret
+        self.auth_url = auth_url
         self.rpt_file = '{}/{}.rpt'.format(output_path, self.name)
         self.out_file = '{}/{}.out'.format(output_path, self.name)
-        # Dictionary containing network data from EPANET inp file:
-        self.epanet_model = None
-        # Dictionary containing network data from FIWARE:
-        self.fiware_model = None
-        # EPANET project generated from EPANET inp file:
-        self.inp_proj = None
-        # EPANET project generated from self.epanet_model:
-        self.epanet_model_proj = None
-        # EPANET project generated from self.fiware_model:
-        self.fiware_model_proj = None
-        # Simulation results from self.inp_proj:
-        self.inp_proj_result = None
-        # Simulation results from self.epanet_model_proj:
-        self.epanet_model_proj_result = None
-        # Simulation results from self.fiware_model_proj
-        self.fiware_model_proj_result = None
-        self.inp_proj_status = SimStatus.none
-        self.inp_proj_hyd_results = {}
-        self.inp_proj_qual_status = SimStatus.none
-        if filename:
-            self._load_model_from_inp()
+        self.model_source = enu.ModelSources.NoModel
+        # Dictionaries containing network model data, generated from .inp file
+        # if provided, else using FIWARE:
+        self.model = None
+        # EPANET projects
+        self.proj_from_inp_model = None  # For testing
+        self.proj_for_simulation = None
+        # Simulation results
+        self.result_from_inp_model = None   # For testing only
+        self.result = None   # For visualisation and analysis
+        # Status of simulation
+        self.simulation_status_from_inp_model = SimStatus.none  # For testing
+        self.simulation_status = SimStatus.none
+        # Load model and generate EPANET project:
+        self._load_model()  # Load from .inp file if available, else FIWARE
+        self._populate_project()  # From .inp file if available, else FIWARE
 
-    def _select_model(self):
-        if self.fiware_model:
-            return self.fiware_model
-        elif self.epanet_model:
-            return self.epanet_model
+    def _load_model(self):
+        if self.inp_file:
+            self.model = epr.get_model(self.inp_file, self.rpt_file)
+            self.model_source = enu.ModelSources.Inp
+        elif self.gateway_server:
+            self.model = nlr.get_model(
+                self.name, self.gateway_server, self.client_id,
+                self.client_secret, self.auth_url)
+            self.model_source = enu.ModelSources.Fiware
+        else:
+            raise RuntimeError(
+                """ERROR: No model available to load. """
+                """Please provide an .inp file or gateway server""")
+
+    def _populate_project(self):
+        proj_from_model = epw.populate_project(self.model, self.rpt_file)
+        if self.model_source == enu.ModelSources.Inp:
+            self.proj_from_inp_model = proj_from_model
+            self.proj_for_simulation = en.createproject()
+            en.open(
+                ph=self.proj_for_simulation, inpFile=self.inp_file,
+                rptFile=self.rpt_file, outFile='')
+        else:
+            self.proj_for_simulation = proj_from_model
+
+    # def _update_project(self, proj):
+    #     if self.model_source == enu.ModelSources.Fiware:
+    #         self.proj_from_inp_model = proj
+    #     elif self.model_source == enu.ModelSources.Inp:
+    #         self.proj_model_fiware = proj
+    #     else:
+    #         raise RuntimeError(
+    #             'ERROR: No model loaded. Load model using FIWARE or .inp file')
+
+    def _update_project_status(self, status: SimStatus):
+        if self.model_source == enu.ModelSources.Fiware:
+            self.inp_proj_status = status
+        elif self.model_source == enu.ModelSources.Inp:
+            self.fiware_model_proj_status = status
         else:
             raise RuntimeError(
                 'ERROR: No model loaded. Load model using FIWARE or .inp file')
 
     def get_node_ids(self, node_type: enu.NodeTypes) -> List[str]:
-        model = self._select_model()
-        components = model[node_type.name]
+        components = self.model[node_type.name]
         return [components[component]['Name'] for component in components]
 
     def get_link_ids(self, link_type: enu.LinkTypes) -> List[str]:
-        model = self._select_model()
-        components = model[link_type.name]
+        components = self.model[link_type.name]
         return [components[component]['Name'] for component in components]
 
     def get_link_property(
@@ -85,11 +120,10 @@ class EPAnetModel:
             raise RuntimeError(
                 'ERROR: {} is not a valid {} property'.format(
                     prop, link_type.name))
-        model = self._select_model()
-        for link in model[link_type.name]:
-            name = model[link_type.name][link]['Name']
+        for link in self.model[link_type.name]:
+            name = self.model[link_type.name][link]['Name']
             if name == link_id:
-                return model[link_type.name][link][prop.value]
+                return self.model[link_type.name][link][prop.value]
         raise RuntimeError('Error getting link property')
 
     def get_node_property(
@@ -105,232 +139,94 @@ class EPAnetModel:
             raise RuntimeError(
                 'ERROR: {} is not a valid {} property'.format(
                     prop, node_type.name))
-        model = self._select_model()
-        for node in model[node_type.name]:
-            name = model[node_type.name][node]['Name']
+        for node in self.model[node_type.name]:
+            name = self.model[node_type.name][node]['Name']
             if name == node_id:
-                return model[node_type.name][node][prop.value]
+                return self.model[node_type.name][node][prop.value]
         raise RuntimeError('Error getting link property')
 
     def _get_node_type(self, node_id: str) -> enu.NodeTypes:
-        model = self._select_model()
         for node_type in enu.NodeTypes:
             node_names = [
-                model[node_type.name][key]['Name'] for key in model[
+                self.model[node_type.name][key]['Name'] for key in self.model[
                     node_type.name]]
             if node_id in node_names:
                 return node_type
         raise RuntimeError('ERROR: Node {} not found'.format(node_id))
 
     def _get_link_type(self, link_id: str) -> enu.LinkTypes:
-        model = self._select_model()
         for link_type in enu.LinkTypes:
             link_names = [
-                model[link_type.name][key]['Name'] for key in model[
+                self.model[link_type.name][key]['Name'] for key in self.model[
                     link_type.name]]
             if link_id in link_names:
                 return link_type
         raise RuntimeError('ERROR: Link {} not found'.format(link_id))
 
-    def _load_model_from_inp(self):
-        self.epanet_model = epr.empty_model_dict()
-        self.inp_proj = en.createproject()
+    def simulate_init(self):
+        [self.proj_for_simulation, self.component_count,
+         proj_result
+         ] = es.initialise_simulation(self.proj_for_simulation)
 
-        # try:
-        en.open(ph=self.inp_proj, inpFile=self.inp_file,
-                rptFile=self.rpt_file, outFile='')
-        count = epr.get_component_count(self.inp_proj)
-
-        # Initialise individual links
-        for index in range(1, count.Links + 1):
-            component_type = en.getlinktype(self.inp_proj, index)
-            self.epanet_model[enu.LinkTypes(component_type).name][index] = None
-
-        # Initialise individual nodes and coordinates
-        for index in range(1, count.Nodes+1):
-            component_type = en.getnodetype(self.inp_proj, index)
-            self.epanet_model[enu.NodeTypes(component_type).name][index] = None
-            self.epanet_model['coordinates'][index] = {}
-
-        # Initialise patterns
-        for index in range(1, count.Patterns+1):
-            self.epanet_model['Pattern'][index] = None
-
-        # Initialise curves
-        for index in range(1, count.Curves+1):
-            self.epanet_model['Curve'][index] = None
-
-        # Get data for every component
-        for component in self.epanet_model:
-            self._populate_component_data(component)
-
-        return True
-
-        # except Exception as err:
-        #     raise RuntimeError('Error loading model: {}'.format(err))
-
-    def _populate_coordinates(self, index: int, data: dict):
-        self.epanet_model['coordinates'][index]['x'] = data['Position'][0]
-        self.epanet_model['coordinates'][index]['y'] = data['Position'][1]
-
-    def _populate_junctions(self, component_type: str):
-        for index in self.epanet_model[component_type]:
-            data = epr.get_node_junction_data(self.inp_proj, index)
-            self.epanet_model[component_type][index] = data
-            self._populate_coordinates(index, data)
-
-    def _populate_reservoirs(self, component_type: str):
-        for index in self.epanet_model[component_type]:
-            data = epr.get_node_reservoir_data(self.inp_proj, index)
-            self.epanet_model[component_type][index] = data
-            self._populate_coordinates(index, data)
-
-    def _populate_tanks(self, component_type: str):
-        for index in self.epanet_model[component_type]:
-            data = epr.get_node_tank_data(self.inp_proj, index)
-            self.epanet_model[component_type][index] = data
-            self._populate_coordinates(index, data)
-
-    def _populate_pipes(self, component_type: str):
-        for index in self.epanet_model[component_type]:
-            data = epr.get_link_pipe_data(self.inp_proj, index)
-            self.epanet_model[component_type][index] = data
-
-    def _populate_valves(self, component_type: str):
-        for index in self.epanet_model[component_type]:
-            data = epr.get_link_valve_data(self.inp_proj, index)
-            self.epanet_model[component_type][index] = data
-
-    def _populate_pumps(self, component_type: str):
-        for index in self.epanet_model[component_type]:
-            data = epr.get_link_pump_data(self.inp_proj, index)
-            self.epanet_model[component_type][index] = data
-
-    def _populate_patterns(self, component_type: str):
-        for index in self.epanet_model[component_type]:
-            data = epr.get_pattern_data(self.inp_proj, index)
-            self.epanet_model[component_type][index] = data
-
-    def _populate_curves(self, component_type: str):
-        for index in self.epanet_model[component_type]:
-            data = epr.get_curve_data(self.inp_proj, index)
-            self.epanet_model[component_type][index] = data
-
-    def _populate_controls(self, component_type: str):
-        for index in self.epanet_model[component_type]:
-            data = epr.get_control_data(self.inp_proj, index)
-            self.epanet_model[component_type][index] = data
-
-    # def _populate_rules(self, component_type: str):
-    #     for index in self.epanet_model[component_type]:
-    #         data = epr.get_rule_data(self.inp_proj, index)
-    #         self.epanet_model[component_type][index] = data
-
-    def _populate_options(self, component_type: str):
-        data = epr.get_options(self.inp_proj)
-        self.epanet_model[component_type] = data
-
-    def _populate_times(self, component_type: str):
-        data = epr.get_times(self.inp_proj)
-        self.epanet_model[component_type] = data
-
-    def _populate_component_data(self, component_type: str):
-        method_names = {
-            'Times': '_populate_times',
-            'Options': '_populate_options',
-            'Junction': '_populate_junctions',
-            'Reservoir': '_populate_reservoirs',
-            'Tank': '_populate_tanks',
-            'CheckValvePipe': '_populate_pipes',
-            'Pipe': '_populate_pipes',
-            'Pump': '_populate_pumps',
-            'PRValve': '_populate_valves',
-            'PSValve': '_populate_valves',
-            'PBValve': '_populate_valves',
-            'FCValve': '_populate_valves',
-            'TCValve': '_populate_valves',
-            'GPValve': '_populate_valves',
-            'Pattern': '_populate_patterns',
-            'Curve': '_populate_curves',
-            'Control': '_populate_controls',
-            # 'Rule': '_populate_rules'
-        }
-        method_name = method_names.get(component_type)
-        if method_name:
-            method = getattr(self, method_name)
-            return method(component_type)
-
-    def init_from_inp(self):
-        if self.inp_proj is None:
-            raise RuntimeError('Error: No .inp to initialise')
-        [self.inp_proj, self.inp_proj_count,
-         self.inp_proj_result
-         ] = es.initialise_simulation(self.inp_proj)
-        self.inp_proj_status = SimStatus.initialised
-
-    def close_from_inp(self):
-        if self.inp_proj_status in [SimStatus.none, SimStatus.closed]:
-            raise RuntimeError('Error: No simulation to close')
-        self.inp_proj = es.finish_simulation(self.inp_proj)
-        self.inp_proj_status = SimStatus.closed
-
-    def simulate_step_from_inp(self, clear_previous_data=False):
-        if self.inp_proj_status == SimStatus.none:
+    def simulate_step(self, clear_previous_data=False):
+        # Run a single simulation step
+        if self.simulation_status == SimStatus.none:
             raise RuntimeError('Error: Simulation not initialised. '
-                               'Use init_from_inp()')
-        if self.inp_proj_status in [SimStatus.finished, SimStatus.closed]:
+                               'Use simulate_init()')
+        if self.simulation_status in [SimStatus.finished, SimStatus.closed]:
             raise RuntimeError('Error: Simulation already finished '
                                'and/or closed')
-
         # delete existing simulation data to stop memory consumption
         if clear_previous_data is True:
-            self.inp_proj_result = OutputsDynamic(
+            self.result = OutputsDynamic(
                 HydraulicNodes={},
                 HydraulicLinks={},
                 QualityNodes={},
                 QualityLinks={},
-                Ranges=self.inp_proj_result.Ranges
+                Ranges=self.result_proj_inp.Ranges
             )
-
-        [self.inp_proj, self.inp_proj_t, self.inp_proj_result
+        [self.proj_for_simulation, self.proj_t, self.result
          ] = es.simulate_step(
-            self.inp_proj,
-            self.inp_proj_count,
-            self.inp_proj_result
+            self.proj_for_simulation,
+            self.component_count,
+            self.result
         )
-        if self.inp_proj_t <= 0:
-            self.inp_proj_status = SimStatus.finished
+        if self.proj_t <= 0:
+            self.simulation_status = SimStatus.finished
+            self.simulate_close()
         else:
-            self.inp_proj_status = SimStatus.started
+            self.simulation_status = SimStatus.started
 
-    def simulate_from_inp(self, df_flag: Optional[bool] = True):
-        if self.inp_proj is None:
-            raise RuntimeError('Error: No .inp to simulate')
-        try:
-            en.open(ph=self.inp_proj, inpFile=self.inp_file,
-                    rptFile=self.rpt_file, outFile=self.out_file)
-            if df_flag:
-                self.inp_proj_result = simulate_df(self.inp_proj)
-            else:
-                self.inp_proj_result = simulate_rpt(self.inp_proj)
-        except Exception as err:
-            raise RuntimeError(
-                'Error running simulation from .inp file: {}'.format(err))
+    # def set_node_value(
+    #         self, node_id: str,
+    #         prop: Union[enu.JunctionProperties, enu.ReservoirProperties,
+    #                     enu.TankProperties]):
+    #     proj = proj_for_simulation
 
-    def simulate_from_generated_model_from_inp(self) -> OutputsDynamic:
-        if self.epanet_model_proj is None:
-            raise RuntimeError(
-                'Error: No model loaded. Use populate_project() before '
-                'attempting simulation')
-        self.epanet_model_proj_result = simulate_df(self.epanet_model_proj)
+    #     self._update_project(proj)
 
-    def populate_project_from_inp(self):
-        if self.epanet_model is None:
-            raise RuntimeError(
-                'Error: No model generated. Load model from .inp file or '
-                'FIWARE before attempting to generate a project')
-        self.epanet_model_proj = epw.populate_project(
-            self.epanet_model, self.rpt_file)
+    def simulate_close(self):
+        # Close hydraulic and quality simulation
+        if self.simulation_status in [SimStatus.none, SimStatus.closed]:
+            raise RuntimeError('Error: No simulation to close')
+        self.proj_for_simulation = es.finish_simulation(
+            self.proj_for_simulation)
+        self.simulation_status = SimStatus.closed
+
+    def simulate_full(self):
+        # Run full simulation (non step-by-step).
+        # simulate_init() and simulate_close() not required before/after.
+        print('Running full simulation with project generated from inp file directly or FIWARE')
+        if self.proj_for_simulation is None:
+            raise RuntimeError('Error: No project loaded for simulation')
+        self.result = simulate_df(self.proj_for_simulation)
+
+    def simulate_full_from_inp_model(self) -> OutputsDynamic:
+        # For testing only (simulate from inp directly otherwise)
+        print('Running full simulation with project generated from dictionaries generated from inp file')
+        if self.proj_from_inp_model is None:
+            raise RuntimeError('Error: No .inp file loaded for simulation')
+        self.result_from_inp_model = simulate_df(self.proj_from_inp_model)
 
     def _post_components(self, access_token: Union[str, None],
                          component_type: str, gateway_server: str):
@@ -356,12 +252,12 @@ class EPAnetModel:
         if method_name:
             print('Posting {}s'.format(component_type))
             method = getattr(nlw, method_name)
-            options = self.epanet_model['Options']
+            options = self.model['Options']
             coordinate_system = self.inp_coordinate_system
             network_name = self.name
             data_all_components = []
-            for index in self.epanet_model[component_type]:
-                data = self.epanet_model[component_type][index]
+            for index in self.model[component_type]:
+                data = self.model[component_type][index]
                 data_model_dict = method(data, options, coordinate_system)
                 if data_model_dict:
                     data_all_components.append(data_model_dict)
@@ -374,41 +270,10 @@ class EPAnetModel:
                            client_id: Optional[str] = None,
                            client_secret: Optional[str] = None,
                            auth_url: Optional[str] = None):
-        if self.epanet_model is None:
+        if self.model_source != enu.ModelSources.Inp:
             raise RuntimeError(
-                'Error: No model available to post. Load model from .inp file '
-                'before attempting to generate and post entities')
+                'ERROR: No .inp file available to post')
         access_token = fc.get_access_token(client_id, client_secret, auth_url)
         fc.delete_network(access_token, gateway_server, self.name)
-        for component in self.epanet_model:
+        for component in self.model:
             self._post_components(access_token, component, gateway_server)
-
-    def populate_project_from_fiware(self,
-                                     gateway_server: str,
-                                     client_id: Optional[str] = None,
-                                     client_secret: Optional[str] = None,
-                                     auth_url: Optional[str] = None):
-        self.fiware_model = nlr.model_from_fiware(
-            client_id, client_secret, auth_url, gateway_server, self.name)
-        # Provide some times (need to update)
-        self.fiware_model['Times'] = {
-            'Duration': 86400,
-            'HydraulicStep': 3600,
-            'QualityStep': 300,
-            'PatternStart': 0,
-            'ReportStep': 3600,
-            'ReportStart': 0,
-            'RuleStep': 360,
-            'Statistic': 0,
-            'StartTime': 0,
-        }
-
-        self.fiware_model_proj = epw.populate_project(
-            self.fiware_model, self.rpt_file)
-
-    def simulate_from_generated_model_from_fiware(self) -> OutputsDynamic:
-        if self.fiware_model_proj is None:
-            raise RuntimeError(
-                'Error: No model loaded. Use populate_project_from_fiware() '
-                'before attempting simulation')
-        self.fiware_model_proj_result = simulate_df(self.fiware_model_proj)

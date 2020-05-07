@@ -31,7 +31,7 @@ def test_init_with_inp_with_non_zero_pattern_start():
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # An epanet project should have been created
-    assert model.inp_proj
+    assert model.proj_inp
     # And it should be possible to run a simulation from the .inp file with no
     # error
     model.simulate_from_inp()
@@ -53,24 +53,24 @@ def test_select_model_no_data():
 def test_select_model_inp_data():
     # If an  model is generated that contains an epanet model
     network_name = 'name'
-    epanet_model = 'epanet_model'
+    model_inp = 'model_inp'
     model = EPAnetModel(network_name=network_name)
-    model.epanet_model = epanet_model
+    model.model_inp = model_inp
     # Then when model data is selected
     model_data = model._select_model()
     # The model data returned should match the epanet model
-    assert model_data == epanet_model
+    assert model_data == model_inp
 
 
 def test_select_model_fiware_data():
     # If an  model is generated that contains an epanet model and fiware model
     network_name = 'name'
-    epanet_model = 'epanet_model'
-    fiware_model = 'fiware_model'
+    model_inp = 'model_inp'
+    model_fiware = 'model_fiware'
     model = EPAnetModel(network_name=network_name)
-    model.epanet_model = epanet_model
-    model.fiware_model = fiware_model
+    model.model_inp = model_inp
+    model.model_fiware = model_fiware
     # Then when model data is selected
     model_data = model._select_model()
     # The model data returned should match the fiware model
-    assert model_data == fiware_model
+    assert model_data == model_fiware

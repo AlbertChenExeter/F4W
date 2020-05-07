@@ -11,7 +11,7 @@ def dict_from_inp_with_gpv():
     network_name = 'name'
     inp_file = './test_inputs/test_zero_pattern_start.inp'
     model = EPAnetModel(network_name=network_name, filename=inp_file)
-    inp_dict = model.epanet_model
+    inp_dict = model.model_inp
     return inp_dict
 
 
@@ -20,7 +20,7 @@ def dict_from_inp_without_gpv():
     network_name = 'name'
     inp_file = './test_inputs/test_without_gpv.inp'
     model = EPAnetModel(network_name=network_name, filename=inp_file)
-    inp_dict = model.epanet_model
+    inp_dict = model.model_inp
     return inp_dict
 
 
@@ -29,8 +29,8 @@ def proj_from_inp_without_gpv():
     network_name = 'name'
     inp_file = './test_inputs/test_without_gpv.inp'
     model = EPAnetModel(network_name=network_name, filename=inp_file)
-    inp_proj = model.inp_proj
-    return inp_proj
+    proj_inp = model.proj_inp
+    return proj_inp
 
 
 def test_populate_project_with_gpv(dict_from_inp_with_gpv):

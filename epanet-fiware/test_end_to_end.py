@@ -35,92 +35,92 @@
 
 # # def test_patterns_with_fiware(model_posted, model_retrieved):
 # #     # 1. There should be the correct number of patterns
-# #     assert len(model_posted.epanet_model['Pattern']) == len(
-# #         model_retrieved.fiware_model['Pattern'])
+# #     assert len(model_posted.model_inp['Pattern']) == len(
+# #         model_retrieved.model_fiware['Pattern'])
 
 
 # # def test_curves_with_fiware(model_posted, model_retrieved):
 # #     # 1. There should be the correct number of curves
-# #     assert len(model_posted.epanet_model['Curve']) == len(
-# #         model_retrieved.fiware_model['Curve'])
+# #     assert len(model_posted.model_inp['Curve']) == len(
+# #         model_retrieved.model_fiware['Curve'])
 
 
 # # def test_cv_pipes_with_fiware(model_posted, model_retrieved):
 # #     # 1. There should be the correct number of check valve pipes
-# #     assert len(model_posted.epanet_model['CheckValvePipe']) == len(
-# #         model_retrieved.fiware_model['CheckValvePipe'])
+# #     assert len(model_posted.model_inp['CheckValvePipe']) == len(
+# #         model_retrieved.model_fiware['CheckValvePipe'])
 
 
 # # def test_pipes_with_fiware(model_posted, model_retrieved):
 # #     # 1. There should be the correct number of pipes
-# #     assert len(model_posted.epanet_model['Pipe']) == len(
-# #         model_retrieved.fiware_model['Pipe'])
+# #     assert len(model_posted.model_inp['Pipe']) == len(
+# #         model_retrieved.model_fiware['Pipe'])
 
 
 # # def test_pumps_with_fiware(model_posted, model_retrieved):
 # #     # 1. There should be the correct number of pumps
-# #     assert len(model_posted.epanet_model['Pump']) == len(
-# #         model_retrieved.fiware_model['Pump'])
+# #     assert len(model_posted.model_inp['Pump']) == len(
+# #         model_retrieved.model_fiware['Pump'])
 
 
 # # def test_prvs_with_fiware(model_posted, model_retrieved):
 # #     # 1. There should be the correct number of prvs
-# #     assert len(model_posted.epanet_model['PRValve']) == len(
-# #         model_retrieved.fiware_model['PRValve'])
+# #     assert len(model_posted.model_inp['PRValve']) == len(
+# #         model_retrieved.model_fiware['PRValve'])
 
 
 # # def test_psvs_with_fiware(model_posted, model_retrieved):
 # #     # 1. There should be the correct number of psvs
-# #     assert len(model_posted.epanet_model['PSValve']) == len(
-# #         model_retrieved.fiware_model['PSValve'])
+# #     assert len(model_posted.model_inp['PSValve']) == len(
+# #         model_retrieved.model_fiware['PSValve'])
 
 
 # # def test_pbvs_with_fiware(model_posted, model_retrieved):
 # #     # 1. There should be the correct number of pbvs
-# #     assert len(model_posted.epanet_model['PBValve']) == len(
-# #         model_retrieved.fiware_model['PBValve'])
+# #     assert len(model_posted.model_inp['PBValve']) == len(
+# #         model_retrieved.model_fiware['PBValve'])
 
 
 # # def test_fcvs_with_fiware(model_posted, model_retrieved):
 # #     # 1. There should be the correct number of fcvs
-# #     assert len(model_posted.epanet_model['FCValve']) == len(
-# #         model_retrieved.fiware_model['FCValve'])
+# #     assert len(model_posted.model_inp['FCValve']) == len(
+# #         model_retrieved.model_fiware['FCValve'])
 
 
 # # def test_tcvs_with_fiware(model_posted, model_retrieved):
 # #     # 1. There should be the correct number of tcvs
-# #     assert len(model_posted.epanet_model['TCValve']) == len(
-# #         model_retrieved.fiware_model['TCValve'])
+# #     assert len(model_posted.model_inp['TCValve']) == len(
+# #         model_retrieved.model_fiware['TCValve'])
 
 
 # # def test_gpvs_with_fiware(model_posted, model_retrieved):
 # #     # 1. There should be the correct number of gpvs
-# #     assert len(model_posted.epanet_model['GPValve']) == len(
-# #         model_retrieved.fiware_model['GPValve'])
+# #     assert len(model_posted.model_inp['GPValve']) == len(
+# #         model_retrieved.model_fiware['GPValve'])
 
 
 # def test_reservoirs_with_fiware(model_posted, model_retrieved):
 #     # 1. There should be the correct number of reservoirs
-#     assert len(model_posted.epanet_model['Reservoir']) == len(
-#         model_retrieved.fiware_model['Reservoir'])
+#     assert len(model_posted.model_inp['Reservoir']) == len(
+#         model_retrieved.model_fiware['Reservoir'])
 
 
 # def test_tanks_with_fiware(model_posted, model_retrieved):
 #     # 1. There should be the correct number of tanks
-#     assert len(model_posted.epanet_model['Tank']) == len(
-#         model_retrieved.fiware_model['Tank'])
+#     assert len(model_posted.model_inp['Tank']) == len(
+#         model_retrieved.model_fiware['Tank'])
 
 
 # def test_junctions_with_fiware(model_posted, model_retrieved):
 #     # 1. There should be the correct number of junctions
-#     assert len(model_posted.epanet_model['Junction']) == len(
-#         model_retrieved.fiware_model['Junction'])
+#     assert len(model_posted.model_inp['Junction']) == len(
+#         model_retrieved.model_fiware['Junction'])
 
 
 # # def test_options_with_fiware(model_posted, model_retrieved):
 # #     # 1. There should be the correct number of options
-# #     assert len(model_posted.epanet_model['Options']) == len(
-# #         model_retrieved.fiware_model['Options'])
+# #     assert len(model_posted.model_inp['Options']) == len(
+# #         model_retrieved.model_fiware['Options'])
 
 
 # # # def test_simulation_with_fiware():

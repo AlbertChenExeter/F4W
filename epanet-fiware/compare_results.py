@@ -12,19 +12,19 @@ def main(link_id: str, node_id: str, plot_all: bool = False,
     network_name1 = 'name1'
     inp_file = './test_inputs/simple_test.inp'
     model_inp = EPAnetModel(network_name=network_name1, filename=inp_file)
-    inp_proj = model_inp.inp_proj
-    outputs_inp = es.simulate_df(inp_proj)
+    proj_inp = model_inp.proj_inp
+    outputs_inp = es.simulate_df(proj_inp)
     if sim_from_new_inps:
         inp_from_proj1 = 'outputs/name1.inp'
-        en.saveinpfile(inp_proj, inp_from_proj1)
+        en.saveinpfile(proj_inp, inp_from_proj1)
         model_name1 = EPAnetModel(
             network_name=network_name1, filename=inp_from_proj1)
-        outputs_inp = es.simulate_df(model_name1.inp_proj)
+        outputs_inp = es.simulate_df(model_name1.proj_inp)
 
     network_name2 = 'name2'
     inp_file = './test_inputs/simple_test.inp'
     model_proj = EPAnetModel(network_name=network_name2, filename=inp_file)
-    inp_dict = model_proj.epanet_model
+    inp_dict = model_proj.model_inp
     proj_new = epw.populate_project(
         inp_dict, rpt_file='outputs/name2.rpt')
     outputs_new = es.simulate_df(proj_new)
@@ -33,7 +33,7 @@ def main(link_id: str, node_id: str, plot_all: bool = False,
         en.saveinpfile(proj_new, inp_from_proj2)
         model_name2 = EPAnetModel(
             network_name=network_name2, filename=inp_from_proj2)
-        outputs_new = es.simulate_df(model_name2.inp_proj)
+        outputs_new = es.simulate_df(model_name2.proj_inp)
 
     times = [time for time in outputs_new.HydraulicLinks]
 

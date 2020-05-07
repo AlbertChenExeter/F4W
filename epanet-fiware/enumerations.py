@@ -2,6 +2,13 @@ from enum import Enum, unique
 
 
 @unique
+class ModelSources(Enum):
+    NoModel = 'NoModel'
+    Inp = 'Inp'
+    Fiware = 'Fiware'
+
+
+@unique
 class LinkTypes(Enum):
     CheckValvePipe = 0
     Pipe = 1

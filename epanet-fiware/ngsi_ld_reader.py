@@ -5,7 +5,30 @@ import numpy as np
 import fiware_connection as fc
 import epanet_project_reader as epr
 import ngsi_ld_writer as nlw
-from enumerations import LinkTypes
+from enumerations import LinkTypes, NodeTypes
+
+
+def get_model(network_name: str,
+              gateway_server: str,
+              client_id: Optional[str] = None,
+              client_secret: Optional[str] = None,
+              auth_url: Optional[str] = None):
+    print('\nGetting model with name {}\n\n'.format(network_name))
+    model = model_from_fiware(
+            client_id, client_secret, auth_url, gateway_server, network_name)
+    # Provide some times (need to update)
+    model['Times'] = {
+        'Duration': 86400,
+        'HydraulicStep': 3600,
+        'QualityStep': 300,
+        'PatternStart': 0,
+        'ReportStep': 3600,
+        'ReportStart': 0,
+        'RuleStep': 360,
+        'Statistic': 0,
+        'StartTime': 0,
+    }
+    return model
 
 
 def _volume(diameter: float, level: float,
@@ -151,7 +174,9 @@ def _pipe_dict(pipe_ngsi_ld: dict) -> dict:
         'Diameter': pipe_ngsi_ld['diameter']['value'],
         'Roughness': pipe_ngsi_ld['roughness']['value'],
         'MinorLossCoeff': pipe_ngsi_ld['minorLoss']['value'],
-        'LinkType': _pipe_type_from_entity(pipe_ngsi_ld)[0]
+        'LinkType': _pipe_type_from_entity(pipe_ngsi_ld)[0],
+        'VerticesX': [],    # Not currently stored in data model
+        'VerticesY': []    # Not currently stored in data model
     }
 
 
@@ -186,7 +211,9 @@ def _pump_dict(pump_ngsi_ld: dict) -> dict:
         'ECost': pump_ngsi_ld['energyPrice']['value'],
         # 'EPattern': None,   # Don't know pattern index before patterns created
         'EPatternName': _object_name_if_exists(pump_ngsi_ld, 'energyPattern'),
-        'LinkType': _type_from_id(pump_ngsi_ld['id'])[0]
+        'LinkType': _type_from_id(pump_ngsi_ld['id'])[0],
+        'VerticesX': [],    # Not currently stored in data model
+        'VerticesY': []    # Not currently stored in data model
     }
 
 
@@ -211,7 +238,9 @@ def _valve_dict(valve_ngsi_ld: dict) -> dict:
         # 'Roughness': None,
         'MinorLossCoeff':  valve_ngsi_ld['minorLoss']['value'],
         'InitSetting': valve_ngsi_ld['setting']['value'],
-        'LinkType': valve_type[0]
+        'LinkType': valve_type[0],
+        'VerticesX': [],    # Not currently stored in data model
+        'VerticesY': []    # Not currently stored in data model
     }
 
 
@@ -227,7 +256,8 @@ def _reservoir_dict(reservoir_ngsi_ld: dict) -> dict:
         # 'SourcePattern': None,
         'SourcePatternName': _object_name_if_exists(
             reservoir_ngsi_ld, 'SourcePattern', 'sourceCategory'),
-        'SourceType': _source_type_from_entity(reservoir_ngsi_ld)
+        'SourceType': _source_type_from_entity(reservoir_ngsi_ld),
+        'NodeType': NodeTypes.Reservoir.value
     }
 
 
@@ -257,7 +287,8 @@ def _tank_dict(tank_ngsi_ld: dict) -> dict:
         'MixModel': _mix_model_from_entity(tank_ngsi_ld),
         # 'MixZoneVolume': None,
         'MixFraction': tank_ngsi_ld['mixingFraction']['value'],
-        'KBulk': tank_ngsi_ld['bulkReactionCoefficient']['value']
+        'KBulk': tank_ngsi_ld['bulkReactionCoefficient']['value'],
+        'NodeType': NodeTypes.Tank.value
     }
 
 
@@ -279,7 +310,8 @@ def _junction_dict(junction_ngsi_ld: dict) -> dict:
         # 'DemandPattern': None,
         'DemandPatternName': _object_name_if_exists(
             junction_ngsi_ld, 'demandPattern', 'demandCategory'),
-        'Emitter': junction_ngsi_ld['emitterCoefficient']['value']
+        'Emitter': junction_ngsi_ld['emitterCoefficient']['value'],
+        'NodeType': NodeTypes.Junction.value
     }
 
 

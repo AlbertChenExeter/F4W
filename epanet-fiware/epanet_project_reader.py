@@ -2,6 +2,7 @@ from typing import NamedTuple, List, Union
 import epanet.toolkit as en
 
 from enumerations import LinkTypes, NodeTypes
+import enumerations as enu
 
 
 Count = NamedTuple('Count', [
@@ -42,6 +43,91 @@ NodeCommonData = NamedTuple('NodeCommonData', [
     ('SourceType', int),
     ('NodeType', int)
 ])
+
+
+def get_model(inp_file: str, rpt_file: str):
+    model = empty_model_dict()
+    proj = en.createproject()
+    en.open(ph=proj, inpFile=inp_file,
+            rptFile=rpt_file, outFile='')
+    count = get_component_count(proj)
+    # Initialise individual links
+    for index in range(1, count.Links + 1):
+        component_type = en.getlinktype(proj, index)
+        model[enu.LinkTypes(component_type).name][index] = None
+    # Initialise individual nodes and coordinates
+    for index in range(1, count.Nodes+1):
+        component_type = en.getnodetype(proj, index)
+        model[enu.NodeTypes(component_type).name][index] = None
+        model['coordinates'][index] = {}
+
+    # Initialise patterns
+    for index in range(1, count.Patterns+1):
+        model['Pattern'][index] = None
+
+    # Initialise curves
+    for index in range(1, count.Curves+1):
+        model['Curve'][index] = None
+
+    # Get data for every component
+    model['Times'] = get_times(proj)
+    model['Options'] = get_options(proj)
+    for index in model['Junction']:
+        data = get_node_junction_data(proj, index)
+        model['Junction'][index] = data
+        model['coordinates'][index]['x'] = data['Position'][0]
+        model['coordinates'][index]['y'] = data['Position'][1]
+    for index in model['Reservoir']:
+        data = get_node_reservoir_data(proj, index)
+        model['Reservoir'][index] = data
+        model['coordinates'][index]['x'] = data['Position'][0]
+        model['coordinates'][index]['y'] = data['Position'][1]
+    for index in model['Tank']:
+        data = get_node_reservoir_data(proj, index)
+        data = get_node_tank_data(proj, index)
+        model['Tank'][index] = data
+        model['coordinates'][index]['x'] = data['Position'][0]
+        model['coordinates'][index]['y'] = data['Position'][1]
+    for index in model['CheckValvePipe']:
+        data = get_link_pipe_data(proj, index)
+        model['CheckValvePipe'][index] = data
+    for index in model['Pipe']:
+        data = get_link_pipe_data(proj, index)
+        model['Pipe'][index] = data
+    for index in model['Pump']:
+        data = get_link_pump_data(proj, index)
+        model['Pump'][index] = data
+    for index in model['PRValve']:
+        data = get_link_valve_data(proj, index)
+        model['PRValve'][index] = data
+    for index in model['PSValve']:
+        data = get_link_valve_data(proj, index)
+        model['PSValve'][index] = data
+    for index in model['PBValve']:
+        data = get_link_valve_data(proj, index)
+        model['PBValve'][index] = data
+    for index in model['FCValve']:
+        data = get_link_valve_data(proj, index)
+        model['FCValve'][index] = data
+    for index in model['TCValve']:
+        data = get_link_valve_data(proj, index)
+        model['TCValve'][index] = data
+    for index in model['GPValve']:
+        data = get_link_valve_data(proj, index)
+        model['GPValve'][index] = data
+    for index in model['Pattern']:
+        data = get_pattern_data(proj, index)
+        model['Pattern'][index] = data
+    for index in model['Curve']:
+        data = get_curve_data(proj, index)
+        model['Curve'][index] = data
+    for index in model['Control']:
+        data = get_control_data(proj, index)
+        model['Control'][index] = data
+#     for index in model['Rule']:
+#         data = epr.get_rule_data(proj, index)
+#         model['Rule'][index] = data
+    return model
 
 
 def empty_model_dict():
