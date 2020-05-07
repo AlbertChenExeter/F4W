@@ -81,14 +81,14 @@ class EPAnetModel:
         else:
             self.proj_for_simulation = proj_from_model
 
-    # def _update_project(self, proj):
-    #     if self.model_source == enu.ModelSources.Fiware:
-    #         self.proj_from_inp_model = proj
-    #     elif self.model_source == enu.ModelSources.Inp:
-    #         self.proj_model_fiware = proj
-    #     else:
-    #         raise RuntimeError(
-    #             'ERROR: No model loaded. Load model using FIWARE or .inp file')
+# def _update_project(self, proj):
+#     if self.model_source == enu.ModelSources.Fiware:
+#         self.proj_from_inp_model = proj
+#     elif self.model_source == enu.ModelSources.Inp:
+#         self.proj_model_fiware = proj
+#     else:
+#         raise RuntimeError(
+#             'ERROR: No model loaded. Load model using FIWARE or .inp file')
 
     def _update_project_status(self, status: SimStatus):
         if self.model_source == enu.ModelSources.Fiware:
@@ -216,14 +216,12 @@ class EPAnetModel:
     def simulate_full(self):
         # Run full simulation (non step-by-step).
         # simulate_init() and simulate_close() not required before/after.
-        print('Running full simulation with project generated from inp file directly or FIWARE')
         if self.proj_for_simulation is None:
             raise RuntimeError('Error: No project loaded for simulation')
         self.result = simulate_df(self.proj_for_simulation)
 
     def simulate_full_from_inp_model(self) -> OutputsDynamic:
         # For testing only (simulate from inp directly otherwise)
-        print('Running full simulation with project generated from dictionaries generated from inp file')
         if self.proj_from_inp_model is None:
             raise RuntimeError('Error: No .inp file loaded for simulation')
         self.result_from_inp_model = simulate_df(self.proj_from_inp_model)
