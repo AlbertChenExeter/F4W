@@ -203,8 +203,9 @@ class EPAnetModel:
 
     def simulate_init(self):
         [self.proj_for_simulation, self.component_count,
-         proj_result
+         self.result
          ] = es.initialise_simulation(self.proj_for_simulation)
+        self.simulation_status = SimStatus.initialised
 
     def simulate_step(self, clear_previous_data=False):
         # Run a single simulation step
@@ -221,7 +222,7 @@ class EPAnetModel:
                 HydraulicLinks={},
                 QualityNodes={},
                 QualityLinks={},
-                Ranges=self.result_proj_inp.Ranges
+                Ranges=self.result.Ranges
             )
         [self.proj_for_simulation, self.proj_t, self.result
          ] = es.simulate_step(
