@@ -32,11 +32,11 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
                             inp_coordinate_system=inp_coordinate_system)
 
     # 2. Run simulation from .inp file directly (the default)
-    model_inp.simulate_full()
+    # model_inp.simulate_full()
     # print('\nresult = \n{}\n', model_inp.result)
 
     # 3. Run simulation from project generated from data read from .inp file
-    model_inp.simulate_full_from_inp_model()
+    # model_inp.simulate_full_from_inp_model()
     # print('\nresult = \n{}\n', model_inp.result_from_inp_model)
 
     # 4. Run step-by-step simulation (from .inp file directly - the only
@@ -45,7 +45,7 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
     while model_inp.simulation_status in [
             SimStatus.initialised, SimStatus.started]:
         model_inp.simulate_step(clear_previous_data=True)
-    # print('\nresult = \n{}\n', model_inp.result)
+    print('\nresult = \n{}\n', model_inp.result)
 
     # 5. Use get functions
     get_functions_demo(model_inp)

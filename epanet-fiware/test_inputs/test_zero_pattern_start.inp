@@ -9,7 +9,6 @@ Test network
  J3              	695         	100         	                	;
  J4              	700         	150         	                	;
  J5              	695         	200         	                	;
- J6              	690         	150         	                	;
  J7              	700         	100         	pattern1           	;
 
 [RESERVOIRS]
@@ -38,7 +37,6 @@ psv                 J0                  J2                  12              PSV 
 pbv                 J0                  J3                  13              PBV     12              0.01
 fcv                 J0                  J4                  14              FCV     20              0
 tcv                 J0                  J5                  15              TCV     0.5             0
-gpv                 J0                  J6                  16              GPV     curve_gpv          0
 
 [TAGS]
 
@@ -80,7 +78,6 @@ J0                  5
  J3              	0.4
  J4              	0.5
  J5              	0.6
- J6              	0.7
  J7              	0.8
  R1              	0.9
  T1               	1.0
@@ -162,7 +159,6 @@ J2                  FLOWPACED       20
  J3              	50.00           	40.00           
  J4              	70.00           	40.00           
  J5              	30.00           	10.00           
- J6              	50.00           	10.00           
  J7               	439725           	557002
 
 [VERTICES]
