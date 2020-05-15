@@ -41,6 +41,14 @@ class NodeTypes(Enum):
 
 
 @unique
+class SourceTypes(Enum):
+    CONCEN = en.CONCEN
+    MASS = en.MASS
+    SETPOINT = en.SETPOINT
+    FLOWPACED = en.FLOWPACED
+
+
+@unique
 class PipeProperties(Enum):
     # Static properties (change only if updated manually):
     Name = Properties(None, 'get_name', None)

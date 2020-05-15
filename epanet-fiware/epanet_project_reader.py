@@ -60,22 +60,30 @@ def get_name(proj, node_or_link_id: int, prop: None):
 
 def get_link_curve_name(proj, link_id: int, prop: int):
     curve_index = get_link_value(proj, link_id, prop)
-    return en.getcurveid(ph=proj, index=curve_index)
+    if curve_index in [0, None]:
+        return None
+    return en.getcurveid(ph=proj, index=int(curve_index))
 
 
 def get_node_curve_name(proj, node_id: int, prop: int):
     curve_index = get_node_value(proj, node_id, prop)
-    return en.getcurveid(ph=proj, index=curve_index)
+    if curve_index in [0, None]:
+        return None
+    return en.getcurveid(ph=proj, index=int(curve_index))
 
 
 def get_link_patten_name(proj, link_id: int, prop: int):
     pattern_index = get_link_value(proj, link_id, prop)
-    return en.getpatternid(ph=proj, index=pattern_index)
+    if pattern_index in [0, None]:
+        return None
+    return en.getpatternid(ph=proj, index=int(pattern_index))
 
 
 def get_node_patten_name(proj, node_id: int, prop: int):
     pattern_index = get_node_value(proj, node_id, prop)
-    return en.getpatternid(ph=proj, index=pattern_index)
+    if pattern_index in [0, None]:
+        return None
+    return en.getpatternid(ph=proj, index=int(pattern_index))
 
 
 def get_link_node_id(proj, link_id: int, location: int):
@@ -110,7 +118,10 @@ def get_link_value(proj, link_id: int, prop: int):
 
 def get_node_value(proj, node_id: int, prop: int):
     node_index = en.getnodeindex(ph=proj, id=node_id)
-    return en.getnodevalue(ph=proj, index=node_index, property=prop)
+    try:
+        return en.getnodevalue(ph=proj, index=node_index, property=prop)
+    except:
+        return None
 
 
 def get_model(inp_file: str, rpt_file: str):

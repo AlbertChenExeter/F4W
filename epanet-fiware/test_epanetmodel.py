@@ -1,6 +1,8 @@
 import pytest
 from epanetmodel import EPAnetModel
 from enumerations import ModelSources, NodeTypes, LinkTypes
+import enumerations as enu
+from math import pi
 
 
 def test_init_without_inp():
@@ -56,3 +58,219 @@ def test_get_node_ids_junctions():
     # The jucnction ids can be retrieved
     junction_ids = model.get_node_ids(NodeTypes.Junction)
     assert junction_ids == ['J0', 'J1', 'J2', 'J3', 'J4', 'J5', 'J7']
+
+
+def test_get_node_ids_reservoirs():
+    # If an .inp file with reservoirs ['R1']
+    # is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The reservoir ids can be retrieved
+    reservoir_ids = model.get_node_ids(NodeTypes.Reservoir)
+    assert reservoir_ids == ['R1']
+
+
+def test_get_node_ids_tanks():
+    # If an .inp file with tanks ['T1']
+    # is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The tank ids can be retrieved
+    tank_ids = model.get_node_ids(NodeTypes.Tank)
+    assert tank_ids == ['T1']
+
+
+def test_get_link_ids_pipes():
+    # If an .inp file with pipes ['P1', 'P3']
+    # is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The pipe ids can be retrieved
+    pipe_ids = model.get_link_ids(LinkTypes.Pipe)
+    assert pipe_ids == ['P1', 'P3']
+
+
+def test_get_link_ids_cvs():
+    # If an .inp file with CV pipes ['P2']
+    # is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The pipe ids can be retrieved
+    pipe_ids = model.get_link_ids(LinkTypes.CheckValvePipe)
+    assert pipe_ids == ['P2']
+
+
+def test_get_link_ids_pumps():
+    # If an .inp file with pumps ['pump1']
+    # is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The pump ids can be retrieved
+    pump_ids = model.get_link_ids(LinkTypes.Pump)
+    assert pump_ids == ['pump1']
+
+
+def test_get_link_ids_prvs():
+    # If an .inp file with FCVs ['prv']
+    # is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The valve ids can be retrieved
+    valve_ids = model.get_link_ids(LinkTypes.PRValve)
+    assert valve_ids == ['prv']
+
+
+def test_get_link_ids_psvs():
+    # If an .inp file with PSVs ['psv']
+    # is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The valve ids can be retrieved
+    valve_ids = model.get_link_ids(LinkTypes.PSValve)
+    assert valve_ids == ['psv']
+
+
+def test_get_link_ids_pbvs():
+    # If an .inp file with PBVs ['pbv']
+    # is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The valve ids can be retrieved
+    valve_ids = model.get_link_ids(LinkTypes.PBValve)
+    assert valve_ids == ['pbv']
+
+
+def test_get_link_ids_fcvs():
+    # If an .inp file with FCVs ['fcv']
+    # is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The valve ids can be retrieved
+    valve_ids = model.get_link_ids(LinkTypes.FCValve)
+    assert valve_ids == ['fcv']
+
+
+def test_get_link_ids_tcvs():
+    # If an .inp file with FCVs ['tcv']
+    # is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The valve ids can be retrieved
+    valve_ids = model.get_link_ids(LinkTypes.TCValve)
+    assert valve_ids == ['tcv']
+
+
+def test_get_link_ids_gpvs():
+    # If an .inp file with no GPVs is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The valve ids can be retrieved
+    valve_ids = model.get_link_ids(LinkTypes.GPValve)
+    assert valve_ids == []
+
+
+def test_get_node_property_junction():
+    # If an .inp file with junction 'J0' is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The junction properties retrieved should match those specified in the
+    # .inp file
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.Name) == 'J0'
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.NodeType) == NodeTypes.Junction.value
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.Position) == [50, 70]
+    assert round(model.get_node_property(
+        'J0', enu.JunctionProperties.Elevation), 2) == 710
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.BaseDemand) == 5
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.DemandPatternName) == 'pattern1'
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.InitQuality) == 0.1
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.Emitter) == 5
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.SourceQuality) == 10
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.SourcePatternName) is None
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.SourceType) == enu.SourceTypes.MASS.value
+
+
+def test_get_node_property_tank():
+    # If an .inp file with tank 'T1' is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The tank properties retrieved should match those specified in the
+    # .inp file
+    expected_init_volume = round(pi * (50.5 / 2)**2 * 120, 2)
+    expected_total_volume = round(pi * (50.5 / 2)**2 * 150, 2)
+    expected_min_volume = round(pi * (50.5 / 2)**2 * 100, 2)
+    assert model.get_node_property(
+        'T1', enu.TankProperties.Name) == 'T1'
+    assert model.get_node_property(
+        'T1', enu.TankProperties.NodeType) == NodeTypes.Tank.value
+    assert model.get_node_property(
+        'T1', enu.TankProperties.Position) == [30, 70]
+    assert model.get_node_property(
+        'T1', enu.TankProperties.SourcePatternName) is None
+    assert model.get_node_property(
+        'T1', enu.TankProperties.Elevation) == 850
+    assert model.get_node_property(
+        'T1', enu.TankProperties.InitQuality) == 1
+    assert model.get_node_property(
+        'T1', enu.TankProperties.SourceQuality) is None
+    assert model.get_node_property(
+        'T1', enu.TankProperties.SourceType) is None
+    assert round(model.get_node_property(
+        'T1', enu.TankProperties.InitVolume), 2) == expected_init_volume
+    assert model.get_node_property(
+        'T1', enu.TankProperties.MixModel) == 0
+    assert round(model.get_node_property(
+        'T1', enu.TankProperties.MixZoneVolume), 2) == expected_total_volume
+    assert model.get_node_property(
+        'T1', enu.TankProperties.Diameter) == 50.5
+    assert round(model.get_node_property(
+        'T1', enu.TankProperties.MinVolume), 2) == expected_min_volume
+    assert model.get_node_property(
+        'T1', enu.TankProperties.MinLevel) == 100
+    assert model.get_node_property(
+        'T1', enu.TankProperties.MaxLevel) == 150
+    assert model.get_node_property(
+        'T1', enu.TankProperties.MixFraction) == 1
+    assert model.get_node_property(
+        'T1', enu.TankProperties.KBulk) == -0.5
+    assert model.get_node_property(
+        'T1', enu.TankProperties.VolumeCurveName) is None
+    assert round(model.get_node_property(
+        'T1', enu.TankProperties.MaxVolume), 2) == expected_total_volume
+    assert model.get_node_property(
+        'T1', enu.TankProperties.CanOverflow) == 0
