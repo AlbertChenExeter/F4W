@@ -274,3 +274,104 @@ def test_get_node_property_tank():
         'T1', enu.TankProperties.MaxVolume), 2) == expected_total_volume
     assert model.get_node_property(
         'T1', enu.TankProperties.CanOverflow) == 0
+
+
+def test_get_node_property_reservoir():
+    # If an .inp file with reservoir 'R1' is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The reservoir properties retrieved should match those specified in the
+    # .inp file
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.Name) == 'R1'
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.NodeType) == NodeTypes.Reservoir.value
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.Position) == [20, 70]
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.SourcePatternName) == 'pattern1'
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.Elevation) == 800
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.InitQuality) == 0.9
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.SourceQuality) == 5
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.SourceType
+        ) == enu.SourceTypes.CONCEN.value
+
+
+def test_get_link_property_pipe():
+    # If an .inp file with pipe 'P1' is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The pipe properties retrieved should match those specified in the
+    # .inp file
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.Name) == 'P1'
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.LinkType) == LinkTypes.Pipe.value
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.StartNodeID) == 'R1'
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.EndNodeID) == 'J0'
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.VerticesX) == [1, 2]
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.VerticesY) == [2, 3]
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.KBulk) == -0.5
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.KWall) == -1
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.Length) == 10530
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.Diameter) == 18
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.Roughness) == 100
+    assert round(model.get_link_property(
+        'P1', enu.PipeProperties.MinorLossCoeff), 4) == 0.01
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.InitStatus) == 1
+
+
+def test_get_link_property_pump():
+    # If an .inp file with pump 'pump1' is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The pump properties retrieved should match those specified in the
+    # .inp file
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.Name) == 'pump1'
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.LinkType) == LinkTypes.Pump.value
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.StartNodeID) == 'T1'
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.EndNodeID) == 'J0'
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.InitStatus) == 1
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.InitSetting) == 1
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.HCurveName) == 'curve_pump'
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.PowerRating) == 0
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.ECurveName) is None
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.ECost) == 0
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.EPatternName) is None
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.VerticesX) == [1.1]
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.VerticesY) == [2.2]
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.PumpSpeedPatternName) is None

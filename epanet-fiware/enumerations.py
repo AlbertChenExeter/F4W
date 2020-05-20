@@ -114,7 +114,7 @@ class PumpProperties(Enum):
     EPatternName = Properties(en.PUMP_EPAT, 'get_link_patten_name', None)
     VerticesX = Properties(0, 'get_link_vertices', None)
     VerticesY = Properties(1, 'get_link_vertices', None)
-    PumpSpeedPatternIndex = Properties(
+    PumpSpeedPatternName = Properties(
         en.LINKPATTERN, 'get_link_patten_name', None)
     # Dynamic properties
     Status = Properties(en.STATUS, 'get_link_value', 'set_link_value')
