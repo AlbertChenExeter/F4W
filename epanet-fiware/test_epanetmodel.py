@@ -375,3 +375,33 @@ def test_get_link_property_pump():
         'pump1', enu.PumpProperties.VerticesY) == [2.2]
     assert model.get_link_property(
         'pump1', enu.PumpProperties.PumpSpeedPatternName) is None
+
+
+def test_get_link_property_valve():
+    # If an .inp file with valve 'prv' is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The pump properties retrieved should match those specified in the
+    # .inp file
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.Name) == 'prv'
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.LinkType) == LinkTypes.PRValve.value
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.StartNodeID) == 'J0'
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.EndNodeID) == 'J1'
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.Diameter) == 11
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.MinorLossCoeff) == 0
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.InitStatus) == 1
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.InitSetting) == 10
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.VerticesX) == None
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.VerticesY) == None
