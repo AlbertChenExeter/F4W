@@ -254,7 +254,7 @@ def _reservoir_dict(reservoir_ngsi_ld: dict) -> dict:
             reservoir_ngsi_ld, 'sourceQuality', 'sourceCategory'),
         # 'SourcePattern': None,
         'SourcePatternName': _object_name_if_exists(
-            reservoir_ngsi_ld, 'SourcePattern', 'sourceCategory'),
+            reservoir_ngsi_ld, 'sourcePattern', 'sourceCategory'),
         'SourceType': _source_type_from_entity(reservoir_ngsi_ld),
         'NodeType': NodeTypes.Reservoir.value
     }
@@ -271,7 +271,7 @@ def _tank_dict(tank_ngsi_ld: dict) -> dict:
             tank_ngsi_ld, 'sourceQuality', 'sourceCategory'),
         # 'SourcePattern': None,
         'SourcePatternName': _object_name_if_exists(
-            tank_ngsi_ld, 'SourcePattern', 'sourceCategory'),
+            tank_ngsi_ld, 'sourcePattern', 'sourceCategory'),
         'SourceType': _source_type_from_entity(tank_ngsi_ld),
         'InitLevel': tank_ngsi_ld['initLevel']['value'],
         'InitVolume': _init_volume(tank_ngsi_ld),

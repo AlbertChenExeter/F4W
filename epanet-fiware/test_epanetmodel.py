@@ -483,63 +483,63 @@ def test_retrieve_network():
         'J0', enu.JunctionProperties.SourcePatternName) is None
     assert model.get_node_property(
         'J0', enu.JunctionProperties.SourceType) == enu.SourceTypes.MASS.value
-    # # And tank properties (except coordinates, which have been converted to
-    # # WGS84) should match those in the .inp file, since the .inp file uses
-    # # metric units
-    # expected_init_volume = round(pi * (50.5 / 2)**2 * 120, 2)
-    # expected_total_volume = round(pi * (50.5 / 2)**2 * 150, 2)
-    # expected_min_volume = round(pi * (50.5 / 2)**2 * 100, 2)
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.Name) == 'T1'
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.NodeType) == NodeTypes.Tank.value
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.Position) != [30, 70]
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.SourcePatternName) is None
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.Elevation) == 850
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.InitQuality) == 1
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.SourceQuality) is None
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.SourceType) is None
-    # assert round(model.get_node_property(
-    #     'T1', enu.TankProperties.InitVolume), 2) == expected_init_volume
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.MixModel) == 0
-    # assert round(model.get_node_property(
-    #     'T1', enu.TankProperties.MixZoneVolume), 2) == expected_total_volume
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.Diameter) == 50.5
-    # assert round(model.get_node_property(
-    #     'T1', enu.TankProperties.MinVolume), 2) == expected_min_volume
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.MinLevel) == 100
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.MaxLevel) == 150
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.MixFraction) == 1
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.KBulk) == -0.5
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.VolumeCurveName) is None
-    # assert round(model.get_node_property(
-    #     'T1', enu.TankProperties.MaxVolume), 2) == expected_total_volume
-    # assert model.get_node_property(
-    #     'T1', enu.TankProperties.CanOverflow) == 0
-    # # And reservoir properties (except coordinates, which have been converted
-    # # to WGS84) should match those in the .inp file, since the .inp file uses
-    # # metric units
-    # assert model.get_node_property(
-    #     'R1', enu.ReservoirProperties.Name) == 'R1'
-    # assert model.get_node_property(
-    #     'R1', enu.ReservoirProperties.NodeType) == NodeTypes.Reservoir.value
-    # assert model.get_node_property(
-    #     'R1', enu.ReservoirProperties.Position) != [20, 70]
-    # assert model.get_node_property(
-    #     'R1', enu.ReservoirProperties.SourcePatternName) == 'pattern1'
+    # And tank properties (except coordinates, which have been converted to
+    # WGS84) should match those in the .inp file, since the .inp file uses
+    # metric units
+    expected_init_volume = round(pi * (50.5 / 2)**2 * 120, 2)
+    expected_total_volume = round(pi * (50.5 / 2)**2 * 150, 2)
+    expected_min_volume = round(pi * (50.5 / 2)**2 * 100, 2)
+    assert model.get_node_property(
+        'T1', enu.TankProperties.Name) == 'T1'
+    assert model.get_node_property(
+        'T1', enu.TankProperties.NodeType) == NodeTypes.Tank.value
+    assert model.get_node_property(
+        'T1', enu.TankProperties.Position) != [30, 70]
+    assert model.get_node_property(
+        'T1', enu.TankProperties.SourcePatternName) is None
+    assert model.get_node_property(
+        'T1', enu.TankProperties.Elevation) == 850
+    assert model.get_node_property(
+        'T1', enu.TankProperties.InitQuality) == 1
+    assert model.get_node_property(
+        'T1', enu.TankProperties.SourceQuality) is None
+    assert model.get_node_property(
+        'T1', enu.TankProperties.SourceType) is None
+    assert round(model.get_node_property(
+        'T1', enu.TankProperties.InitVolume), 2) == expected_init_volume
+    assert model.get_node_property(
+        'T1', enu.TankProperties.MixModel) == 0
+    assert round(model.get_node_property(
+        'T1', enu.TankProperties.MixZoneVolume), 2) == expected_total_volume
+    assert model.get_node_property(
+        'T1', enu.TankProperties.Diameter) == 50.5
+    assert round(model.get_node_property(
+        'T1', enu.TankProperties.MinVolume), 2) == expected_min_volume
+    assert model.get_node_property(
+        'T1', enu.TankProperties.MinLevel) == 100
+    assert model.get_node_property(
+        'T1', enu.TankProperties.MaxLevel) == 150
+    assert model.get_node_property(
+        'T1', enu.TankProperties.MixFraction) == 1
+    assert model.get_node_property(
+        'T1', enu.TankProperties.KBulk) == -0.5
+    assert model.get_node_property(
+        'T1', enu.TankProperties.VolumeCurveName) is None
+    assert round(model.get_node_property(
+        'T1', enu.TankProperties.MaxVolume), 2) == expected_total_volume
+    assert model.get_node_property(
+        'T1', enu.TankProperties.CanOverflow) == 0
+    # And reservoir properties (except coordinates, which have been converted
+    # to WGS84) should match those in the .inp file, since the .inp file uses
+    # metric units
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.Name) == 'R1'
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.NodeType) == NodeTypes.Reservoir.value
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.Position) != [20, 70]
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.SourcePatternName) == 'pattern1'
     # assert model.get_node_property(
     #     'R1', enu.ReservoirProperties.Elevation) == 800
     # assert model.get_node_property(

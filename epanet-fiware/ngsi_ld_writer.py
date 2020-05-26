@@ -310,7 +310,7 @@ def json_ld_reservoir(data: dict, options: dict,
             'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
         ]
     }
-    if data['SourceType']:
+    if data['SourceType'] is not None:
         data_model_dict['sourceCategory'] = {
             'type': 'Property',
             'value': 'xxx',
@@ -386,10 +386,7 @@ def json_ld_junction(data: dict, options: dict,
             'object': 'urn:ngsi-ld:Pattern:{}'.format(
                 data['DemandPatternName'])
         }
-    # if 'SourceType' in data:
-    #     print('\n\nJunction {} data[SourceType] = {}\nvalue = {}\n\n'.format(
-    #         data['Name'], data['SourceType'], SOURCE_TYPES[data['SourceType']]))
-    if data['SourceType']:
+    if data['SourceType'] is not None:
         data_model_dict['sourceCategory'] = {
             'type': 'Property',
             'value': 'xxx',
@@ -404,7 +401,7 @@ def json_ld_junction(data: dict, options: dict,
                 'unitCode': STANDARD_UNITS['Concentration']
             }
         }
-        if data['SourcePatternName']:
+        if data['SourcePatternName'] is not None:
             data_model_dict['sourceCategory']['sourcePattern'] = {
                 'type': 'Relationship',
                 'object': 'urn:ngsi-ld:Pattern:{}'.format(
@@ -489,7 +486,7 @@ def json_ld_tank(data: dict, options: dict,
             'type': 'Relationship',
             'object': 'urn:ngsi-ld:Curve:{}'.format(data['VolumeCurveName'])
         }
-    if data['SourceType']:
+    if data['SourceType'] is not None:
         data_model_dict['sourceCategory'] = {
             'type': 'Property',
             'value': 'xxx',
@@ -504,7 +501,7 @@ def json_ld_tank(data: dict, options: dict,
                 'unitCode': STANDARD_UNITS['Concentration']
             }
         }
-        if data['SourcePatternName']:
+        if data['SourcePatternName'] is not None:
             data_model_dict['sourceCategory']['sourcePattern'] = {
                 'type': 'Relationship',
                 'object': 'urn:ngsi-ld:Pattern:{}'.format(
