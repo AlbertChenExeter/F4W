@@ -126,8 +126,9 @@ class EPAnetModel:
         self._check_valid_node_prop(node_id, prop)
         self._check_method_set(prop)
         identifier = prop.value.Identifier
-        method = getattr(epr, prop.value.MethodSet)
-        return method(self.proj_for_simulation, node_id, identifier, value)
+        method = getattr(epw, prop.value.MethodSet)
+        self.proj_for_simulation = method(
+            self.proj_for_simulation, node_id, identifier, value)
 
     def get_link_property(
             self, link_id: str, prop: Union[
@@ -146,6 +147,19 @@ class EPAnetModel:
         method = getattr(epr, prop.value.MethodGet)
         return method(self.proj_for_simulation, node_id, identifier)
 
+    def set_time_param(self, param: enu.TimeParams, value: int):
+        self._check_valid_time_param(param)
+        self._check_method_set(param)
+        identifier = param.value.Identifier
+        method = getattr(en, param.value.MethodSet)
+        method(self.proj_for_simulation, identifier, value)
+
+    def get_time_param(self, param: enu.TimeParams):
+        self._check_valid_time_param(param)
+        identifier = param.value.Identifier
+        method = getattr(en, param.value.MethodGet)
+        return method(self.proj_for_simulation, identifier)
+
     def _get_node_type(self, node_id: str) -> enu.NodeTypes:
         for node_type in enu.NodeTypes:
             node_names = [
@@ -163,6 +177,12 @@ class EPAnetModel:
             if link_id in link_names:
                 return link_type
         raise RuntimeError('ERROR: Link {} not found'.format(link_id))
+
+    def _check_valid_time_param(self, param: enu.TimeParams):
+        if param not in enu.TimeParams:
+            raise RuntimeError(
+                'ERROR: {} is not a valid time parameter'.format(
+                    param))
 
     def _check_valid_link_prop(
             self, link_id: str,
@@ -194,9 +214,11 @@ class EPAnetModel:
                     prop, node_type.name))
 
     def _check_method_set(
+            self,
             prop: Union[enu.PipeProperties, enu.PumpProperties,
                         enu.ValveProperties, enu.JunctionProperties,
-                        enu.ReservoirProperties, enu.TankProperties]):
+                        enu.ReservoirProperties, enu.TankProperties,
+                        enu.TimeParams]):
         if prop.value.MethodSet is None:
             raise RuntimeError(
                 'ERROR: {} cannot be set (read only)'.format(prop))

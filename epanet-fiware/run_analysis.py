@@ -72,11 +72,16 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
             inp_coordinate_system=inp_coordinate_system,
             gateway_server=gateway_server)
 
-        # 8. Run simulation using model from FIWARE
+        # # 8. Set the required simulation duration
+        model_fiware.set_time_param(
+            param=enu.TimeParams.Duration,
+            value=24 * 60 * 60)
+
+        # 9. Run simulation using model from FIWARE
         model_fiware.simulate_full()
         # print('\nresult = \n{}\n', model_inp.result)
 
-        # 9. Use get functions
+        # 10. Use get functions
         get_functions_demo(model_fiware)
 
 

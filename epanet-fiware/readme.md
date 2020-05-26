@@ -38,18 +38,21 @@ Hydraulic and quality simulation results for links and nodes are stored in `mode
 
 ## Retrieving network properties
 
-`get_*` functions are available to retrieve network properties. Currently only static properties (as given in an .inp file) can be retrieved, not simulation outputs.
+`get_*` functions are available to retrieve network properties. These can be used to retrieve both static properties (as given in an .inp file) and dynamic data for links and nodes (simulation outputs).
 
 * `get_node_ids(self, node_type: enu.NodeTypes)`: Returns a list of the IDs of all nodes of a specified type.
 * `get_link_ids(self, link_type: enu.LinkTypes)`: Returns a list of the IDs of all links of a specified type.
 * `get_link_property(self, link_id: str, prop: Union[enu.PipeProperties, enu.PumpProperties, enu.ValveProperties])`: Returns the value of a specified property of a specified link.
 * `get_node_property(self, node_id: str, prop: Union[enu.JunctionProperties, enu.ReservoirProperties, enu.TankProperties])`: Returns the value of a specified property of a specified link.
 
-Functionality to retrieve dynamic data for links and nodes is to be added.
+Time parameters used in the simulation can also be retrieved:
+
+* `get_time_param(self, prop: enu.TimeParams)`: Returns the value of a specified time parameter
+
 
 ## Setting network properties
 
-`set_*` functions that can be used to manipulate node and link properties are to be added.
+`set_*` functions that can be used to manipulate node and link properties are to be added. Time parameters for the simulation can also be set using `set_time_param(...)`
 
 ## Example usage
 

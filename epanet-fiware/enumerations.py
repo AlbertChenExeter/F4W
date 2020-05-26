@@ -49,6 +49,26 @@ class SourceTypes(Enum):
 
 
 @unique
+class TimeParams(Enum):
+    Duration = Properties(en.DURATION, 'gettimeparam', 'settimeparam')
+    HydStep = Properties(en.HYDSTEP, 'gettimeparam', 'settimeparam')
+    QualStep = Properties(en.QUALSTEP, 'gettimeparam', 'settimeparam')
+    PatternStep = Properties(en.PATTERNSTEP, 'gettimeparam', 'settimeparam')
+    PatternStart = Properties(en.PATTERNSTART, 'gettimeparam', 'settimeparam')
+    ReportStep = Properties(en.REPORTSTEP, 'gettimeparam', 'settimeparam')
+    ReportStart = Properties(en.REPORTSTART, 'gettimeparam', 'settimeparam')
+    RuleStep = Properties(en.RULESTEP, 'gettimeparam', 'settimeparam')
+    Statistic = Properties(en.STATISTIC, 'gettimeparam', 'settimeparam')
+    Periods = Properties(en.PERIODS, 'gettimeparam', None)
+    StartTime = Properties(en.STARTTIME, 'gettimeparam', None)
+    HTime = Properties(en.HTIME, 'gettimeparam', None)
+    QTime = Properties(en.QTIME, 'gettimeparam', None)
+    HaltFlag = Properties(en.HALTFLAG, 'gettimeparam', None)
+    NextEvent = Properties(en.NEXTEVENT, 'gettimeparam', None)
+    NextEventTank = Properties(en.NEXTEVENTTANK, 'gettimeparam', None)
+
+
+@unique
 class PipeProperties(Enum):
     # Static properties (change only if updated manually):
     Name = Properties(None, 'get_name', None)
