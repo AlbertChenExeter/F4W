@@ -184,10 +184,9 @@ class TankProperties(Enum):
     SourceQuality = Properties(
         en.SOURCEQUAL, 'get_node_value', 'set_node_value')
     SourceType = Properties(en.SOURCETYPE, 'get_node_value', 'set_node_value')
-    InitVolume = Properties(en.INITVOLUME, 'get_node_value', 'set_node_value')
+    InitVolume = Properties(en.INITVOLUME, 'get_node_value', None)
     MixModel = Properties(en.MIXMODEL, 'get_node_value', 'set_node_value')
-    MixZoneVolume = Properties(
-        en.MIXZONEVOL, 'get_node_value', 'set_node_value')
+    MixZoneVolume = Properties(en.MIXZONEVOL, 'get_node_value', None)
     Diameter = Properties(en.TANKDIAM, 'get_node_value', 'set_node_value')
     MinVolume = Properties(en.MINVOLUME, 'get_node_value', 'set_node_value')
     MinLevel = Properties(en.MINLEVEL, 'get_node_value', 'set_node_value')

@@ -410,6 +410,403 @@ def test_get_link_property_valve():
         'prv', enu.ValveProperties.VerticesY) is None
 
 
+def test_set_link_property_pipe():
+    # If an .inp file with pipe 'P1' is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # It should not be possible to change the following properties
+    with pytest.raises(Exception) as e:
+        assert model.set_link_property(
+            'P1', enu.PipeProperties.Name, 'new_name')
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'P1', enu.PipeProperties.LinkType, enu.LinkTypes.Pump)
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'P1', enu.PipeProperties.StartNodeID, 'new_id')
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'P1', enu.PipeProperties.EndNodeID, 'new_id')
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'P1', enu.PipeProperties.VerticesX, [])
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'P1', enu.PipeProperties.VerticesY, [])
+        assert '(read only)' in e
+        assert model.set_link_property('P1', enu.PipeProperties.Flow, 0)
+        assert '(read only)' in e
+        assert model.set_link_property('P1', enu.PipeProperties.Velocity, 0)
+        assert '(read only)' in e
+        assert model.set_link_property('P1', enu.PipeProperties.HeadLoss, 0)
+        assert '(read only)' in e
+        assert model.set_link_property('P1', enu.PipeProperties.Quality, 0)
+        assert '(read only)' in e
+    # And the following properties should be correctly altered
+    model.set_link_property('P1', enu.PipeProperties.KBulk, -0.7)
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.KBulk) == -0.7
+    model.set_link_property('P1', enu.PipeProperties.KWall, -0.7)
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.KWall) == -0.7
+    model.set_link_property('P1', enu.PipeProperties.Length, 1)
+    assert round(model.get_link_property(
+        'P1', enu.PipeProperties.Length), 4) == 1
+    model.set_link_property('P1', enu.PipeProperties.Diameter, 2)
+    assert round(model.get_link_property(
+        'P1', enu.PipeProperties.Diameter), 4) == 2
+    model.set_link_property('P1', enu.PipeProperties.Roughness, 3)
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.Roughness) == 3
+    model.set_link_property('P1', enu.PipeProperties.MinorLossCoeff, 0.02)
+    assert round(model.get_link_property(
+        'P1', enu.PipeProperties.MinorLossCoeff), 4) == 0.02
+    model.set_link_property('P1', enu.PipeProperties.InitStatus, 0)
+    assert model.get_link_property(
+        'P1', enu.PipeProperties.InitStatus) == 0
+
+
+def test_set_link_property_pump():
+    # If an .inp file with pump 'pump1' is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # It should not be possible to change the following properties
+    with pytest.raises(Exception) as e:
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.Name, 'new_name')
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.LinkType, enu.LinkTypes.Pump)
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.StartNodeID, 'new_id')
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.EndNodeID, 'new_id')
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.HCurveName, 'new_id')
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.ECurveName, 'new_id')
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.EPatternName, 'new_id')
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.VerticesX, [])
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.VerticesY, [])
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.PumpSpeedPatternName, 'new_id')
+        assert '(read only)' in e
+        assert model.set_link_property('pump1', enu.PumpProperties.Flow, 0)
+        assert '(read only)' in e
+        assert model.set_link_property('pump1', enu.PumpProperties.Velocity, 0)
+        assert '(read only)' in e
+        assert model.set_link_property('pump1', enu.PumpProperties.HeadLoss, 0)
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.Quality, 0)
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.EnergyUse, 0)
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.PumpState, 0)
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'pump1', enu.PumpProperties.PumpEffic, 0)
+        assert '(read only)' in e
+    # And the following properties should be correctly altered
+    model.set_link_property('pump1', enu.PumpProperties.InitStatus, 0)
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.InitStatus) == 0
+    model.set_link_property('pump1', enu.PumpProperties.InitSetting, 0)
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.InitSetting) == 0
+    model.set_link_property('pump1', enu.PumpProperties.PowerRating, 1)
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.PowerRating) == 1
+    model.set_link_property('pump1', enu.PumpProperties.ECost, 1)
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.ECost) == 1
+    model.set_link_property('pump1', enu.PumpProperties.Status, 1)
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.Status) == 1
+    model.set_link_property('pump1', enu.PumpProperties.Setting, 1)
+    assert model.get_link_property(
+        'pump1', enu.PumpProperties.Setting) == 1
+
+
+def test_set_link_property_valve():
+    # If an .inp file with valve 'prv' is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # It should not be possible to change the following properties
+    with pytest.raises(Exception) as e:
+        assert model.set_link_property(
+            'prv', enu.ValveProperties.Name, 'new_name')
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'prv', enu.ValveProperties.LinkType, enu.LinkTypes.Pump)
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'prv', enu.ValveProperties.StartNodeID, 'new_id')
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'prv', enu.ValveProperties.EndNodeID, 'new_id')
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'prv', enu.ValveProperties.VerticesX, [])
+        assert '(read only)' in e
+        assert model.set_link_property(
+            'prv', enu.ValveProperties.VerticesY, [])
+        assert '(read only)' in e
+        assert model.set_link_property('prv', enu.ValveProperties.Flow, 0)
+        assert '(read only)' in e
+        assert model.set_link_property('prv', enu.ValveProperties.Velocity, 0)
+        assert '(read only)' in e
+        assert model.set_link_property('prv', enu.ValveProperties.HeadLoss, 0)
+        assert '(read only)' in e
+        assert model.set_link_property('prv', enu.ValveProperties.Quality, 0)
+        assert '(read only)' in e
+    # And the following properties should be correctly altered
+    model.set_link_property('prv', enu.ValveProperties.Diameter, 2)
+    assert round(model.get_link_property(
+        'prv', enu.ValveProperties.Diameter), 4) == 2
+    model.set_link_property('prv', enu.ValveProperties.MinorLossCoeff, 0.1)
+    assert round(model.get_link_property(
+        'prv', enu.ValveProperties.MinorLossCoeff), 4) == 0.1
+    model.set_link_property('prv', enu.ValveProperties.InitStatus, 0)
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.InitStatus) == 0
+    model.set_link_property('prv', enu.ValveProperties.InitSetting, 5)
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.InitSetting) == 5
+    model.set_link_property('prv', enu.ValveProperties.Status, 1)
+    assert model.get_link_property(
+        'prv', enu.ValveProperties.Status) == 1
+    model.set_link_property('prv', enu.ValveProperties.Setting, 8)
+    assert round(model.get_link_property(
+        'prv', enu.ValveProperties.Setting), 4) == 8
+
+
+def test_set_node_property_junction():
+    # If an .inp file with junction 'J0' is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # It should not be possible to change the following properties
+    with pytest.raises(Exception) as e:
+        assert model.set_node_property(
+            'J0', enu.JunctionProperties.Name, 'new_name')
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'J0', enu.JunctionProperties.NodeType, enu.NodeTypes.Junction)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'J0', enu.JunctionProperties.Position, [1, 2])
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'J0', enu.JunctionProperties.DemandPatternName, 'new_id')
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'J0', enu.JunctionProperties.SourcePatternName, 'new_id')
+        assert '(read only)' in e
+        assert model.set_node_property('J0', enu.JunctionProperties.Supply, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'J0', enu.JunctionProperties.SupplyDeficit, 0)
+        assert '(read only)' in e
+        assert model.set_node_property('J0', enu.JunctionProperties.Head, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'J0', enu.JunctionProperties.Pressure, 0)
+        assert '(read only)' in e
+        assert model.set_node_property('J0', enu.JunctionProperties.Quality, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'J0', enu.JunctionProperties.SourceMassInflow, 0)
+        assert '(read only)' in e
+    # And the following properties should be correctly altered
+    model.set_node_property('J0', enu.JunctionProperties.Elevation, 100)
+    assert round(model.get_node_property(
+        'J0', enu.JunctionProperties.Elevation), 4) == 100
+    model.set_node_property('J0', enu.JunctionProperties.BaseDemand, 10)
+    assert round(model.get_node_property(
+        'J0', enu.JunctionProperties.BaseDemand), 4) == 10
+    model.set_node_property('J0', enu.JunctionProperties.InitQuality, 0)
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.InitQuality) == 0
+    model.set_node_property('J0', enu.JunctionProperties.Emitter, 1)
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.Emitter) == 1
+    model.set_node_property('J0', enu.JunctionProperties.SourceQuality, 5)
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.SourceQuality) == 5
+    model.set_node_property(
+        'J0', enu.JunctionProperties.SourceType, enu.SourceTypes.CONCEN.value)
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.SourceType
+        ) == enu.SourceTypes.CONCEN.value
+
+
+def test_set_node_property_tank():
+    # If an .inp file with tank 'T1' is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # It should not be possible to change the following properties
+    with pytest.raises(Exception) as e:
+        assert model.set_node_property(
+            'T1', enu.TankProperties.Name, 'new_name')
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.NodeType, enu.NodeTypes.Junction)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.Position, [1, 2])
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.SourcePatternName, 'new_id')
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.InitVolume, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.MixZoneVolume, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.VolumeCurveName, 'new_id')
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.MaxVolume, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.CanOverflow, 1)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.TankLevel, 0)
+        assert '(read only)' in e
+        assert model.set_node_property('T1', enu.TankProperties.Supply, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.SupplyDeficit, 0)
+        assert '(read only)' in e
+        assert model.set_node_property('T1', enu.TankProperties.Head, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.Pressure, 0)
+        assert '(read only)' in e
+        assert model.set_node_property('T1', enu.TankProperties.Quality, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.SourceMassInflow, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'T1', enu.TankProperties.Volume, 0)
+        assert '(read only)' in e
+    # And the following properties should be correctly altered
+    model.set_node_property('T1', enu.TankProperties.Elevation, 100)
+    assert round(model.get_node_property(
+        'T1', enu.TankProperties.Elevation), 4) == 100
+    model.set_node_property('T1', enu.TankProperties.InitQuality, 0)
+    assert model.get_node_property(
+        'T1', enu.TankProperties.InitQuality) == 0
+    model.set_node_property('T1', enu.TankProperties.SourceQuality, 5)
+    assert model.get_node_property(
+        'T1', enu.TankProperties.SourceQuality) == 5
+    model.set_node_property(
+        'T1', enu.TankProperties.SourceType, enu.SourceTypes.CONCEN.value)
+    assert model.get_node_property(
+        'T1', enu.TankProperties.SourceType
+        ) == enu.SourceTypes.CONCEN.value
+    model.set_node_property('T1', enu.TankProperties.MixModel, 1)
+    assert model.get_node_property(
+        'T1', enu.TankProperties.MixModel) == 1
+    model.set_node_property('T1', enu.TankProperties.Diameter, 5)
+    assert round(model.get_node_property(
+        'T1', enu.TankProperties.Diameter), 4) == 5
+    model.set_node_property('T1', enu.TankProperties.MinVolume, 0.1)
+    assert model.get_node_property(
+        'T1', enu.TankProperties.MinVolume) == 0.1
+    model.set_node_property('T1', enu.TankProperties.MinLevel, 0.1)
+    assert round(model.get_node_property(
+        'T1', enu.TankProperties.MinLevel), 4) == 0.1
+    model.set_node_property('T1', enu.TankProperties.MaxLevel, 125)
+    assert round(model.get_node_property(
+        'T1', enu.TankProperties.MaxLevel), 4) == 125
+    model.set_node_property('T1', enu.TankProperties.MixFraction, 0.5)
+    assert model.get_node_property(
+        'T1', enu.TankProperties.MixFraction) == 0.5
+    model.set_node_property('T1', enu.TankProperties.KBulk, 0.5)
+    assert model.get_node_property(
+        'T1', enu.TankProperties.KBulk) == 0.5
+
+
+def test_set_node_property_reservoir():
+    # If an .inp file with reservoir 'R1' is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # It should not be possible to change the following properties
+    with pytest.raises(Exception) as e:
+        assert model.set_node_property(
+            'R1', enu.ReservoirProperties.Name, 'new_name')
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'R1', enu.ReservoirProperties.NodeType, enu.NodeTypes.Junction)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'R1', enu.ReservoirProperties.Position, [1, 2])
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'R1', enu.ReservoirProperties.SourcePatternName, 'new_id')
+        assert '(read only)' in e
+        assert model.set_node_property('R1', enu.ReservoirProperties.Supply, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'R1', enu.ReservoirProperties.SupplyDeficit, 0)
+        assert '(read only)' in e
+        assert model.set_node_property('R1', enu.ReservoirProperties.Head, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'R1', enu.ReservoirProperties.Pressure, 0)
+        assert '(read only)' in e
+        assert model.set_node_property('R1', enu.ReservoirProperties.Quality, 0)
+        assert '(read only)' in e
+        assert model.set_node_property(
+            'R1', enu.ReservoirProperties.SourceMassInflow, 0)
+        assert '(read only)' in e
+    # And the following properties should be correctly altered
+    model.set_node_property('R1', enu.ReservoirProperties.Elevation, 100)
+    assert round(model.get_node_property(
+        'R1', enu.ReservoirProperties.Elevation), 4) == 100
+    model.set_node_property('R1', enu.ReservoirProperties.InitQuality, 0)
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.InitQuality) == 0
+    model.set_node_property('R1', enu.ReservoirProperties.SourceQuality, 5)
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.SourceQuality) == 5
+    model.set_node_property(
+        'R1', enu.ReservoirProperties.SourceType, enu.SourceTypes.CONCEN.value)
+    assert model.get_node_property(
+        'R1', enu.ReservoirProperties.SourceType
+        ) == enu.SourceTypes.CONCEN.value
+
+
 def test_post_network():
     # If an .inp file is provided with an appropriatelyy specified coordinate
     # referencing system
@@ -642,75 +1039,74 @@ def test_retrieve_network():
         'prv', enu.ValveProperties.VerticesY) is None
 
 
-def test_simulate_full_with_fiware():
-    # If a network name is supplied that matches the one given when a
-    # network was posted (with test_post_network())
-    network_name = 'name'
-    # Then a model can be retrieved using FIWARE
-    model_fiware = EPAnetModel(
-            network_name=network_name,
-            gateway_server=GATEWAY_SERVER)
-    # And a full simulaion can be run
-    model_fiware.simulate_full()
-    # And the simulation results should match results generated from the .inp file directly
-    filename = './test_inputs/test_zero_pattern_start.inp'
-    model_inp = EPAnetModel(network_name=network_name, filename=filename)
-    model_inp.simulate_full_from_inp_model()
-    result_fiware = model_fiware.result
-    result_inp = model_inp.result_from_inp_model
-    # a) the node quality ranges should match
-    range_fiware = result_fiware.Ranges['node_quality']
-    range_inp = result_inp.Ranges['node_quality']
-    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-    # b) the junction_pressure ranges should match
-    range_fiware = result_fiware.Ranges['junction_pressure']
-    range_inp = result_inp.Ranges['junction_pressure']
-    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-    # b) the junction_pressure ranges should match
-    range_fiware = result_fiware.Ranges['junction_pressure']
-    range_inp = result_inp.Ranges['junction_pressure']
-    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-    # b) the junction_pressure ranges should match
-    range_fiware = result_fiware.Ranges['junction_pressure']
-    range_inp = result_inp.Ranges['junction_pressure']
-    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-    # c) the tank_level ranges should match
-    range_fiware = result_fiware.Ranges['tank_level']
-    range_inp = result_inp.Ranges['tank_level']
-    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-    # d) the tank_volume ranges should match
-    range_fiware = result_fiware.Ranges['tank_volume']
-    range_inp = result_inp.Ranges['tank_volume']
-    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-    # e) the link_flow ranges should match
-    range_fiware = result_fiware.Ranges['link_flow']
-    range_inp = result_inp.Ranges['link_flow']
-    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-    # f) the link_velocity ranges should match
-    range_fiware = result_fiware.Ranges['link_velocity']
-    range_inp = result_inp.Ranges['link_velocity']
-    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-    # g) the link_quality ranges should match
-    range_fiware = result_fiware.Ranges['link_quality']
-    range_inp = result_inp.Ranges['link_quality']
-    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-    # h) the valve_status ranges should match
-    range_fiware = result_fiware.Ranges['valve_status']
-    range_inp = result_inp.Ranges['valve_status']
-    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-    # i) the pump_state ranges should match
-    range_fiware = result_fiware.Ranges['pump_state']
-    range_inp = result_inp.Ranges['pump_state']
-    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-
+# def test_simulate_full_with_fiware():
+#     # If a network name is supplied that matches the one given when a
+#     # network was posted (with test_post_network())
+#     network_name = 'name'
+#     # Then a model can be retrieved using FIWARE
+#     model_fiware = EPAnetModel(
+#             network_name=network_name,
+#             gateway_server=GATEWAY_SERVER)
+#     # And a full simulaion can be run
+#     model_fiware.simulate_full()
+#     # And the simulation results should match results generated from the .inp file directly
+#     filename = './test_inputs/test_zero_pattern_start.inp'
+#     model_inp = EPAnetModel(network_name=network_name, filename=filename)
+#     model_inp.simulate_full_from_inp_model()
+#     result_fiware = model_fiware.result
+#     result_inp = model_inp.result_from_inp_model
+#     # a) the node quality ranges should match
+#     range_fiware = result_fiware.Ranges['node_quality']
+#     range_inp = result_inp.Ranges['node_quality']
+#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+#     # b) the junction_pressure ranges should match
+#     range_fiware = result_fiware.Ranges['junction_pressure']
+#     range_inp = result_inp.Ranges['junction_pressure']
+#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+#     # b) the junction_pressure ranges should match
+#     range_fiware = result_fiware.Ranges['junction_pressure']
+#     range_inp = result_inp.Ranges['junction_pressure']
+#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+#     # b) the junction_pressure ranges should match
+#     range_fiware = result_fiware.Ranges['junction_pressure']
+#     range_inp = result_inp.Ranges['junction_pressure']
+#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+#     # c) the tank_level ranges should match
+#     range_fiware = result_fiware.Ranges['tank_level']
+#     range_inp = result_inp.Ranges['tank_level']
+#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+#     # d) the tank_volume ranges should match
+#     range_fiware = result_fiware.Ranges['tank_volume']
+#     range_inp = result_inp.Ranges['tank_volume']
+#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+#     # e) the link_flow ranges should match
+#     range_fiware = result_fiware.Ranges['link_flow']
+#     range_inp = result_inp.Ranges['link_flow']
+#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+#     # f) the link_velocity ranges should match
+#     range_fiware = result_fiware.Ranges['link_velocity']
+#     range_inp = result_inp.Ranges['link_velocity']
+#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+#     # g) the link_quality ranges should match
+#     range_fiware = result_fiware.Ranges['link_quality']
+#     range_inp = result_inp.Ranges['link_quality']
+#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+#     # h) the valve_status ranges should match
+#     range_fiware = result_fiware.Ranges['valve_status']
+#     range_inp = result_inp.Ranges['valve_status']
+#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+#     # i) the pump_state ranges should match
+#     range_fiware = result_fiware.Ranges['pump_state']
+#     range_inp = result_inp.Ranges['pump_state']
+#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
