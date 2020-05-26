@@ -90,7 +90,7 @@ def simulate_step(epanet_proj, count: epr.Count, proj_result: OutputsDynamic):
         count.Links,
         simulation_ranges
     )
-    [quality_node_dict, simulation_ranges] = update_node_hyd_results(
+    [quality_node_dict, simulation_ranges] = update_node_quality_results(
         proj_result.QualityNodes,
         epanet_proj,
         count.Nodes,
@@ -243,5 +243,6 @@ def simulate_df(epanet_proj) -> OutputsDynamic:
     epanet_proj = finish_simulation(epanet_proj)
 
     print('Sim. time: ' + str(time.time() - profile_time))
-
+    print('\n\n\nproj_result.QualityLinks = {}\n\n\n'.format(proj_result.QualityLinks))
+    print('\n\n\nproj_result.QualityNodes = {}\n\n\n'.format(proj_result.QualityNodes))
     return proj_result

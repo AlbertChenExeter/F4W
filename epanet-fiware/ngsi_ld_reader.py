@@ -1,6 +1,7 @@
 from typing import Union, Optional
 import math
 import numpy as np
+import epanet.toolkit as en
 
 import fiware_connection as fc
 import epanet_project_reader as epr
@@ -317,10 +318,10 @@ def _junction_dict(junction_ngsi_ld: dict) -> dict:
 def _headloss_type_from_pipe(pipe_ngsi_ld: dict) -> int:
     roughness_units = pipe_ngsi_ld['roughness']['unitCode']
     if roughness_units == 'MMT':
-        return 1    # EN_DW (Darcy-Weisbach)
+        return en.DW    # EN_DW (Darcy-Weisbach)
     else:
         # Could be 0 (EN_HW) or 2 (EN_CM), but can't distinguish
-        return 0    # EN_HW (Hazen-Williams)
+        return en.HW    # EN_HW (Hazen-Williams)
 
 
 def _wall_order_from_pipe(pipe_ngsi_ld: dict) -> int:

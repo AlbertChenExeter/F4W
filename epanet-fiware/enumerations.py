@@ -68,6 +68,39 @@ class TimeParams(Enum):
     NextEventTank = Properties(en.NEXTEVENTTANK, 'gettimeparam', None)
 
 
+QualityInfo = NamedTuple('QualityInfo', [
+    ('QualType', int),
+    ('ChemName', str),
+    ('ChemUnits', str),
+    ('TraceNode', Union[str, None])
+])
+
+
+@unique
+class Options(Enum):
+    Trials = Properties(en.TRIALS, 'getoption', 'setoption')
+    Accuracy = Properties(en.ACCURACY, 'getoption', 'setoption')
+    Tolerance = Properties(en.TOLERANCE, 'getoption', 'setoption')
+    EmitExpon = Properties(en.EMITEXPON, 'getoption', 'setoption')
+    DemandMult = Properties(en.DEMANDMULT, 'getoption', 'setoption')
+    HeadError = Properties(en.HEADERROR, 'getoption', 'setoption')
+    FlowChange = Properties(en.FLOWCHANGE, 'getoption', 'setoption')
+    HeadLossForm = Properties(en.HEADLOSSFORM, 'getoption', 'setoption')
+    DemandCharge = Properties(en.DEMANDCHARGE, 'getoption', 'setoption')
+    SpGravity = Properties(en.SP_GRAVITY, 'getoption', 'setoption')
+    Viscos = Properties(en.SP_VISCOS, 'getoption', 'setoption')
+    Unbalanced = Properties(en.UNBALANCED, 'getoption', 'setoption')
+    CheckFreq = Properties(en.CHECKFREQ, 'getoption', 'setoption')
+    MaxCheck = Properties(en.MAXCHECK, 'getoption', 'setoption')
+    DampLimit = Properties(en.DAMPLIMIT, 'getoption', 'setoption')
+    Diffus = Properties(en.SP_DIFFUS, 'getoption', 'setoption')
+    BulkOrder = Properties(en.BULKORDER, 'getoption', 'setoption')
+    WallOrder = Properties(en.WALLORDER, 'getoption', 'setoption')
+    TankOrder = Properties(en.TANKORDER, 'getoption', 'setoption')
+    ConcenLimit = Properties(en.CONCENLIMIT, 'getoption', 'setoption')
+    QualInfo = Properties(None, 'get_qual_info', 'set_qual_info')
+
+
 @unique
 class PipeProperties(Enum):
     # Static properties (change only if updated manually):

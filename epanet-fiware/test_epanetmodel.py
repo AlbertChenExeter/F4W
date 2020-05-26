@@ -1,6 +1,7 @@
 import pytest
 import enumerations as enu
 from math import pi
+import epanet.toolkit as en
 
 from epanetmodel import EPAnetModel
 from enumerations import ModelSources, NodeTypes, LinkTypes
@@ -408,6 +409,91 @@ def test_get_link_property_valve():
         'prv', enu.ValveProperties.VerticesX) is None
     assert model.get_link_property(
         'prv', enu.ValveProperties.VerticesY) is None
+
+
+def test_get_options():
+    # If an .inp file is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # The options retrieved should match those specified in the
+    # .inp file
+    assert model.get_option(enu.Options.Trials) == 40
+    assert model.get_option(enu.Options.Accuracy) == 0.001
+    assert model.get_option(enu.Options.Tolerance) == 0.01
+    assert model.get_option(enu.Options.EmitExpon) == 0.5
+    assert model.get_option(enu.Options.DemandMult) == 1
+    assert model.get_option(enu.Options.HeadError) == 0
+    assert model.get_option(enu.Options.FlowChange) == 0
+    assert model.get_option(enu.Options.HeadLossForm) == en.HW
+    assert model.get_option(enu.Options.DemandCharge) == 0
+    assert model.get_option(enu.Options.SpGravity) == 1
+    assert model.get_option(enu.Options.Viscos) == 1
+    assert model.get_option(enu.Options.Unbalanced) == 10
+    assert model.get_option(enu.Options.CheckFreq) == 2
+    assert model.get_option(enu.Options.MaxCheck) == 10
+    assert model.get_option(enu.Options.DampLimit) == 0
+    assert model.get_option(enu.Options.Diffus) == 1
+    assert model.get_option(enu.Options.BulkOrder) == 1
+    assert model.get_option(enu.Options.WallOrder) == 1
+    assert model.get_option(enu.Options.TankOrder) == 1
+    assert model.get_option(enu.Options.ConcenLimit) == 0
+    assert model.get_option(enu.Options.QualInfo) == enu.QualityInfo(
+        en.CHEM, 'Chlorine', 'mg/L', 0)
+
+
+def test_set_options():
+    # If an .inp file is provided
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # It should be possible to set the options
+    model.set_option(enu.Options.Trials, 50)
+    assert model.get_option(enu.Options.Trials) == 50
+    model.set_option(enu.Options.Accuracy, 0.002)
+    assert model.get_option(enu.Options.Accuracy) == 0.002
+    model.set_option(enu.Options.Tolerance, 0.02)
+    assert model.get_option(enu.Options.Tolerance) == 0.02
+    model.set_option(enu.Options.EmitExpon, 0.6)
+    assert model.get_option(enu.Options.EmitExpon) == 0.6
+    model.set_option(enu.Options.DemandMult, 2)
+    assert model.get_option(enu.Options.DemandMult) == 2
+    model.set_option(enu.Options.HeadError, 1)
+    assert round(model.get_option(enu.Options.HeadError), 4) == 1
+    model.set_option(enu.Options.FlowChange, 1)
+    assert model.get_option(enu.Options.FlowChange) == 1
+    model.set_option(enu.Options.HeadLossForm, en.DW)
+    assert model.get_option(enu.Options.HeadLossForm) == en.DW
+    model.set_option(enu.Options.DemandCharge, 10)
+    assert model.get_option(enu.Options.DemandCharge) == 10
+    model.set_option(enu.Options.SpGravity, 10)
+    assert model.get_option(enu.Options.SpGravity) == 10
+    model.set_option(enu.Options.Viscos, 2)
+    assert model.get_option(enu.Options.Viscos) == 2
+    model.set_option(enu.Options.Unbalanced, 20)
+    assert model.get_option(enu.Options.Unbalanced) == 20
+    model.set_option(enu.Options.CheckFreq, 3)
+    assert model.get_option(enu.Options.CheckFreq) == 3
+    model.set_option(enu.Options.MaxCheck, 20)
+    assert model.get_option(enu.Options.MaxCheck) == 20
+    model.set_option(enu.Options.DampLimit, 1)
+    assert model.get_option(enu.Options.DampLimit) == 1
+    model.set_option(enu.Options.Diffus, 2)
+    assert model.get_option(enu.Options.Diffus) == 2
+    model.set_option(enu.Options.BulkOrder, 2)
+    assert model.get_option(enu.Options.BulkOrder) == 2
+    model.set_option(enu.Options.WallOrder, 0)
+    assert model.get_option(enu.Options.WallOrder) == 0
+    model.set_option(enu.Options.TankOrder, 2)
+    assert model.get_option(enu.Options.TankOrder) == 2
+    model.set_option(enu.Options.ConcenLimit, 1)
+    assert model.get_option(enu.Options.ConcenLimit) == 1
+    model.set_option(enu.Options.QualInfo, enu.QualityInfo(
+        en.AGE, 'substance', 'tonnes/L', 'R1'))
+    assert model.get_option(enu.Options.QualInfo) == enu.QualityInfo(
+        en.AGE, 'AGE', 'hrs', 0)
 
 
 def test_set_link_property_pipe():
@@ -1043,15 +1129,35 @@ def test_retrieve_network():
 #     # If a network name is supplied that matches the one given when a
 #     # network was posted (with test_post_network())
 #     network_name = 'name'
-#     # Then a model can be retrieved using FIWARE
+#     # And a model is retrieved using FIWARE
 #     model_fiware = EPAnetModel(
 #             network_name=network_name,
 #             gateway_server=GATEWAY_SERVER)
-#     # And a full simulaion can be run
-#     model_fiware.simulate_full()
-#     # And the simulation results should match results generated from the .inp file directly
+#     # And the time parameters are set to match those in the inp file
 #     filename = './test_inputs/test_zero_pattern_start.inp'
 #     model_inp = EPAnetModel(network_name=network_name, filename=filename)
+#     duration = model_inp.get_time_param(enu.TimeParams.Duration)
+#     model_fiware.set_time_param(enu.TimeParams.Duration, duration)
+#     hyd_step = model_inp.get_time_param(enu.TimeParams.HydStep)
+#     model_fiware.set_time_param(enu.TimeParams.HydStep, hyd_step)
+#     qual_step = model_inp.get_time_param(enu.TimeParams.QualStep)
+#     model_fiware.set_time_param(enu.TimeParams.QualStep, qual_step)
+#     pattern_step = model_inp.get_time_param(enu.TimeParams.PatternStep)
+#     model_fiware.set_time_param(enu.TimeParams.PatternStep, pattern_step)
+#     pattern_start = model_inp.get_time_param(enu.TimeParams.PatternStart)
+#     model_fiware.set_time_param(enu.TimeParams.PatternStart, pattern_start)
+#     report_step = model_inp.get_time_param(enu.TimeParams.ReportStep)
+#     model_fiware.set_time_param(enu.TimeParams.ReportStep, report_step)
+#     report_start = model_inp.get_time_param(enu.TimeParams.ReportStart)
+#     model_fiware.set_time_param(enu.TimeParams.ReportStart, report_start)
+#     rule_start = model_inp.get_time_param(enu.TimeParams.RuleStep)
+#     model_fiware.set_time_param(enu.TimeParams.RuleStep, rule_start)
+#     statistic = model_inp.get_time_param(enu.TimeParams.Statistic)
+#     model_fiware.set_time_param(enu.TimeParams.Statistic, statistic)
+#     # Then a full simulaion can be run
+#     model_fiware.simulate_full()
+#     # And the simulation results should match results generated from the .inp
+#     # file directly
 #     model_inp.simulate_full_from_inp_model()
 #     result_fiware = model_fiware.result
 #     result_inp = model_inp.result_from_inp_model

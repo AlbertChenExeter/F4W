@@ -1,5 +1,16 @@
 import epanet.toolkit as en
-from enumerations import LinkTypes, NodeTypes
+from enumerations import LinkTypes, NodeTypes, QualityInfo
+
+
+def set_qual_info(
+        proj, info: QualityInfo):
+    en.setqualtype(
+        ph=proj,
+        qualType=info.QualType,
+        chemName=info.ChemName,
+        chemUnits=info.ChemUnits,
+        traceNode=info.TraceNode)
+    return proj
 
 
 def set_link_value(

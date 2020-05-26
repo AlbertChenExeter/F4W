@@ -116,6 +116,15 @@ def get_link_value(proj, link_id: int, prop: int):
     return en.getlinkvalue(ph=proj, index=link_index, property=prop)
 
 
+def get_qual_info(proj, info: enu.QualityInfo):
+    info = en.getqualinfo(ph=proj)
+    return enu.QualityInfo(
+        QualType=info[0],
+        ChemName=info[1],
+        ChemUnits=info[2],
+        TraceNode=info[3])
+
+
 def get_node_value(proj, node_id: int, prop: int):
     node_index = en.getnodeindex(ph=proj, id=node_id)
     try:

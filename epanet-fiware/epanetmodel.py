@@ -160,6 +160,26 @@ class EPAnetModel:
         method = getattr(en, param.value.MethodGet)
         return method(self.proj_for_simulation, identifier)
 
+    def get_option(self, option: enu.Options):
+        self._check_valid_option(option)
+        identifier = option.value.Identifier
+        method = getattr(epr, option.value.MethodGet, None)
+        if not callable(method):
+            method = getattr(en, option.value.MethodGet)
+        return method(self.proj_for_simulation, identifier)
+
+    def set_option(self, option: enu.Options, value: int):
+        self._check_valid_option(option)
+        self._check_method_set(option)
+        identifier = option.value.Identifier
+        method = getattr(epw, option.value.MethodSet, None)
+        if callable(method):
+            self.proj_for_simulation = method(
+                self.proj_for_simulation, value)
+        else:
+            method = getattr(en, option.value.MethodSet)
+            method(self.proj_for_simulation, identifier, value)
+
     def _get_node_type(self, node_id: str) -> enu.NodeTypes:
         for node_type in enu.NodeTypes:
             node_names = [
@@ -177,6 +197,12 @@ class EPAnetModel:
             if link_id in link_names:
                 return link_type
         raise RuntimeError('ERROR: Link {} not found'.format(link_id))
+
+    def _check_valid_option(self, option: enu.Options):
+        if option not in enu.Options:
+            raise RuntimeError(
+                'ERROR: {} is not a valid option'.format(
+                    option))
 
     def _check_valid_time_param(self, param: enu.TimeParams):
         if param not in enu.TimeParams:
@@ -218,7 +244,7 @@ class EPAnetModel:
             prop: Union[enu.PipeProperties, enu.PumpProperties,
                         enu.ValveProperties, enu.JunctionProperties,
                         enu.ReservoirProperties, enu.TankProperties,
-                        enu.TimeParams]):
+                        enu.TimeParams, enu.Options]):
         if prop.value.MethodSet is None:
             raise RuntimeError(
                 'ERROR: {} cannot be set (read only)'.format(prop))
