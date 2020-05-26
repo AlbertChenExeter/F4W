@@ -1,8 +1,13 @@
 import pytest
-from epanetmodel import EPAnetModel
-from enumerations import ModelSources, NodeTypes, LinkTypes
 import enumerations as enu
 from math import pi
+
+from epanetmodel import EPAnetModel
+from enumerations import ModelSources, NodeTypes, LinkTypes
+import ngsi_ld_writer as nlw
+
+
+GATEWAY_SERVER = 'http://52.209.14.104:1026'
 
 
 def test_init_without_inp():
@@ -402,6 +407,238 @@ def test_get_link_property_valve():
     assert model.get_link_property(
         'prv', enu.ValveProperties.InitSetting) == 10
     assert model.get_link_property(
-        'prv', enu.ValveProperties.VerticesX) == None
+        'prv', enu.ValveProperties.VerticesX) is None
     assert model.get_link_property(
-        'prv', enu.ValveProperties.VerticesY) == None
+        'prv', enu.ValveProperties.VerticesY) is None
+
+
+def test_post_network():
+    # If an .inp file is provided with an appropriatelyy specified coordinate
+    # referencing system
+    network_name = 'name'
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    inp_coordinate_system = nlw.CoordinateSystem.osgb
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename,
+                        inp_coordinate_system=inp_coordinate_system)
+    # This can be posted using FIWARE
+    model.post_network_model(GATEWAY_SERVER)
+
+
+def test_retrieve_network():
+    # If a network name is supplied that matches the one given when a
+    # network was posted (with test_post_network())
+    network_name = 'name'
+    # Then a model can be retrieved using FIWARE
+    model = EPAnetModel(
+            network_name=network_name,
+            gateway_server=GATEWAY_SERVER)
+    # And the component ids should match those in the original .inp file
+    junction_ids = model.get_node_ids(NodeTypes.Junction)
+    assert junction_ids == ['J0', 'J1', 'J2', 'J3', 'J4', 'J5', 'J7']
+    reservoir_ids = model.get_node_ids(NodeTypes.Reservoir)
+    assert reservoir_ids == ['R1']
+    tank_ids = model.get_node_ids(NodeTypes.Tank)
+    assert tank_ids == ['T1']
+    pipe_ids = model.get_link_ids(LinkTypes.Pipe)
+    assert pipe_ids == ['P1', 'P3']
+    pipe_ids = model.get_link_ids(LinkTypes.CheckValvePipe)
+    assert pipe_ids == ['P2']
+    pump_ids = model.get_link_ids(LinkTypes.Pump)
+    assert pump_ids == ['pump1']
+    valve_ids = model.get_link_ids(LinkTypes.PRValve)
+    assert valve_ids == ['prv']
+    valve_ids = model.get_link_ids(LinkTypes.PSValve)
+    assert valve_ids == ['psv']
+    valve_ids = model.get_link_ids(LinkTypes.PBValve)
+    assert valve_ids == ['pbv']
+    valve_ids = model.get_link_ids(LinkTypes.FCValve)
+    assert valve_ids == ['fcv']
+    valve_ids = model.get_link_ids(LinkTypes.TCValve)
+    assert valve_ids == ['tcv']
+    valve_ids = model.get_link_ids(LinkTypes.GPValve)
+    assert valve_ids == []
+    # And junction properties (except coordinates, which have been converted
+    # to WGS84) should match those in the .inp file, since the .inp file uses
+    # metric units
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.Name) == 'J0'
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.NodeType) == NodeTypes.Junction.value
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.Position) != [50, 70]
+    assert round(model.get_node_property(
+        'J0', enu.JunctionProperties.Elevation), 2) == 710
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.BaseDemand) == 5
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.DemandPatternName) == 'pattern1'
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.InitQuality) == 0.1
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.Emitter) == 5
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.SourceQuality) == 10
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.SourcePatternName) is None
+    assert model.get_node_property(
+        'J0', enu.JunctionProperties.SourceType) == enu.SourceTypes.MASS.value
+    # # And tank properties (except coordinates, which have been converted to
+    # # WGS84) should match those in the .inp file, since the .inp file uses
+    # # metric units
+    # expected_init_volume = round(pi * (50.5 / 2)**2 * 120, 2)
+    # expected_total_volume = round(pi * (50.5 / 2)**2 * 150, 2)
+    # expected_min_volume = round(pi * (50.5 / 2)**2 * 100, 2)
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.Name) == 'T1'
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.NodeType) == NodeTypes.Tank.value
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.Position) != [30, 70]
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.SourcePatternName) is None
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.Elevation) == 850
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.InitQuality) == 1
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.SourceQuality) is None
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.SourceType) is None
+    # assert round(model.get_node_property(
+    #     'T1', enu.TankProperties.InitVolume), 2) == expected_init_volume
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.MixModel) == 0
+    # assert round(model.get_node_property(
+    #     'T1', enu.TankProperties.MixZoneVolume), 2) == expected_total_volume
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.Diameter) == 50.5
+    # assert round(model.get_node_property(
+    #     'T1', enu.TankProperties.MinVolume), 2) == expected_min_volume
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.MinLevel) == 100
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.MaxLevel) == 150
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.MixFraction) == 1
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.KBulk) == -0.5
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.VolumeCurveName) is None
+    # assert round(model.get_node_property(
+    #     'T1', enu.TankProperties.MaxVolume), 2) == expected_total_volume
+    # assert model.get_node_property(
+    #     'T1', enu.TankProperties.CanOverflow) == 0
+    # # And reservoir properties (except coordinates, which have been converted
+    # # to WGS84) should match those in the .inp file, since the .inp file uses
+    # # metric units
+    # assert model.get_node_property(
+    #     'R1', enu.ReservoirProperties.Name) == 'R1'
+    # assert model.get_node_property(
+    #     'R1', enu.ReservoirProperties.NodeType) == NodeTypes.Reservoir.value
+    # assert model.get_node_property(
+    #     'R1', enu.ReservoirProperties.Position) != [20, 70]
+    # assert model.get_node_property(
+    #     'R1', enu.ReservoirProperties.SourcePatternName) == 'pattern1'
+    # assert model.get_node_property(
+    #     'R1', enu.ReservoirProperties.Elevation) == 800
+    # assert model.get_node_property(
+    #     'R1', enu.ReservoirProperties.InitQuality) == 0.9
+    # assert model.get_node_property(
+    #     'R1', enu.ReservoirProperties.SourceQuality) == 5
+    # assert model.get_node_property(
+    #     'R1', enu.ReservoirProperties.SourceType
+    #     ) == enu.SourceTypes.CONCEN.value
+    # # And pipe properties (except coordinates, which have been converted to
+    # # WGS84) should match those in the .inp file, since the .inp file uses
+    # # metric units
+    # assert model.get_link_property(
+    #     'P1', enu.PipeProperties.Name) == 'P1'
+    # assert model.get_link_property(
+    #     'P1', enu.PipeProperties.LinkType) == LinkTypes.Pipe.value
+    # assert model.get_link_property(
+    #     'P2', enu.PipeProperties.LinkType) == LinkTypes.CheckValvePipe.value
+    # assert model.get_link_property(
+    #     'P1', enu.PipeProperties.StartNodeID) == 'R1'
+    # assert model.get_link_property(
+    #     'P1', enu.PipeProperties.EndNodeID) == 'J0'
+    # assert model.get_link_property(
+    #     'P1', enu.PipeProperties.VerticesX) != [1, 2]
+    # assert model.get_link_property(
+    #     'P1', enu.PipeProperties.VerticesY) != [2, 3]
+    # assert model.get_link_property(
+    #     'P1', enu.PipeProperties.KBulk) == -0.5
+    # assert model.get_link_property(
+    #     'P1', enu.PipeProperties.KWall) == -1
+    # assert model.get_link_property(
+    #     'P1', enu.PipeProperties.Length) == 10530
+    # assert model.get_link_property(
+    #     'P1', enu.PipeProperties.Diameter) == 18
+    # assert model.get_link_property(
+    #     'P1', enu.PipeProperties.Roughness) == 100
+    # assert round(model.get_link_property(
+    #     'P1', enu.PipeProperties.MinorLossCoeff), 4) == 0.01
+    # assert model.get_link_property(
+    #     'P1', enu.PipeProperties.InitStatus) == 1
+    # # And pump properties (except coordinates, which have been converted to
+    # # WGS84) should match those in the .inp file, since the .inp file uses
+    # # metric units
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.Name) == 'pump1'
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.LinkType) == LinkTypes.Pump.value
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.StartNodeID) == 'T1'
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.EndNodeID) == 'J0'
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.InitStatus) == 1
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.InitSetting) == 1
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.HCurveName) == 'curve_pump'
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.PowerRating) == 0
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.ECurveName) is None
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.ECost) == 0
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.EPatternName) is None
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.VerticesX) != [1.1]
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.VerticesY) != [2.2]
+    # assert model.get_link_property(
+    #     'pump1', enu.PumpProperties.PumpSpeedPatternName) is None
+    # # And valve properties (except coordinates, which have been converted to
+    # # WGS84) should match those in the .inp file, since the .inp file uses
+    # # metric units
+    # assert model.get_link_property(
+    #     'prv', enu.ValveProperties.Name) == 'prv'
+    # assert model.get_link_property(
+    #     'prv', enu.ValveProperties.LinkType) == LinkTypes.PRValve.value
+    # assert model.get_link_property(
+    #     'psv', enu.ValveProperties.LinkType) == LinkTypes.PSValve.value
+    # assert model.get_link_property(
+    #     'pbv', enu.ValveProperties.LinkType) == LinkTypes.PBValve.value
+    # assert model.get_link_property(
+    #     'fcv', enu.ValveProperties.LinkType) == LinkTypes.FCValve.value
+    # assert model.get_link_property(
+    #     'tcv', enu.ValveProperties.LinkType) == LinkTypes.TCValve.value
+    # assert model.get_link_property(
+    #     'prv', enu.ValveProperties.StartNodeID) == 'J0'
+    # assert model.get_link_property(
+    #     'prv', enu.ValveProperties.EndNodeID) == 'J1'
+    # assert model.get_link_property(
+    #     'prv', enu.ValveProperties.Diameter) == 11
+    # assert model.get_link_property(
+    #     'prv', enu.ValveProperties.MinorLossCoeff) == 0
+    # assert model.get_link_property(
+    #     'prv', enu.ValveProperties.InitStatus) == 1
+    # assert model.get_link_property(
+    #     'prv', enu.ValveProperties.InitSetting) == 10
+    # assert model.get_link_property(
+    #     'prv', enu.ValveProperties.VerticesX) is None
+    # assert model.get_link_property(
+    #     'prv', enu.ValveProperties.VerticesY) is None

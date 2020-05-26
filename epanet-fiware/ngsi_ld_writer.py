@@ -6,6 +6,7 @@ import numpy as np
 from pyproj import CRS, Transformer
 
 from epanet_project_reader import NodeTypes
+import enumerations as enu
 
 
 class CoordinateSystem(Enum):
@@ -48,14 +49,6 @@ CURVE_TYPES = {
     1: 'FLOW-HEAD',         # EPANET PUMP_CURVE
     2: 'FLOW-EFFICIANCY',   # EPANET EFFIC_CURVE
     3: 'FLOW-HEADLOSS',     # EPANET HLOSS_CURVE
-}
-
-
-SOURCE_TYPES = {
-    0: 'CONCEN',            # EPANET CONCEN
-    1: 'MASS',              # EPANET MASS
-    2: 'SETPOINT',          # EPANET SETPOINT
-    3: 'FLOWPACED',         # EPANET FLOWPACED
 }
 
 
@@ -323,7 +316,7 @@ def json_ld_reservoir(data: dict, options: dict,
             'value': 'xxx',
             'sourceType': {
                 'type': 'Property',
-                'value': SOURCE_TYPES[data['SourceType']],
+                'value': enu.SourceTypes(data['SourceType']).name
             },
             'sourceQuality': {
                 'type': 'Property',
@@ -393,13 +386,16 @@ def json_ld_junction(data: dict, options: dict,
             'object': 'urn:ngsi-ld:Pattern:{}'.format(
                 data['DemandPatternName'])
         }
+    # if 'SourceType' in data:
+    #     print('\n\nJunction {} data[SourceType] = {}\nvalue = {}\n\n'.format(
+    #         data['Name'], data['SourceType'], SOURCE_TYPES[data['SourceType']]))
     if data['SourceType']:
         data_model_dict['sourceCategory'] = {
             'type': 'Property',
             'value': 'xxx',
             'sourceType': {
                 'type': 'Property',
-                'value': SOURCE_TYPES[data['SourceType']],
+                'value': enu.SourceTypes(data['SourceType']).name
             },
             'sourceQuality': {
                 'type': 'Property',
@@ -499,7 +495,7 @@ def json_ld_tank(data: dict, options: dict,
             'value': 'xxx',
             'sourceType': {
                 'type': 'Property',
-                'value': SOURCE_TYPES[data['SourceType']],
+                'value': enu.SourceTypes(data['SourceType']).name
             },
             'sourceQuality': {
                 'type': 'Property',

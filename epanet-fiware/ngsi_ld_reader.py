@@ -6,6 +6,7 @@ import fiware_connection as fc
 import epanet_project_reader as epr
 import ngsi_ld_writer as nlw
 from enumerations import LinkTypes, NodeTypes
+import enumerations as enu
 
 
 def get_model(network_name: str,
@@ -78,11 +79,9 @@ def _valve_type_from_entity(valve_ngsi_ld: list) -> list:
 
 def _source_type_from_entity(node_ngsi_ld: list) -> Union[int, None]:
     type_ngsi_ld = _value_if_exists(
-            node_ngsi_ld, 'SourceType', 'sourceCategory')
+            node_ngsi_ld, 'sourceType', 'sourceCategory')
     if type_ngsi_ld:
-        types_ngsi_ld_rev = {v: k for k, v in nlw.SOURCE_TYPES.items()}
-        type_index = types_ngsi_ld_rev[type_ngsi_ld]
-        return type_index
+        return getattr(enu.SourceTypes, type_ngsi_ld).value
     else:
         return type_ngsi_ld
 
@@ -110,7 +109,7 @@ def _object_name_if_exists(
 def _value_if_exists(
         entity: dict, name: str, category: Union[None, str] = None
         ) -> Union[None, 'str']:
-    if category and category in entity:
+    if category and (category in entity):
         data = entity[category]
     else:
         data = entity
