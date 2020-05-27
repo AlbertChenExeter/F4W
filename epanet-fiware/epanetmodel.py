@@ -81,15 +81,6 @@ class EPAnetModel:
         else:
             self.proj_for_simulation = proj_from_model
 
-# def _update_project(self, proj):
-#     if self.model_source == enu.ModelSources.Fiware:
-#         self.proj_from_inp_model = proj
-#     elif self.model_source == enu.ModelSources.Inp:
-#         self.proj_model_fiware = proj
-#     else:
-#         raise RuntimeError(
-#             'ERROR: No model loaded. Load model using FIWARE or .inp file')
-
     def _update_project_status(self, status: SimStatus):
         if self.model_source == enu.ModelSources.Fiware:
             self.inp_proj_status = status
@@ -283,14 +274,6 @@ class EPAnetModel:
             self.simulate_close()
         else:
             self.simulation_status = SimStatus.started
-
-    # def set_node_value(
-    #         self, node_id: str,
-    #         prop: Union[enu.JunctionProperties, enu.ReservoirProperties,
-    #                     enu.TankProperties]):
-    #     proj = proj_for_simulation
-
-    #     self._update_project(proj)
 
     def simulate_close(self):
         # Close hydraulic and quality simulation

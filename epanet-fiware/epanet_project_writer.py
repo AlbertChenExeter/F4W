@@ -35,6 +35,12 @@ def populate_project(model_dict: dict, rpt_file: str):
     en.init(ph=proj,
             rptFile=rpt_file, outFile='',
             unitsType=units_type, headLossType=head_loss_type)
+    # Default to a 'chemical' quality analysis
+    en.setqualtype(ph=proj,
+                   qualType=en.CHEM,
+                   chemName='chemical',
+                   chemUnits='chemical units',
+                   traceNode='')
     for component in model_dict:
         proj, model_dict = _generate_components(proj, component, model_dict)
     return proj
@@ -399,10 +405,6 @@ def add_junction_data(generated_proj, junction_data: dict,
                       patterns: dict):
     if junction_data['DemandPatternName']:
         pattern_id = junction_data['DemandPatternName']
-        # index_demand_pattern_new = en.getpatternindex(
-        #     ph=generated_proj,
-        #     id=pattern_id
-        # )
     else:
         pattern_id = ''
     en.setjuncdata(

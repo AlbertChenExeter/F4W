@@ -216,7 +216,7 @@ def test_get_node_property_junction():
     assert model.get_node_property(
         'J0', enu.JunctionProperties.DemandPatternName) == 'pattern1'
     assert model.get_node_property(
-        'J0', enu.JunctionProperties.InitQuality) == 0.1
+        'J0', enu.JunctionProperties.InitQuality) == 1
     assert model.get_node_property(
         'J0', enu.JunctionProperties.Emitter) == 5
     assert model.get_node_property(
@@ -249,7 +249,7 @@ def test_get_node_property_tank():
     assert model.get_node_property(
         'T1', enu.TankProperties.Elevation) == 850
     assert model.get_node_property(
-        'T1', enu.TankProperties.InitQuality) == 1
+        'T1', enu.TankProperties.InitQuality) == 10
     assert model.get_node_property(
         'T1', enu.TankProperties.SourceQuality) is None
     assert model.get_node_property(
@@ -299,7 +299,7 @@ def test_get_node_property_reservoir():
     assert model.get_node_property(
         'R1', enu.ReservoirProperties.Elevation) == 800
     assert model.get_node_property(
-        'R1', enu.ReservoirProperties.InitQuality) == 0.9
+        'R1', enu.ReservoirProperties.InitQuality) == 9
     assert model.get_node_property(
         'R1', enu.ReservoirProperties.SourceQuality) == 5
     assert model.get_node_property(
@@ -871,7 +871,8 @@ def test_set_node_property_reservoir():
         assert model.set_node_property(
             'R1', enu.ReservoirProperties.Pressure, 0)
         assert '(read only)' in e
-        assert model.set_node_property('R1', enu.ReservoirProperties.Quality, 0)
+        assert model.set_node_property(
+            'R1', enu.ReservoirProperties.Quality, 0)
         assert '(read only)' in e
         assert model.set_node_property(
             'R1', enu.ReservoirProperties.SourceMassInflow, 0)
@@ -955,7 +956,7 @@ def test_retrieve_network():
     assert model.get_node_property(
         'J0', enu.JunctionProperties.DemandPatternName) == 'pattern1'
     assert model.get_node_property(
-        'J0', enu.JunctionProperties.InitQuality) == 0.1
+        'J0', enu.JunctionProperties.InitQuality) == 1
     assert model.get_node_property(
         'J0', enu.JunctionProperties.Emitter) == 5
     assert model.get_node_property(
@@ -981,7 +982,7 @@ def test_retrieve_network():
     assert model.get_node_property(
         'T1', enu.TankProperties.Elevation) == 850
     assert model.get_node_property(
-        'T1', enu.TankProperties.InitQuality) == 1
+        'T1', enu.TankProperties.InitQuality) == 10
     assert model.get_node_property(
         'T1', enu.TankProperties.SourceQuality) is None
     assert model.get_node_property(
@@ -1024,7 +1025,7 @@ def test_retrieve_network():
     assert model.get_node_property(
         'R1', enu.ReservoirProperties.Elevation) == 800
     assert model.get_node_property(
-        'R1', enu.ReservoirProperties.InitQuality) == 0.9
+        'R1', enu.ReservoirProperties.InitQuality) == 9
     assert model.get_node_property(
         'R1', enu.ReservoirProperties.SourceQuality) == 5
     assert model.get_node_property(
@@ -1125,94 +1126,105 @@ def test_retrieve_network():
         'prv', enu.ValveProperties.VerticesY) is None
 
 
-# def test_simulate_full_with_fiware():
-#     # If a network name is supplied that matches the one given when a
-#     # network was posted (with test_post_network())
-#     network_name = 'name'
-#     # And a model is retrieved using FIWARE
-#     model_fiware = EPAnetModel(
-#             network_name=network_name,
-#             gateway_server=GATEWAY_SERVER)
-#     # And the time parameters are set to match those in the inp file
-#     filename = './test_inputs/test_zero_pattern_start.inp'
-#     model_inp = EPAnetModel(network_name=network_name, filename=filename)
-#     duration = model_inp.get_time_param(enu.TimeParams.Duration)
-#     model_fiware.set_time_param(enu.TimeParams.Duration, duration)
-#     hyd_step = model_inp.get_time_param(enu.TimeParams.HydStep)
-#     model_fiware.set_time_param(enu.TimeParams.HydStep, hyd_step)
-#     qual_step = model_inp.get_time_param(enu.TimeParams.QualStep)
-#     model_fiware.set_time_param(enu.TimeParams.QualStep, qual_step)
-#     pattern_step = model_inp.get_time_param(enu.TimeParams.PatternStep)
-#     model_fiware.set_time_param(enu.TimeParams.PatternStep, pattern_step)
-#     pattern_start = model_inp.get_time_param(enu.TimeParams.PatternStart)
-#     model_fiware.set_time_param(enu.TimeParams.PatternStart, pattern_start)
-#     report_step = model_inp.get_time_param(enu.TimeParams.ReportStep)
-#     model_fiware.set_time_param(enu.TimeParams.ReportStep, report_step)
-#     report_start = model_inp.get_time_param(enu.TimeParams.ReportStart)
-#     model_fiware.set_time_param(enu.TimeParams.ReportStart, report_start)
-#     rule_start = model_inp.get_time_param(enu.TimeParams.RuleStep)
-#     model_fiware.set_time_param(enu.TimeParams.RuleStep, rule_start)
-#     statistic = model_inp.get_time_param(enu.TimeParams.Statistic)
-#     model_fiware.set_time_param(enu.TimeParams.Statistic, statistic)
-#     # Then a full simulaion can be run
-#     model_fiware.simulate_full()
-#     # And the simulation results should match results generated from the .inp
-#     # file directly
-#     model_inp.simulate_full_from_inp_model()
-#     result_fiware = model_fiware.result
-#     result_inp = model_inp.result_from_inp_model
-#     # a) the node quality ranges should match
-#     range_fiware = result_fiware.Ranges['node_quality']
-#     range_inp = result_inp.Ranges['node_quality']
-#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-#     # b) the junction_pressure ranges should match
-#     range_fiware = result_fiware.Ranges['junction_pressure']
-#     range_inp = result_inp.Ranges['junction_pressure']
-#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-#     # b) the junction_pressure ranges should match
-#     range_fiware = result_fiware.Ranges['junction_pressure']
-#     range_inp = result_inp.Ranges['junction_pressure']
-#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-#     # b) the junction_pressure ranges should match
-#     range_fiware = result_fiware.Ranges['junction_pressure']
-#     range_inp = result_inp.Ranges['junction_pressure']
-#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-#     # c) the tank_level ranges should match
-#     range_fiware = result_fiware.Ranges['tank_level']
-#     range_inp = result_inp.Ranges['tank_level']
-#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-#     # d) the tank_volume ranges should match
-#     range_fiware = result_fiware.Ranges['tank_volume']
-#     range_inp = result_inp.Ranges['tank_volume']
-#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-#     # e) the link_flow ranges should match
-#     range_fiware = result_fiware.Ranges['link_flow']
-#     range_inp = result_inp.Ranges['link_flow']
-#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-#     # f) the link_velocity ranges should match
-#     range_fiware = result_fiware.Ranges['link_velocity']
-#     range_inp = result_inp.Ranges['link_velocity']
-#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-#     # g) the link_quality ranges should match
-#     range_fiware = result_fiware.Ranges['link_quality']
-#     range_inp = result_inp.Ranges['link_quality']
-#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-#     # h) the valve_status ranges should match
-#     range_fiware = result_fiware.Ranges['valve_status']
-#     range_inp = result_inp.Ranges['valve_status']
-#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
-#     # i) the pump_state ranges should match
-#     range_fiware = result_fiware.Ranges['pump_state']
-#     range_inp = result_inp.Ranges['pump_state']
-#     assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
-#     assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+def test_simulate_full_with_fiware():
+    # If a network name is supplied that matches the one given when a
+    # network was posted (with test_post_network())
+    network_name = 'name'
+    # And a model is retrieved using FIWARE
+    model_fiware = EPAnetModel(
+            network_name=network_name,
+            gateway_server=GATEWAY_SERVER)
+    # And the time parameters are set to match those in the inp file
+    filename = './test_inputs/test_zero_pattern_start.inp'
+    model_inp = EPAnetModel(network_name=network_name, filename=filename)
+    duration = model_inp.get_time_param(enu.TimeParams.Duration)
+    model_fiware.set_time_param(enu.TimeParams.Duration, duration)
+    hyd_step = model_inp.get_time_param(enu.TimeParams.HydStep)
+    model_fiware.set_time_param(enu.TimeParams.HydStep, hyd_step)
+    qual_step = model_inp.get_time_param(enu.TimeParams.QualStep)
+    model_fiware.set_time_param(enu.TimeParams.QualStep, qual_step)
+    pattern_step = model_inp.get_time_param(enu.TimeParams.PatternStep)
+    model_fiware.set_time_param(enu.TimeParams.PatternStep, pattern_step)
+    pattern_start = model_inp.get_time_param(enu.TimeParams.PatternStart)
+    model_fiware.set_time_param(enu.TimeParams.PatternStart, pattern_start)
+    report_step = model_inp.get_time_param(enu.TimeParams.ReportStep)
+    model_fiware.set_time_param(enu.TimeParams.ReportStep, report_step)
+    report_start = model_inp.get_time_param(enu.TimeParams.ReportStart)
+    model_fiware.set_time_param(enu.TimeParams.ReportStart, report_start)
+    rule_start = model_inp.get_time_param(enu.TimeParams.RuleStep)
+    model_fiware.set_time_param(enu.TimeParams.RuleStep, rule_start)
+    statistic = model_inp.get_time_param(enu.TimeParams.Statistic)
+    model_fiware.set_time_param(enu.TimeParams.Statistic, statistic)
+    # And the quality options are set to match those in the inp file
+    qual_info = model_inp.get_option(enu.Options.QualInfo)
+    model_fiware.set_option(
+        enu.Options.QualInfo,
+        enu.QualityInfo(
+            qual_info.QualType,
+            qual_info.ChemName,
+            qual_info.ChemUnits,
+            'R1'
+        )
+    )
+    # Then a full simulaion can be run
+    model_fiware.simulate_full()
+    # And the simulation results should match results generated from the .inp
+    # file directly
+    model_inp.simulate_full_from_inp_model()
+    result_fiware = model_fiware.result
+    result_inp = model_inp.result_from_inp_model
+    # a) the node quality ranges should match
+    range_fiware = result_fiware.Ranges['node_quality']
+    range_inp = result_inp.Ranges['node_quality']
+    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+    # b) the junction_pressure ranges should match
+    range_fiware = result_fiware.Ranges['junction_pressure']
+    range_inp = result_inp.Ranges['junction_pressure']
+    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+    # b) the junction_pressure ranges should match
+    range_fiware = result_fiware.Ranges['junction_pressure']
+    range_inp = result_inp.Ranges['junction_pressure']
+    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+    # b) the junction_pressure ranges should match
+    range_fiware = result_fiware.Ranges['junction_pressure']
+    range_inp = result_inp.Ranges['junction_pressure']
+    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+    # c) the tank_level ranges should match
+    range_fiware = result_fiware.Ranges['tank_level']
+    range_inp = result_inp.Ranges['tank_level']
+    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+    # d) the tank_volume ranges should match
+    range_fiware = result_fiware.Ranges['tank_volume']
+    range_inp = result_inp.Ranges['tank_volume']
+    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+    # e) the link_flow ranges should match
+    range_fiware = result_fiware.Ranges['link_flow']
+    range_inp = result_inp.Ranges['link_flow']
+    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+    # f) the link_velocity ranges should match
+    range_fiware = result_fiware.Ranges['link_velocity']
+    range_inp = result_inp.Ranges['link_velocity']
+    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+    # g) the link_quality ranges should match
+    range_fiware = result_fiware.Ranges['link_quality']
+    range_inp = result_inp.Ranges['link_quality']
+    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+    # h) the valve_status ranges should match
+    range_fiware = result_fiware.Ranges['valve_status']
+    range_inp = result_inp.Ranges['valve_status']
+    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)
+    # i) the pump_state ranges should match
+    range_fiware = result_fiware.Ranges['pump_state']
+    range_inp = result_inp.Ranges['pump_state']
+    assert round(range_fiware['minval'], 4) == round(range_inp['minval'], 4)
+    assert round(range_fiware['maxval'], 4) == round(range_inp['maxval'], 4)

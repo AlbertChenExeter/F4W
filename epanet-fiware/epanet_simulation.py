@@ -243,6 +243,6 @@ def simulate_df(epanet_proj) -> OutputsDynamic:
     epanet_proj = finish_simulation(epanet_proj)
 
     print('Sim. time: ' + str(time.time() - profile_time))
-    print('\n\n\nproj_result.QualityLinks = {}\n\n\n'.format(proj_result.QualityLinks))
-    print('\n\n\nproj_result.QualityNodes = {}\n\n\n'.format(proj_result.QualityNodes))
+    # print('\n\n\nproj_result.QualityLinks = {}\n\n\n'.format(proj_result.QualityLinks))
+    # print('\n\n\nproj_result.QualityNodes = {}\n\n\n'.format(proj_result.QualityNodes))
     return proj_result
