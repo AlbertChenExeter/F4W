@@ -35,11 +35,7 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
     # model_inp.simulate_full()
     # print('\nresult = \n{}\n', model_inp.result)
 
-    # 3. Run simulation from project generated from data read from .inp file
-    # model_inp.simulate_full_from_inp_model()
-    # print('\nresult = \n{}\n', model_inp.result_from_inp_model)
-
-    # 4. Run step-by-step simulation (from .inp file directly - the only
+    # 3. Run step-by-step simulation (from .inp file directly - the only
     # option)
     model_inp.simulate_init()
     while model_inp.simulation_status in [
@@ -47,7 +43,7 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
         model_inp.simulate_step(clear_previous_data=True)
     print('\nresult = \n{}\n', model_inp.result)
 
-    # 5. Use get functions
+    # 4. Use get functions
     get_functions_demo(model_inp)
 
     if fiware:
@@ -56,7 +52,7 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
         client_secret = None
         auth_url = None
 
-        # 6.Create JSON-LD and store entities with FIWARE
+        # 5.Create JSON-LD and store entities with FIWARE
 
         # Get client ID and secret for FIWARE connection
         # client_id = click.prompt('Enter client id', type=str)
@@ -65,23 +61,23 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
         model_inp.post_network_model(gateway_server, client_id,
                                      client_secret, auth_url)
 
-        # 7. Generate new EPAnetModel using FIWARE
+        # 6. Generate new EPAnetModel using FIWARE
         model_fiware = EPAnetModel(
             network_name=network_name,
             output_path=output_path,
             inp_coordinate_system=inp_coordinate_system,
             gateway_server=gateway_server)
 
-        # # 8. Set the required simulation duration
+        # 7. Set the required simulation duration
         model_fiware.set_time_param(
             param=enu.TimeParams.Duration,
             value=24 * 60 * 60)
 
-        # 9. Run simulation using model from FIWARE
+        # 8. Run simulation using model from FIWARE
         model_fiware.simulate_full()
         # print('\nresult = \n{}\n', model_inp.result)
 
-        # 10. Use get functions
+        # 9. Use get functions
         get_functions_demo(model_fiware)
 
 

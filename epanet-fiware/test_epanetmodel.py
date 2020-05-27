@@ -4,7 +4,7 @@ from math import pi
 import epanet.toolkit as en
 
 from epanetmodel import EPAnetModel
-from enumerations import ModelSources, NodeTypes, LinkTypes
+from enumerations import ProjectSources, NodeTypes, LinkTypes
 import ngsi_ld_writer as nlw
 
 
@@ -37,16 +37,10 @@ def test_init_with_inp_with_non_zero_pattern_start():
     filename = './test_inputs/test_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
-    # An EPANET project should have been created from the inp_model (for
-    # testing purposes only)
-    assert model.proj_from_inp_model
-    # And an EPANET project should have been generated for use in simulations
+    # An an EPANET project should have been generated for use in simulations
     assert model.proj_for_simulation
-    # And the model source should have been set to 'Inp'
-    assert model.model_source == ModelSources.Inp
-    # And it should be possible to run a simulation from proj_from_inp_model
-    # with no error
-    model.simulate_full_from_inp_model()
+    # And the project source should have been set to 'Inp'
+    assert model.project_source == ProjectSources.Inp
     # And it should be possible to run a simulation from proj_for_simulation
     # with no error
     model.simulate_full()
@@ -1168,11 +1162,11 @@ def test_simulate_full_with_fiware():
     )
     # Then a full simulaion can be run
     model_fiware.simulate_full()
-    # And the simulation results should match results generated from the .inp
+    # And the simulation results should match results generated using the .inp
     # file directly
-    model_inp.simulate_full_from_inp_model()
+    model_inp.simulate_full()
     result_fiware = model_fiware.result
-    result_inp = model_inp.result_from_inp_model
+    result_inp = model_inp.result
     # a) the node quality ranges should match
     range_fiware = result_fiware.Ranges['node_quality']
     range_inp = result_inp.Ranges['node_quality']

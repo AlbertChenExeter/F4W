@@ -14,7 +14,7 @@ Properties = NamedTuple('Properties', [
 
 
 @unique
-class ModelSources(Enum):
+class ProjectSources(Enum):
     NoModel = 'NoModel'
     Inp = 'Inp'
     Fiware = 'Fiware'

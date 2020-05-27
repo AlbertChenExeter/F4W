@@ -39,42 +39,21 @@ class EPAnetModel:
         self.auth_url = auth_url
         self.rpt_file = '{}/{}.rpt'.format(output_path, self.name)
         self.out_file = '{}/{}.out'.format(output_path, self.name)
-        self.model_source = enu.ModelSources.NoModel
-        # Dictionaries containing network model data, generated from .inp file
-        # if provided, else using FIWARE:
-        self.model = None
-        # EPANET projects
-        self.proj_from_inp_model = None  # For testing
-        self.proj_for_simulation = None
-        # Simulation results
-        self.result_from_inp_model = None   # For testing only
-        self.result = None   # For visualisation and analysis
-        # Status of simulation
-        self.simulation_status_from_inp_model = SimStatus.none  # For testing
-        self.simulation_status = SimStatus.none
-        # Load model and generate EPANET project:
-        self._load_model()  # Load from .inp file if available, else FIWARE
+        self.project_source = enu.ProjectSources.NoModel
+        self.proj_for_simulation = None  # EPANET project
+        self.result = None   # Simulation results
+        self.simulation_status = SimStatus.none  # Status of simulation
         self._populate_project()  # From .inp file if available, else FIWARE
 
-    def _load_model(self):
-        if self.inp_file:
-            self.model = epr.get_model(self.inp_file, self.rpt_file)
-            self.model_source = enu.ModelSources.Inp
-        elif self.gateway_server:
-            self.model = nlr.get_model(
-                self.name, self.gateway_server, self.client_id,
-                self.client_secret, self.auth_url)
-            self.model_source = enu.ModelSources.Fiware
-        else:
-            raise RuntimeError(
-                """ERROR: No model available to load. """
-                """Please provide an .inp file or gateway server""")
-
     def _populate_project(self):
-        if self.model_source == enu.ModelSources.Inp:
-            proj_generated = epw.populate_project(self.model, self.rpt_file)
-        elif self.model_source == enu.ModelSources.Fiware:
-            proj_generated = nlr.project_from_fiware(
+        if self.inp_file:
+            self.proj_for_simulation = en.createproject()
+            en.open(
+                ph=self.proj_for_simulation, inpFile=self.inp_file,
+                rptFile=self.rpt_file, outFile='')
+            self.project_source = enu.ProjectSources.Inp
+        elif self.gateway_server:
+            self.proj_for_simulation = nlr.project_from_fiware(
                 network_name=self.name,
                 rpt_file=self.rpt_file,
                 gateway_server=self.gateway_server,
@@ -82,31 +61,44 @@ class EPAnetModel:
                 client_secret=self.client_secret,
                 auth_url=self.auth_url
             )
-        if self.model_source == enu.ModelSources.Inp:
-            self.proj_from_inp_model = proj_generated
-            self.proj_for_simulation = en.createproject()
-            en.open(
-                ph=self.proj_for_simulation, inpFile=self.inp_file,
-                rptFile=self.rpt_file, outFile='')
+            self.project_source = enu.ProjectSources.Fiware
         else:
-            self.proj_for_simulation = proj_generated
+            raise RuntimeError(
+                """ERROR: No model available to load. """
+                """Please provide an .inp file or gateway server""")
 
     def _update_project_status(self, status: SimStatus):
-        if self.model_source == enu.ModelSources.Fiware:
+        if self.project_source == enu.ProjectSources.Fiware:
             self.inp_proj_status = status
-        elif self.model_source == enu.ModelSources.Inp:
+        elif self.project_source == enu.ProjectSources.Inp:
             self.fiware_model_proj_status = status
         else:
             raise RuntimeError(
                 'ERROR: No model loaded. Load model using FIWARE or .inp file')
 
     def get_node_ids(self, node_type: enu.NodeTypes) -> List[str]:
-        components = self.model[node_type.name]
-        return [components[component]['Name'] for component in components]
+        node_ids = []
+        num_nodes = en.getcount(self.proj_for_simulation, en.NODECOUNT)
+        for node_index in range(num_nodes):
+            actual_type = en.getnodetype(
+                self.proj_for_simulation, node_index + 1)
+            if actual_type == node_type.value:
+                node_id = en.getnodeid(
+                    self.proj_for_simulation, node_index + 1)
+                node_ids.append(node_id)
+        return node_ids
 
     def get_link_ids(self, link_type: enu.LinkTypes) -> List[str]:
-        components = self.model[link_type.name]
-        return [components[component]['Name'] for component in components]
+        link_ids = []
+        num_links = en.getcount(self.proj_for_simulation, en.LINKCOUNT)
+        for link_index in range(num_links):
+            actual_type = en.getlinktype(
+                self.proj_for_simulation, link_index + 1)
+            if actual_type == link_type.value:
+                link_id = en.getlinkid(
+                    self.proj_for_simulation, link_index + 1)
+                link_ids.append(link_id)
+        return link_ids
 
     def set_link_property(
             self, link_id: str,
@@ -182,22 +174,14 @@ class EPAnetModel:
             method(self.proj_for_simulation, identifier, value)
 
     def _get_node_type(self, node_id: str) -> enu.NodeTypes:
-        for node_type in enu.NodeTypes:
-            node_names = [
-                self.model[node_type.name][key]['Name'] for key in self.model[
-                    node_type.name]]
-            if node_id in node_names:
-                return node_type
-        raise RuntimeError('ERROR: Node {} not found'.format(node_id))
+        node_index = en.getnodeindex(self.proj_for_simulation, node_id)
+        node_type = en.getnodetype(self.proj_for_simulation, node_index)
+        return enu.NodeTypes(node_type)
 
     def _get_link_type(self, link_id: str) -> enu.LinkTypes:
-        for link_type in enu.LinkTypes:
-            link_names = [
-                self.model[link_type.name][key]['Name'] for key in self.model[
-                    link_type.name]]
-            if link_id in link_names:
-                return link_type
-        raise RuntimeError('ERROR: Link {} not found'.format(link_id))
+        link_index = en.getlinkindex(self.proj_for_simulation, link_id)
+        link_type = en.getlinktype(self.proj_for_simulation, link_index)
+        return enu.LinkTypes(link_type)
 
     def _check_valid_option(self, option: enu.Options):
         if option not in enu.Options:
@@ -300,58 +284,40 @@ class EPAnetModel:
             raise RuntimeError('Error: No project loaded for simulation')
         self.result = simulate_df(self.proj_for_simulation)
 
-    def simulate_full_from_inp_model(self) -> OutputsDynamic:
-        # For testing only (simulate from inp directly otherwise)
-        if self.proj_from_inp_model is None:
-            raise RuntimeError('Error: No .inp file loaded for simulation')
-        self.result_from_inp_model = simulate_df(self.proj_from_inp_model)
-
     def _post_components(self, access_token: Union[str, None],
                          component_type: str, gateway_server: str):
         method_names = {
-            # 'Times': '_post_times',
-            # 'Options': '_post_options',
-            'Junction': 'json_ld_junction',
-            'Reservoir': 'json_ld_reservoir',
-            'Tank': 'json_ld_tank',
-            'CheckValvePipe': 'json_ld_pipe',
-            'Pipe': 'json_ld_pipe',
-            'Pump': 'json_ld_pump',
-            'PRValve': 'json_ld_valve',
-            'PSValve': 'json_ld_valve',
-            'PBValve': 'json_ld_valve',
-            'FCValve': 'json_ld_valve',
-            'TCValve': 'json_ld_valve',
-            'GPValve': 'json_ld_valve',
-            'Pattern': 'json_ld_pattern',
-            'Curve': 'json_ld_curve'
+            'Junctions': 'json_ld_junction',
+            'Reservoirs': 'json_ld_reservoir',
+            'Tanks': 'json_ld_tank',
+            'Pipes': 'json_ld_pipe',
+            'Pumps': 'json_ld_pump',
+            'Valves': 'json_ld_valve',
+            'Patterns': 'json_ld_pattern',
+            'Curves': 'json_ld_curve'
         }
         method_name = method_names.get(component_type)
         if method_name:
-            print('Posting {}s'.format(component_type))
+            print('Posting {}'.format(component_type))
             method = getattr(nlw, method_name)
-            options = self.model['Options']
-            coordinate_system = self.inp_coordinate_system
-            network_name = self.name
-            data_all_components = []
-            for index in self.model[component_type]:
-                data = self.model[component_type][index]
-                data_model_dict = method(data, options, coordinate_system)
-                if data_model_dict:
-                    data_all_components.append(data_model_dict)
+            data_all_components = method(
+                self.proj_for_simulation,
+                self.inp_coordinate_system
+            )
             if len(data_all_components) > 0:
                 fc.create_entities(access_token, data_all_components,
-                                   gateway_server, network_name)
+                                   gateway_server, self.name)
 
     def post_network_model(self,
                            gateway_server: str,
                            client_id: Optional[str] = None,
                            client_secret: Optional[str] = None,
                            auth_url: Optional[str] = None):
-        if self.model_source != enu.ModelSources.Inp:
+        if self.project_source != enu.ProjectSources.Inp:
             raise RuntimeError(
                 'ERROR: No .inp file available to post')
         access_token = fc.get_access_token(client_id, client_secret, auth_url)
         fc.delete_network(access_token, gateway_server, self.name)
-        for component in self.model:
+        for component in ['Junctions', 'Reservoirs', 'Tanks', 'Pipes', 'Pumps',
+                          'Valves', 'Patterns', 'Curves']:
             self._post_components(access_token, component, gateway_server)
