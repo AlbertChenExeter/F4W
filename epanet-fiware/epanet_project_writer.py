@@ -390,7 +390,7 @@ def add_pump_data(generated_proj, pump_data: dict,
             value=pump_data['ECost']
         )
     if pump_data['EPatternName']:
-        index_e_pattern = en.gepatternindex(
+        index_e_pattern = en.getpatternindex(
             ph=generated_proj, id=pump_data['EPatternName'])
         en.setlinkvalue(
             ph=generated_proj,

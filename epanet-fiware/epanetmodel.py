@@ -71,15 +71,25 @@ class EPAnetModel:
                 """Please provide an .inp file or gateway server""")
 
     def _populate_project(self):
-        proj_from_model = epw.populate_project(self.model, self.rpt_file)
         if self.model_source == enu.ModelSources.Inp:
-            self.proj_from_inp_model = proj_from_model
+            proj_generated = epw.populate_project(self.model, self.rpt_file)
+        elif self.model_source == enu.ModelSources.Fiware:
+            proj_generated = nlr.project_from_fiware(
+                network_name=self.name,
+                rpt_file=self.rpt_file,
+                gateway_server=self.gateway_server,
+                client_id=self.client_id,
+                client_secret=self.client_secret,
+                auth_url=self.auth_url
+            )
+        if self.model_source == enu.ModelSources.Inp:
+            self.proj_from_inp_model = proj_generated
             self.proj_for_simulation = en.createproject()
             en.open(
                 ph=self.proj_for_simulation, inpFile=self.inp_file,
                 rptFile=self.rpt_file, outFile='')
         else:
-            self.proj_for_simulation = proj_from_model
+            self.proj_for_simulation = proj_generated
 
     def _update_project_status(self, status: SimStatus):
         if self.model_source == enu.ModelSources.Fiware:
