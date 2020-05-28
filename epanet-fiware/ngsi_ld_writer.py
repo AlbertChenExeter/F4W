@@ -396,7 +396,8 @@ def json_ld_reservoir(
                 },
                 '@context': [
                     # 'https://schema.lab.fiware.org/ld/context',
-                    'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+                    'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.' +
+                    'jsonld'
                 ]
             }
             if common_data.SourceType is not None:
@@ -483,7 +484,8 @@ def json_ld_junction(
                 },
                 '@context': [
                     # 'https://schema.lab.fiware.org/ld/context',
-                    'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+                    'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.' +
+                    'jsonld'
                 ]
             }
             if pattern_name:
@@ -606,7 +608,8 @@ def json_ld_tank(
                 },
                 '@context': [
                     # 'https://schema.lab.fiware.org/ld/context',
-                    'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld'
+                    'http://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.' +
+                    'jsonld'
                 ]
             }
             if volume_curve_index != 0:
@@ -684,10 +687,12 @@ def json_ld_pipe(
                 roughness_units = STANDARD_UNITS['RoughnessCoeffOther']
             wall_order = en.getoption(proj, en.WALLORDER)
             if wall_order == 0:
-                wall_coeff_conversion = conversion_factors.ReactionCoeffWall0Order
+                wall_coeff_conversion = \
+                    conversion_factors.ReactionCoeffWall0Order
                 wall_coeff_units = STANDARD_UNITS['ReactionCoeffWall0Order']
             else:
-                wall_coeff_conversion = conversion_factors.ReactionCoeffWall1Order
+                wall_coeff_conversion = \
+                    conversion_factors.ReactionCoeffWall1Order
                 wall_coeff_units = STANDARD_UNITS['ReactionCoeffWall1Order']
             length = en.getlinkvalue(proj, index, en.LENGTH)
             diameter = en.getlinkvalue(proj, index, en.DIAMETER)
