@@ -128,7 +128,7 @@ def get_node_value(proj, node_id: int, prop: int):
     node_index = en.getnodeindex(ph=proj, id=node_id)
     try:
         return en.getnodevalue(ph=proj, index=node_index, property=prop)
-    except:
+    except Exception:
         return None
 
 
