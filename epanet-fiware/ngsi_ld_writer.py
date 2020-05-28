@@ -783,11 +783,11 @@ def json_ld_pump(
                 e_curve_name = en.getcurveid(proj, e_curve_index)
             else:
                 e_curve_name = None
-            # e_pattern_index = int(en.getlinkvalue(proj, index, en.PUMP_EPAT))
-            # if e_pattern_index > 0:
-            #     e_pattern_name = en.getpatternid(proj, e_pattern_index)
-            # else:
-            #     e_pattern_name = None
+            e_pattern_index = int(en.getlinkvalue(proj, index, en.PUMP_EPAT))
+            if e_pattern_index > 0:
+                e_pattern_name = en.getpatternid(proj, e_pattern_index)
+            else:
+                e_pattern_name = None
             init_setting = en.getlinkvalue(proj, index, en.INITSETTING)
             e_cost = en.getlinkvalue(proj, index, en.PUMP_ECOST)
             power_rating = en.getlinkvalue(proj, index, en.PUMP_POWER)
@@ -845,10 +845,10 @@ def json_ld_pump(
                     'type': 'Relationship',
                     'object': 'urn:ngsi-ld:Curve:{}'.format(e_curve_name)
                 }
-            if e_curve_name:
+            if e_pattern_name:
                 data_model_dict['energyPattern'] = {
                     'type': 'Relationship',
-                    'object': 'urn:ngsi-ld:Pattern:{}'.format(e_curve_name)
+                    'object': 'urn:ngsi-ld:Pattern:{}'.format(e_pattern_name)
                 }
             data_all_components.append(data_model_dict)
     return data_all_components
