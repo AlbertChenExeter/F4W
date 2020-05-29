@@ -16,7 +16,7 @@ Test network
  R1               	800         	                	;
 
 [TANKS]
-;ID              	Elevation   	InitLevel   	MinLevel    	MaxLevel    	Diameter    	MinVol      	VolCurve
+;ID              	Elevation   	InitLevel   	MinLevel    	MaxLevel    	Diameter    	MinVol      	VolCurve        CanOverflow
  T1               	850         	120         	100         	150         	50.5        	0           	*              No  	;
 
 [PIPES]
@@ -72,15 +72,15 @@ J0                  5
 
 [QUALITY]
 ;Node            	InitQual
- J0              	0.1
- J1              	0.2
- J2              	0.3
- J3              	0.4
- J4              	0.5
- J5              	0.6
- J7              	0.8
- R1              	0.9
- T1               	1.0
+ J0              	1
+ J1              	2
+ J2              	3
+ J3              	4
+ J4              	5
+ J5              	6
+ J7              	8
+ R1              	9
+ T1               	10
 
 [SOURCES]
 ;Node            	Type        	Quality     	Pattern
@@ -110,7 +110,7 @@ J2                  FLOWPACED       20
  Hydraulic Timestep 	1:00 
  Quality Timestep   	0:05 
  Pattern Timestep   	2:00 
- Pattern Start      	1:00 
+ Pattern Start      	2:00 
  Report Timestep    	1:00 
  Report Start       	0:00 
  Start ClockTime    	2 am

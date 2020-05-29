@@ -5,7 +5,7 @@ import epanet_project_reader as epr
 
 def test_get_component_count():
     # If a project is supplied from an .inp
-    inp_file = './test_inputs/test_zero_pattern_start.inp'
+    inp_file = './test_inputs/test_non_zero_pattern_start.inp'
     rpt_file = './outputs/test.rpt'
     out_file = ''
     proj = en.createproject()

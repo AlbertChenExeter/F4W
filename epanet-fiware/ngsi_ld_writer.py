@@ -3,6 +3,7 @@ import json
 from enum import Enum
 import numpy as np
 from pyproj import CRS, Transformer
+from datetime import timedelta
 import epanet.toolkit as en
 
 from enumerations import NodeTypes
@@ -248,6 +249,7 @@ def json_ld_pattern(
         values = [en.getpatternvalue(proj, index, step)
                   for step in range(1, length + 1)]
         pattern_step = en.gettimeparam(proj, en.PATTERNSTEP)
+        start_time_sec = en.gettimeparam(proj, en.PATTERNSTART)
         data_model_dict = {
             'id': 'urn:ngsi-ld:Pattern:{}'.format(name),
             'type': 'Pattern',
@@ -260,6 +262,10 @@ def json_ld_pattern(
                 'type': 'Property',
                 'value': pattern_step,
                 'unitCode': 'SEC'
+            },
+            'startTime': {
+                'type': 'Property',
+                'value': str(timedelta(seconds=start_time_sec))
             },
             '@context': [
                 'https://schema.lab.fiware.org/ld/context'

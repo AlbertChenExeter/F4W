@@ -1,6 +1,7 @@
 from typing import Union, Optional
 import math
 import numpy as np
+from datetime import datetime, timedelta
 import epanet.toolkit as en
 
 import fiware_connection as fc
@@ -187,6 +188,13 @@ def _generate_patterns(proj, ngsi_ld_data: dict):
         pattern_step = pattern['timeStep']['value']
         en.addpattern(ph=proj, id=name)
         index = en.getpatternindex(ph=proj, id=name)
+        start_time_str = pattern['startTime']['value']
+        start_time_datetime = datetime.strptime(start_time_str, '%H:%M')
+        start_time_sec = timedelta(
+            hours=start_time_datetime.hour,
+            minutes=start_time_datetime.minute,
+            seconds=start_time_datetime.second
+        ).total_seconds()
         en.setpattern(
             ph=proj,
             index=index,
@@ -194,6 +202,7 @@ def _generate_patterns(proj, ngsi_ld_data: dict):
             len=length
         )
         en.settimeparam(proj, en.PATTERNSTEP, pattern_step)
+        en.settimeparam(proj, en.PATTERNSTART, start_time_sec)
     return proj
 
 

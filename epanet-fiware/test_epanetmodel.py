@@ -31,10 +31,10 @@ def test_init_with_invalid_inp():
     assert str(e.value) == "Error 302: cannot open input file"
 
 
-def test_init_with_inp_with_non_zero_pattern_start():
+def test_init_with_inp_with_zero_pattern_start():
     # If a valid .inp file is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # An an EPANET project should have been generated for use in simulations
@@ -50,7 +50,7 @@ def test_get_node_ids_junctions():
     # If an .inp file with junctions ['J0', 'J1', 'J2', 'J3', 'J4', 'J5', 'J7']
     # is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The jucnction ids can be retrieved
@@ -62,7 +62,7 @@ def test_get_node_ids_reservoirs():
     # If an .inp file with reservoirs ['R1']
     # is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The reservoir ids can be retrieved
@@ -74,7 +74,7 @@ def test_get_node_ids_tanks():
     # If an .inp file with tanks ['T1']
     # is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The tank ids can be retrieved
@@ -86,7 +86,7 @@ def test_get_link_ids_pipes():
     # If an .inp file with pipes ['P1', 'P3']
     # is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The pipe ids can be retrieved
@@ -98,7 +98,7 @@ def test_get_link_ids_cvs():
     # If an .inp file with CV pipes ['P2']
     # is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The pipe ids can be retrieved
@@ -110,7 +110,7 @@ def test_get_link_ids_pumps():
     # If an .inp file with pumps ['pump1']
     # is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The pump ids can be retrieved
@@ -122,7 +122,7 @@ def test_get_link_ids_prvs():
     # If an .inp file with FCVs ['prv']
     # is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The valve ids can be retrieved
@@ -134,7 +134,7 @@ def test_get_link_ids_psvs():
     # If an .inp file with PSVs ['psv']
     # is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The valve ids can be retrieved
@@ -146,7 +146,7 @@ def test_get_link_ids_pbvs():
     # If an .inp file with PBVs ['pbv']
     # is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The valve ids can be retrieved
@@ -158,7 +158,7 @@ def test_get_link_ids_fcvs():
     # If an .inp file with FCVs ['fcv']
     # is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The valve ids can be retrieved
@@ -170,7 +170,7 @@ def test_get_link_ids_tcvs():
     # If an .inp file with FCVs ['tcv']
     # is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The valve ids can be retrieved
@@ -181,7 +181,7 @@ def test_get_link_ids_tcvs():
 def test_get_link_ids_gpvs():
     # If an .inp file with no GPVs is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The valve ids can be retrieved
@@ -192,7 +192,7 @@ def test_get_link_ids_gpvs():
 def test_get_node_property_junction():
     # If an .inp file with junction 'J0' is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The junction properties retrieved should match those specified in the
@@ -224,7 +224,7 @@ def test_get_node_property_junction():
 def test_get_node_property_tank():
     # If an .inp file with tank 'T1' is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The tank properties retrieved should match those specified in the
@@ -277,7 +277,7 @@ def test_get_node_property_tank():
 def test_get_node_property_reservoir():
     # If an .inp file with reservoir 'R1' is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The reservoir properties retrieved should match those specified in the
@@ -304,7 +304,7 @@ def test_get_node_property_reservoir():
 def test_get_link_property_pipe():
     # If an .inp file with pipe 'P1' is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The pipe properties retrieved should match those specified in the
@@ -340,7 +340,7 @@ def test_get_link_property_pipe():
 def test_get_link_property_pump():
     # If an .inp file with pump 'pump1' is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The pump properties retrieved should match those specified in the
@@ -378,7 +378,7 @@ def test_get_link_property_pump():
 def test_get_link_property_valve():
     # If an .inp file with valve 'prv' is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The pump properties retrieved should match those specified in the
@@ -408,7 +408,7 @@ def test_get_link_property_valve():
 def test_get_options():
     # If an .inp file is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # The options retrieved should match those specified in the
@@ -440,7 +440,7 @@ def test_get_options():
 def test_set_options():
     # If an .inp file is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # It should be possible to set the options
@@ -493,7 +493,7 @@ def test_set_options():
 def test_set_link_property_pipe():
     # If an .inp file with pipe 'P1' is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # It should not be possible to change the following properties
@@ -551,7 +551,7 @@ def test_set_link_property_pipe():
 def test_set_link_property_pump():
     # If an .inp file with pump 'pump1' is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # It should not be possible to change the following properties
@@ -628,7 +628,7 @@ def test_set_link_property_pump():
 def test_set_link_property_valve():
     # If an .inp file with valve 'prv' is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # It should not be possible to change the following properties
@@ -683,7 +683,7 @@ def test_set_link_property_valve():
 def test_set_node_property_junction():
     # If an .inp file with junction 'J0' is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # It should not be possible to change the following properties
@@ -744,7 +744,7 @@ def test_set_node_property_junction():
 def test_set_node_property_tank():
     # If an .inp file with tank 'T1' is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # It should not be possible to change the following properties
@@ -838,7 +838,7 @@ def test_set_node_property_tank():
 def test_set_node_property_reservoir():
     # If an .inp file with reservoir 'R1' is provided
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
     # It should not be possible to change the following properties
@@ -892,7 +892,7 @@ def test_post_network():
     # If an .inp file is provided with an appropriatelyy specified coordinate
     # referencing system
     network_name = 'name'
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     inp_coordinate_system = nlw.CoordinateSystem.osgb
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename,
@@ -1118,6 +1118,9 @@ def test_retrieve_network():
         'prv', enu.ValveProperties.VerticesX) is None
     assert model.get_link_property(
         'prv', enu.ValveProperties.VerticesY) is None
+    # And pattern start time and time step should match those in the .inp file
+    assert model.get_timeParam(enu.TimeParams.PatternStart) == 2 * 60 * 60
+    assert model.get_timeParam(enu.TimeParams.PatternStep) == 2 * 60 * 60
 
 
 def test_simulate_full_with_fiware():
@@ -1129,7 +1132,7 @@ def test_simulate_full_with_fiware():
             network_name=network_name,
             gateway_server=GATEWAY_SERVER)
     # And the time parameters are set to match those in the inp file
-    filename = './test_inputs/test_zero_pattern_start.inp'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
     model_inp = EPAnetModel(network_name=network_name, filename=filename)
     duration = model_inp.get_time_param(enu.TimeParams.Duration)
     model_fiware.set_time_param(enu.TimeParams.Duration, duration)
@@ -1137,10 +1140,6 @@ def test_simulate_full_with_fiware():
     model_fiware.set_time_param(enu.TimeParams.HydStep, hyd_step)
     qual_step = model_inp.get_time_param(enu.TimeParams.QualStep)
     model_fiware.set_time_param(enu.TimeParams.QualStep, qual_step)
-    pattern_step = model_inp.get_time_param(enu.TimeParams.PatternStep)
-    model_fiware.set_time_param(enu.TimeParams.PatternStep, pattern_step)
-    pattern_start = model_inp.get_time_param(enu.TimeParams.PatternStart)
-    model_fiware.set_time_param(enu.TimeParams.PatternStart, pattern_start)
     report_step = model_inp.get_time_param(enu.TimeParams.ReportStep)
     model_fiware.set_time_param(enu.TimeParams.ReportStep, report_step)
     report_start = model_inp.get_time_param(enu.TimeParams.ReportStart)
