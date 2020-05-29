@@ -867,6 +867,11 @@ def json_ld_valve(
     for link in range(num_links):
         index = link + 1
         link_type = en.getlinktype(ph=proj, index=index)
+        if link_type == en.GPV:
+            raise RuntimeError(
+                'Error: Input file contains a general purpose valve (GPV).'
+                ' GPVs cannot be handled as EPANET lacks the functionality '
+                'to assign a curve to a valve programatically. ')
         if link_type >= en.PRV:
             common_data = _get_link_common_data(proj, index)
             flow_units = en.getflowunits(proj)

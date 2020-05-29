@@ -31,6 +31,20 @@ def test_init_with_invalid_inp():
     assert str(e.value) == "Error 302: cannot open input file"
 
 
+def test_init_with_inp_with_gpv():
+    # If an .inp file containing a GPV is provided
+    network_name = 'name'
+    filename = './test_inputs/test_with_gpv.inp'
+    inp_coordinate_system = nlw.CoordinateSystem.osgb
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename,
+                        inp_coordinate_system=inp_coordinate_system)
+    # An error should be raised when posting to FIWARE
+    with pytest.raises(Exception) as e:
+        assert model.post_network_model(GATEWAY_SERVER)
+    assert 'contains a general purpose valve (GPV)' in str(e.value)
+
+
 def test_init_with_inp_with_zero_pattern_start():
     # If a valid .inp file is provided
     network_name = 'name'
