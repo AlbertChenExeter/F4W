@@ -1133,8 +1133,8 @@ def test_retrieve_network():
     assert model.get_link_property(
         'prv', enu.ValveProperties.VerticesY) is None
     # And pattern start time and time step should match those in the .inp file
-    assert model.get_timeParam(enu.TimeParams.PatternStart) == 2 * 60 * 60
-    assert model.get_timeParam(enu.TimeParams.PatternStep) == 2 * 60 * 60
+    assert model.get_time_param(enu.TimeParams.PatternStart) == 2 * 60 * 60
+    assert model.get_time_param(enu.TimeParams.PatternStep) == 2 * 60 * 60
 
 
 def test_simulate_full_with_fiware():

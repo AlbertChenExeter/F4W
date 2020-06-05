@@ -188,8 +188,12 @@ def _generate_patterns(proj, ngsi_ld_data: dict):
         pattern_step = pattern['timeStep']['value']
         en.addpattern(ph=proj, id=name)
         index = en.getpatternindex(ph=proj, id=name)
-        start_time_str = pattern['startTime']['value']
-        start_time_datetime = datetime.strptime(start_time_str, '%H:%M')
+        try:
+            start_time_str = pattern['startTime']['value']
+        except KeyError:
+            start_time_str = pattern[
+                'https://uri.fiware.org/ns/data-models#startTime']['value']
+        start_time_datetime = datetime.strptime(start_time_str, '%H:%M:%S')
         start_time_sec = timedelta(
             hours=start_time_datetime.hour,
             minutes=start_time_datetime.minute,
@@ -202,7 +206,7 @@ def _generate_patterns(proj, ngsi_ld_data: dict):
             len=length
         )
         en.settimeparam(proj, en.PATTERNSTEP, pattern_step)
-        en.settimeparam(proj, en.PATTERNSTART, start_time_sec)
+        en.settimeparam(proj, en.PATTERNSTART, int(start_time_sec))
     return proj
 
 
