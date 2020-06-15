@@ -480,9 +480,30 @@ def _generate_pipes(proj, ngsi_ld_data: dict):
                 property=en.INITSTATUS,
                 value=_link_status_from_entity(pipe)
             )
-        # # Add code to set vertices once included in data model
-        # vertices_x: []    # Not currently stored in data model
-        # vertices_y: []    # Not currently stored in data model
+        if _value_if_exists(pipe, 'vertices'):
+            vertices_data = _value_if_exists(pipe, 'vertices')
+            if vertices_data['type'] == 'Point':
+                vertices_x = [vertices_data['coordinates'][0]]
+                vertices_y = [vertices_data['coordinates'][1]]
+                count = 1
+            else:
+                vertices_x = [coordinates[0] for coordinates in
+                              vertices_data['coordinates']]
+                vertices_y = [coordinates[1] for coordinates in
+                              vertices_data['coordinates']]
+                count = len(vertices_data['coordinates'])
+            print('Setting vertices_x={}, vertices_y={}'.format(
+                vertices_x, vertices_y))
+            # # Add code to set vertices once EPANET source code revised to
+            # make en.setvertices work in the Python wrapper
+            # (see https://github.com/OpenWaterAnalytics/EPANET/issues/600)
+            # en.setvertices(
+            #     ph=proj,
+            #     index=index,
+            #     x=make_array(vertices_x),
+            #     y=make_array(vertices_y),
+            #     count=count
+            # )
     return proj
 
 

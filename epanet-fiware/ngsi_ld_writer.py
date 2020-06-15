@@ -29,8 +29,7 @@ LinkCommonData = NamedTuple('LinkCommonData', [
     ('KBulk', float),
     ('KWall', float),
     ('LinkType', int),
-    ('VerticesX', Union[int, List[float]]),
-    ('VerticesY', Union[int, List[float]]),
+    ('Vertices', Union[None, List[List[float]]])
 ])
 
 
@@ -651,7 +650,6 @@ def json_ld_tank(
 def _get_link_common_data(
         proj, index: int) -> LinkCommonData:
     link_node_indices = en.getlinknodes(proj, index)
-    [vertices_x, vertices_y] = _get_link_vertices(proj, index)
     return LinkCommonData(
         Name=en.getlinkid(proj, index),
         StartNodeIndex=link_node_indices[0],
@@ -664,8 +662,7 @@ def _get_link_common_data(
         KBulk=en.getlinkvalue(proj, index, en.KBULK),
         KWall=en.getlinkvalue(proj, index, en.KWALL),
         LinkType=en.getlinktype(proj, index),
-        VerticesX=vertices_x,
-        VerticesY=vertices_y
+        Vertices=_get_link_vertices(proj, index)
     )
 
 
@@ -680,6 +677,11 @@ def json_ld_pipe(
             common_data = _get_link_common_data(proj, index)
             flow_units = en.getflowunits(proj)
             conversion_factors = _get_unit_conversion_factors(flow_units)
+            
+            
+            
+            
+            
             if common_data.LinkType == 0:
                 init_status = 2
             else:
@@ -759,6 +761,25 @@ def json_ld_pipe(
                     'https://schema.lab.fiware.org/ld/context'
                 ]
             }
+            if common_data.Vertices:
+                if len(common_data.Vertices) == 1:
+                    vertices = _coordinates_to_wgs84(common_data.Vertices[0],
+                                                     coordinate_system)
+                    vertices_type = 'Point'
+                else:
+                    vertices = [
+                        _coordinates_to_wgs84(coordinates, coordinate_system)
+                        for coordinates in common_data.Vertices]
+                    vertices_type = 'LineString'
+                print('Link = {}, vertices = {}, wgs84 vertices = {}'.format(
+                    common_data.Name, common_data.Vertices, vertices))
+                data_model_dict['vertices'] = {
+                    'type': 'GeoProperty',
+                    'value': {
+                        'type': vertices_type,
+                        'coordinates': vertices
+                    }
+                }
             data_all_components.append(data_model_dict)
     return data_all_components
 
@@ -856,6 +877,23 @@ def json_ld_pump(
                     'type': 'Relationship',
                     'object': 'urn:ngsi-ld:Pattern:{}'.format(e_pattern_name)
                 }
+            if common_data.Vertices:
+                if len(common_data.Vertices) == 1:
+                    vertices = _coordinates_to_wgs84(common_data.Vertices[0],
+                                                     coordinate_system)
+                    vertices_type = 'Point'
+                else:
+                    vertices = [
+                        _coordinates_to_wgs84(coordinates, coordinate_system)
+                        for coordinates in common_data.Vertices]
+                    vertices_type = 'LineString'
+                data_model_dict['vertices'] = {
+                    'type': 'GeoProperty',
+                    'value': {
+                        'type': vertices_type,
+                        'coordinates': vertices
+                    }
+                }
             data_all_components.append(data_model_dict)
     return data_all_components
 
@@ -936,6 +974,25 @@ def json_ld_valve(
                     'type': 'Relationship',
                     'object': 'urn:ngsi-ld:Curve:{}'.format(setting_value)
                 }
+            if common_data.Vertices:
+                if len(common_data.Vertices) == 1:
+                    vertices = _coordinates_to_wgs84(common_data.Vertices[0],
+                                                     coordinate_system)
+                    vertices_type = 'Point'
+                else:
+                    vertices = [
+                        _coordinates_to_wgs84(coordinates, coordinate_system)
+                        for coordinates in common_data.Vertices]
+                    vertices_type = 'LineString'
+                print('Link = {}, vertices = {}, wgs84 vertices = {}'.format(
+                    common_data.Name, common_data.Vertices, vertices))
+                data_model_dict['vertices'] = {
+                    'type': 'GeoProperty',
+                    'value': {
+                        'type': vertices_type,
+                        'coordinates': vertices
+                    }
+                }
             data_all_components.append(data_model_dict)
     return data_all_components
 
@@ -943,9 +1000,13 @@ def json_ld_valve(
 def _get_link_vertices(proj, link_index: int):
     num_vertices = en.getvertexcount(proj, link_index)
     if num_vertices == 0:
-        return [None, None]
-    x_coords = [en.getvertex(proj, link_index, vertex)[0]
+        return None
+    vertices = [en.getvertex(proj, link_index, vertex)
                 for vertex in range(1, num_vertices + 1)]
-    y_coords = [en.getvertex(proj, link_index, vertex)[1]
-                for vertex in range(1, num_vertices + 1)]
-    return [x_coords, y_coords]
+    return vertices
+
+    # x_coords = [en.getvertex(proj, link_index, vertex)[0]
+    #             for vertex in range(1, num_vertices + 1)]
+    # y_coords = [en.getvertex(proj, link_index, vertex)[1]
+    #             for vertex in range(1, num_vertices + 1)]
+    # return [x_coords, y_coords]

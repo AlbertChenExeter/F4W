@@ -1,5 +1,6 @@
 import os
 import click
+import epanet.toolkit as en
 
 from epanetmodel import EPAnetModel, SimStatus
 from ngsi_ld_writer import CoordinateSystem
@@ -41,10 +42,10 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
     while model_inp.simulation_status in [
             SimStatus.initialised, SimStatus.started]:
         model_inp.simulate_step(clear_previous_data=True)
-    print('\nresult = \n{}\n', model_inp.result)
+    # print('\nresult = \n{}\n', model_inp.result)
 
     # 4. Use get functions
-    get_functions_demo(model_inp)
+    # get_functions_demo(model_inp)
 
     if fiware:
         gateway_server = 'http://52.209.14.104:1026'
@@ -80,6 +81,18 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
         # 9. Use get functions
         get_functions_demo(model_fiware)
 
+    # # Analyse EPANET project rules and controls
+    # proj = model_inp.proj_for_simulation
+    # num_rules = en.getcount(proj, en.RULECOUNT)
+    # for i in range(num_rules):
+    #     rule_index = i + 1
+    #     print('rule_index =', rule_index)
+    # num_controls = en.getcount(proj, en.CONTROLCOUNT)
+    # for i in range(num_controls):
+    #     control_index = i + 1
+    #     print('control_index =', control_index)
+    #     print('retrieved control =', en.getcontrol(proj, control_index))
+
 
 def get_functions_demo(model: EPAnetModel):
     # 1. Get IDs
@@ -89,7 +102,7 @@ def get_functions_demo(model: EPAnetModel):
     print('reservoir_ids = {}'.format(reservoir_ids))
     tank_ids = model.get_node_ids(enu.NodeTypes.Tank)
     print('tank_ids = {}'.format(tank_ids))
-    pipe_ids = model.get_node_ids(enu.LinkTypes.Pipe)
+    pipe_ids = model.get_link_ids(enu.LinkTypes.Pipe)
     print('pipe_ids = {}'.format(pipe_ids))
     cv_pipe_ids = model.get_node_ids(enu.LinkTypes.CheckValvePipe)
     print('cv_pipe_ids = {}'.format(cv_pipe_ids))

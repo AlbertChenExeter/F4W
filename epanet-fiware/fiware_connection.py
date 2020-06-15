@@ -1,4 +1,5 @@
 import requests
+import json
 from requests.exceptions import HTTPError
 from typing import Union
 
@@ -53,6 +54,8 @@ def create_entities(access_token: Union[str, None],
 def create_entity(session: requests.sessions.Session,
                   entity_data: dict,
                   gateway_server: str):
+    # print('\nCreating entity {}'.format(entity_data['id']))
+    # print('using {}\n'.format(json.dumps(entity_data)))
     url = '{}/ngsi-ld/v1/entities'.format(gateway_server)
     try:
         response = session.post(url, json=entity_data)
@@ -61,7 +64,7 @@ def create_entity(session: requests.sessions.Session,
         raise RuntimeError('HTTP error occurred: {}'.format(http_err))
     except Exception as err:
         raise RuntimeError('Other error occurred: {}'.format(err))
-    print('Entity {} created'.format(entity_data['id']))
+    # print('Entity {} created'.format(entity_data['id']))
     # print('using ', json.dumps(entity_data))
     return
 
