@@ -677,11 +677,6 @@ def json_ld_pipe(
             common_data = _get_link_common_data(proj, index)
             flow_units = en.getflowunits(proj)
             conversion_factors = _get_unit_conversion_factors(flow_units)
-            
-            
-            
-            
-            
             if common_data.LinkType == 0:
                 init_status = 2
             else:

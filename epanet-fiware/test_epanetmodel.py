@@ -8,7 +8,7 @@ from enumerations import ProjectSources, NodeTypes, LinkTypes
 import ngsi_ld_writer as nlw
 
 
-GATEWAY_SERVER = 'http://52.209.14.104:1026'
+GATEWAY_SERVER = 'http://34.253.27.17:1026'
 
 
 def test_init_without_inp():

@@ -1,6 +1,6 @@
 import os
 import click
-import epanet.toolkit as en
+# import epanet.toolkit as en
 
 from epanetmodel import EPAnetModel, SimStatus
 from ngsi_ld_writer import CoordinateSystem
@@ -48,7 +48,7 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
     # get_functions_demo(model_inp)
 
     if fiware:
-        gateway_server = 'http://52.209.14.104:1026'
+        gateway_server = 'http://34.253.27.17:1026'
         client_id = None
         client_secret = None
         auth_url = None

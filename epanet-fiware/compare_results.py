@@ -5,7 +5,7 @@ import enumerations as enu
 from ngsi_ld_writer import CoordinateSystem
 
 
-GATEWAY_SERVER = 'http://52.209.14.104:1026'
+GATEWAY_SERVER = 'http://34.253.27.17:1026'
 
 
 def main(link_id: str, node_id: str, plot_all: bool = False):
