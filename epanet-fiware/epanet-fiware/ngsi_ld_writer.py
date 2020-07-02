@@ -138,8 +138,8 @@ STANDARD_UNITS = {
 }
 
 
-def coordinates_to_wgs84(coords: List[float],
-                         coordinate_system: CoordinateSystem) -> List[float]:
+def _coordinates_to_wgs84(coords: List[float],
+                          coordinate_system: CoordinateSystem) -> List[float]:
     inp_system = coordinate_system.value
     target_sytem = CRS.from_epsg(4326)
     transformer = Transformer.from_crs(inp_system, target_sytem)
@@ -375,7 +375,7 @@ def json_ld_reservoir(
             common_data = _get_node_common_data(proj, index)
             flow_units = en.getflowunits(proj)
             conversion_factors = _get_unit_conversion_factors(flow_units)
-            coordinates = coordinates_to_wgs84(
+            coordinates = _coordinates_to_wgs84(
                 common_data.Position, coordinate_system)
             data_model_dict = {
                 'id': 'urn:ngsi-ld:Reservoir:{}'.format(common_data.Name),
@@ -447,7 +447,7 @@ def json_ld_junction(
                 pattern_name = None
             flow_units = en.getflowunits(proj)
             conversion_factors = _get_unit_conversion_factors(flow_units)
-            coordinates = coordinates_to_wgs84(
+            coordinates = _coordinates_to_wgs84(
                 common_data.Position, coordinate_system)
             base_demand = en.getnodevalue(proj, index, en.BASEDEMAND)
             emitter = en.getnodevalue(proj, index, en.EMITTER)
@@ -535,7 +535,7 @@ def json_ld_tank(
             common_data = _get_node_common_data(proj, index)
             flow_units = en.getflowunits(proj)
             conversion_factors = _get_unit_conversion_factors(flow_units)
-            coordinates = coordinates_to_wgs84(
+            coordinates = _coordinates_to_wgs84(
                 common_data.Position, coordinate_system)
             init_level = en.getnodevalue(proj, index, en.TANKLEVEL)
             min_level = en.getnodevalue(proj, index, en.MINLEVEL)
@@ -758,12 +758,12 @@ def json_ld_pipe(
             }
             if common_data.Vertices:
                 if len(common_data.Vertices) == 1:
-                    vertices = coordinates_to_wgs84(common_data.Vertices[0],
-                                                    coordinate_system)
+                    vertices = _coordinates_to_wgs84(common_data.Vertices[0],
+                                                     coordinate_system)
                     vertices_type = 'Point'
                 else:
                     vertices = [
-                        coordinates_to_wgs84(coordinates, coordinate_system)
+                        _coordinates_to_wgs84(coordinates, coordinate_system)
                         for coordinates in common_data.Vertices]
                     vertices_type = 'LineString'
                 print('Link = {}, vertices = {}, wgs84 vertices = {}'.format(
@@ -874,12 +874,12 @@ def json_ld_pump(
                 }
             if common_data.Vertices:
                 if len(common_data.Vertices) == 1:
-                    vertices = coordinates_to_wgs84(common_data.Vertices[0],
-                                                    coordinate_system)
+                    vertices = _coordinates_to_wgs84(common_data.Vertices[0],
+                                                     coordinate_system)
                     vertices_type = 'Point'
                 else:
                     vertices = [
-                        coordinates_to_wgs84(coordinates, coordinate_system)
+                        _coordinates_to_wgs84(coordinates, coordinate_system)
                         for coordinates in common_data.Vertices]
                     vertices_type = 'LineString'
                 data_model_dict['vertices'] = {
@@ -971,12 +971,12 @@ def json_ld_valve(
                 }
             if common_data.Vertices:
                 if len(common_data.Vertices) == 1:
-                    vertices = coordinates_to_wgs84(common_data.Vertices[0],
-                                                    coordinate_system)
+                    vertices = _coordinates_to_wgs84(common_data.Vertices[0],
+                                                     coordinate_system)
                     vertices_type = 'Point'
                 else:
                     vertices = [
-                        coordinates_to_wgs84(coordinates, coordinate_system)
+                        _coordinates_to_wgs84(coordinates, coordinate_system)
                         for coordinates in common_data.Vertices]
                     vertices_type = 'LineString'
                 print('Link = {}, vertices = {}, wgs84 vertices = {}'.format(
