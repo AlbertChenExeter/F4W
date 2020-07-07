@@ -492,8 +492,8 @@ def _generate_pipes(proj, ngsi_ld_data: dict):
                 vertices_y = [coordinates[1] for coordinates in
                               vertices_data['coordinates']]
                 count = len(vertices_data['coordinates'])
-            print('Setting vertices_x={}, vertices_y={}'.format(
-                vertices_x, vertices_y))
+            print('Setting vertices_x={}, vertices_y={}, count={}'.format(
+                vertices_x, vertices_y, count))
             # # Add code to set vertices once EPANET source code revised to
             # make en.setvertices work in the Python wrapper
             # (see https://github.com/OpenWaterAnalytics/EPANET/issues/600)
