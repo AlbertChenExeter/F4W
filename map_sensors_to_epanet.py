@@ -23,6 +23,7 @@ def main(epanet_inp_file: str, output_path: str, device_location_file: str,
     """
     print('Mapping sensors to epanet model')
 
+    # Specify coordinate system used in .inp file and device data
     inp_coordinate_system = CoordinateSystem.osgb
     device_coordinate_system = CoordinateSystem.wgs84
 
@@ -34,18 +35,18 @@ def main(epanet_inp_file: str, output_path: str, device_location_file: str,
                         inp_coordinate_system=inp_coordinate_system)
 
     # Get junction id, coordinates and base demand
-    junction_ids = model.get_node_ids(enu.NodeTypes.Junction)
-    junction_data = [
-        [junction_id,
+    node_ids = model.get_node_ids(enu.NodeTypes.Junction)
+    node_data = [
+        [node_id,
          model.get_node_property(
-            junction_id, enu.JunctionProperties.Position)[0],
+            node_id, enu.JunctionProperties.Position)[0],
          model.get_node_property(
-            junction_id, enu.JunctionProperties.Position)[1],
+            node_id, enu.JunctionProperties.Position)[1],
          model.get_node_property(
-            junction_id, enu.JunctionProperties.BaseDemand)
-         ] for junction_id in junction_ids]
+            node_id, enu.JunctionProperties.BaseDemand)
+         ] for node_id in node_ids]
     junction_df = pd.DataFrame(
-        junction_data, columns=['ID', 'X', 'Y', 'BaseDemand']
+        node_data, columns=['ID', 'X', 'Y', 'BaseDemand']
     )
     print('Number of junctions = {}'.format(junction_df.shape[0]))
 
@@ -54,7 +55,6 @@ def main(epanet_inp_file: str, output_path: str, device_location_file: str,
         junction_df = junction_df[junction_df['BaseDemand'] > 0]
         print('Number of junctions with demand = {}'.format(
             junction_df.shape[0]))
-    print('\nJunction data = \n{}'.format(junction_df))
 
     # Get device location data and convert to same coordinate system as in
     # .inp file
@@ -78,7 +78,17 @@ def main(epanet_inp_file: str, output_path: str, device_location_file: str,
     )
     pd.set_option('display.max_rows', None)
     pd.set_option('display.max_columns', None)
-    print('\ndevices_df = \n{}'.format(devices_df))
+    pd.set_option('display.width', 1000)
+    print('\nDevice  = \n{}'.format(devices_df))
+
+
+
+
+
+
+
+
+
 
 
 def closest_junction(x_device: float, y_device: float,
@@ -112,21 +122,6 @@ def convert_coordinates(x_in: float, y_in: float,
     x_target, y_target = transformer.transform(
         x_in, y_in)
     return [x_target, y_target]
-
-    # # Get node ids
-    # reservoir_ids = model.get_node_ids(enu.NodeTypes.Reservoir)
-    # tank_ids = model.get_node_ids(enu.NodeTypes.Tank)
-
-    # # Get link ids
-    # pipe_ids = model.get_link_ids(enu.LinkTypes.Pipe)
-    # cv_pipe_ids = model.get_node_ids(enu.LinkTypes.CheckValvePipe)
-    # pump_ids = model.get_node_ids(enu.LinkTypes.Pump)
-    # prv_ids = model.get_node_ids(enu.LinkTypes.PRValve)
-    # psv_ids = model.get_node_ids(enu.LinkTypes.PSValve)
-    # pbv_ids = model.get_node_ids(enu.LinkTypes.PBValve)
-    # fcv_ids = model.get_node_ids(enu.LinkTypes.FCValve)
-    # tcv_ids = model.get_node_ids(enu.LinkTypes.TCValve)
-    # gpv_ids = model.get_node_ids(enu.LinkTypes.GPValve)
 
 
 if __name__ == "__main__":
