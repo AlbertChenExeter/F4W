@@ -60,6 +60,28 @@ def test_init_with_inp_with_zero_pattern_start():
     model.simulate_full()
 
 
+def test_get_node_ids_with_link_type():
+    # If an .inp file is provided
+    network_name = 'name'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # It should not be possible to retrieve junction ids using a link type
+    with pytest.raises(RuntimeError):
+        assert model.get_node_ids(LinkTypes.Pipe)
+
+
+def test_get_link_ids_with_node_type():
+    # If an .inp file is provided
+    network_name = 'name'
+    filename = './test_inputs/test_non_zero_pattern_start.inp'
+    # Then after a model has been generated
+    model = EPAnetModel(network_name=network_name, filename=filename)
+    # It should not be possible to retrieve link ids using a node type
+    with pytest.raises(RuntimeError):
+        assert model.get_link_ids(NodeTypes.Junction)
+
+
 def test_get_node_ids_junctions():
     # If an .inp file with junctions ['J0', 'J1', 'J2', 'J3', 'J4', 'J5', 'J7']
     # is provided
@@ -67,7 +89,7 @@ def test_get_node_ids_junctions():
     filename = './test_inputs/test_non_zero_pattern_start.inp'
     # Then after a model has been generated
     model = EPAnetModel(network_name=network_name, filename=filename)
-    # The jucnction ids can be retrieved
+    # The junction ids can be retrieved
     junction_ids = model.get_node_ids(NodeTypes.Junction)
     assert junction_ids == ['J0', 'J1', 'J2', 'J3', 'J4', 'J5', 'J7']
 

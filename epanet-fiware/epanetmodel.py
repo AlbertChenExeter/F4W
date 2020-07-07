@@ -77,6 +77,10 @@ class EPAnetModel:
                 'ERROR: No model loaded. Load model using FIWARE or .inp file')
 
     def get_node_ids(self, node_type: enu.NodeTypes) -> List[str]:
+        if node_type.name not in enu.NodeTypes.__members__:
+            raise RuntimeError(
+                'ERROR: {} is not a node type'.format(node_type.name)
+                )
         node_ids = []
         num_nodes = en.getcount(self.proj_for_simulation, en.NODECOUNT)
         for node_index in range(num_nodes):
@@ -89,6 +93,10 @@ class EPAnetModel:
         return node_ids
 
     def get_link_ids(self, link_type: enu.LinkTypes) -> List[str]:
+        if link_type.name not in enu.LinkTypes.__members__:
+            raise RuntimeError(
+                'ERROR: {} is not a link type'.format(link_type.name)
+                )
         link_ids = []
         num_links = en.getcount(self.proj_for_simulation, en.LINKCOUNT)
         for link_index in range(num_links):
