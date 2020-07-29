@@ -90,6 +90,11 @@ def main(filename_inp: str, filename_devices: str,
         lambda x: x['ModelledDaily_L'] - x['DevicesTotalDailyDemand_L'],
         axis=1, result_type='expand'
     )
+    daily_demand_comparison['DeviceVsModelled_%'
+                            ] = daily_demand_comparison.apply(
+        lambda x: 100 * x['DevicesTotalDailyDemand_L'] / x['ModelledDaily_L'],
+        axis=1, result_type='expand'
+    )
     print('\ndaily_demand_comparison = \n{}\n\n'.format(
         daily_demand_comparison))
 
