@@ -43,6 +43,7 @@ tcv                 J0                  J5                  15              TCV 
 [DEMANDS]
 ;Junction        	Demand      	Pattern         	Category
 J0                  5               pattern1
+J0                  10              pattern_def
 
 [PATTERNS]
 ;ID              	Multipliers
@@ -85,6 +86,7 @@ J0                  5
 [SOURCES]
 ;Node            	Type        	Quality     	Pattern
 R1                  CONCEN          5               pattern1
+R1                  MASS            10              pattern_def
 J0                  MASS            10
 J1                  SETPOINT        15
 J2                  FLOWPACED       20
