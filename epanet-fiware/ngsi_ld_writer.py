@@ -439,17 +439,42 @@ def json_ld_junction(
         node_type = en.getnodetype(ph=proj, index=index)
         if node_type == en.JUNCTION:
             common_data = _get_node_common_data(proj, index)
-            pattern_index = int(en.getnodevalue(
-                proj, index, en.PATTERN))
-            if pattern_index > 0:
-                pattern_name = en.getpatternid(proj, pattern_index)
-            else:
-                pattern_name = None
             flow_units = en.getflowunits(proj)
-            conversion_factors = _get_unit_conversion_factors(flow_units)
+            conversion_factors = _get_unit_conversion_factors(flow_units) 
+            num_demands = en.getnumdemands(proj, index)
+            demand_data_list = []
+            for demand in range(num_demands):
+                demand_index = demand + 1
+                base_demand = en.getbasedemand(proj, index, demand_index)
+                pattern_index = en.getdemandpattern(proj, index, demand_index)
+                if pattern_index > 0:
+                    pattern_name = en.getpatternid(proj, pattern_index)
+                else:
+                    pattern_name = None
+                demand_name = en.getdemandname(proj, index, demand_index)
+                demand_data = {
+                    'datasetId':
+                    # 'urn:ngsi-ld:Dataset:DemandCategory:demand{}_{}'.format(
+                    #         index, demand_index),
+                    'urn:ngsi-ld:Dataset:demand{}_{}'.format(
+                            index, demand_index),
+                    'type': 'Property',
+                    'value': demand_name,
+                    'baseDemand': {
+                        'type': 'Property',
+                        'value': base_demand * conversion_factors.Demand,
+                        'unitCode': STANDARD_UNITS['Demand']
+                    }
+                }
+                if pattern_name:
+                    demand_data['demandPattern'] = {
+                        'type': 'Relationship',
+                        'object': 'urn:ngsi-ld:Pattern:{}'.format(
+                            pattern_name)
+                    }
+                demand_data_list.append(demand_data)
             coordinates = _coordinates_to_wgs84(
                 common_data.Position, coordinate_system)
-            base_demand = en.getnodevalue(proj, index, en.BASEDEMAND)
             emitter = en.getnodevalue(proj, index, en.EMITTER)
             data_model_dict = {
                 'id': 'urn:ngsi-ld:Junction:{}'.format(common_data.Name),
@@ -467,15 +492,7 @@ def json_ld_junction(
                     conversion_factors.Elevation,
                     'unitCode': STANDARD_UNITS['Elevation']
                 },
-                'demandCategory': {
-                    'type': 'Property',
-                    'value': 'xxx',
-                    'baseDemand': {
-                        'type': 'Property',
-                        'value': base_demand * conversion_factors.Demand,
-                        'unitCode': STANDARD_UNITS['Demand']
-                    }
-                },
+                'demandCategory': demand_data_list,
                 'initialQuality': {
                     'type': 'Property',
                     'value': common_data.InitQuality *
@@ -493,12 +510,6 @@ def json_ld_junction(
                     'jsonld'
                 ]
             }
-            if pattern_name:
-                data_model_dict['demandCategory']['demandPattern'] = {
-                    'type': 'Relationship',
-                    'object': 'urn:ngsi-ld:Pattern:{}'.format(
-                        pattern_name)
-                }
             if common_data.SourceType is not None:
                 data_model_dict['sourceCategory'] = {
                     'type': 'Property',
@@ -520,6 +531,9 @@ def json_ld_junction(
                         'object': 'urn:ngsi-ld:Pattern:{}'.format(
                             common_data.SourcePatternName)
                     }
+
+            print('\nnode {} data_model_dict = \n{}\n\n'.format(
+                common_data.Name, data_model_dict))
             data_all_components.append(data_model_dict)
     return data_all_components
 

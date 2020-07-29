@@ -71,10 +71,14 @@ def _mix_model_from_entity(tank_ngsi_ld: list) -> int:
 
 
 def _object_name_if_exists(
-        entity: dict, name: str, category: Union[None, str] = None
+        entity: dict, name: str, category: Union[None, str] = None,
+        sub_category_index: Union[None, str] = None
         ) -> Union[None, 'str']:
     if category and category in entity:
-        data = entity[category]
+        if sub_category_index:
+            data = entity[category][sub_category_index]
+        else:
+            data = entity[category]
     else:
         data = entity
     if name in data:
@@ -264,7 +268,7 @@ def _set_source(proj, source_pattern_name: Union[str, None], node_index: int,
     return proj
 
 
-def _generate_junctions(proj, ngsi_ld_data: dict):
+def _generate_junctions(proj, ngsi_ld_data: dict):    
     for junction in ngsi_ld_data:
         name = _name_from_id(junction['id'])
         en.addnode(ph=proj, id=name, nodeType=en.JUNCTION)
@@ -282,18 +286,44 @@ def _generate_junctions(proj, ngsi_ld_data: dict):
             x=position[0],
             y=position[1]
         )
-        demand_pattern_name = _object_name_if_exists(
-            junction, 'demandPattern', 'demandCategory')
-        if demand_pattern_name:
-            pattern_id = demand_pattern_name
-        else:
-            pattern_id = ''
-        en.setjuncdata(
+
+        # Set demands (names, base demands and demand patterns)
+        print('\n\nretrieved junction data = \n{}'.format(junction))
+        num_demands = len(junction['demandCategory'])
+        for demand_index in range(num_demands):
+            demand_pattern_name = _object_name_if_exists(
+                junction, 'demandPattern', 'demandCategory', demand_index)
+            if demand_pattern_name:
+                pattern_id = demand_pattern_name
+            else:
+                pattern_id = ''
+            en.adddemand(
+                ph=proj,
+                nodeIndex=index,
+                baseDemand=junction['demandCategory'][
+                    demand_index]['baseDemand']['value'],
+                demandPattern=pattern_id,
+                demandName=junction['demandCategory'][
+                    demand_index]['value']
+            )
+        # demand_pattern_name = _object_name_if_exists(
+        #     junction, 'demandPattern', 'demandCategory')
+        # if demand_pattern_name:
+        #     pattern_id = demand_pattern_name
+        # else:
+        #     pattern_id = ''
+        # en.setjuncdata(
+        #     ph=proj,
+        #     index=index,
+        #     elev=junction['elevation']['value'],
+        #     dmnd=junction['demandCategory']['baseDemand']['value'],
+        #     dmndpat=pattern_id
+        # )
+        en.setnodevalue(
             ph=proj,
             index=index,
-            elev=junction['elevation']['value'],
-            dmnd=junction['demandCategory']['baseDemand']['value'],
-            dmndpat=pattern_id
+            property=en.ELEVATION,
+            value=junction['elevation']['value']
         )
         en.setnodevalue(
             ph=proj,

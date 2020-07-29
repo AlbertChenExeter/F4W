@@ -14,36 +14,6 @@ Count = NamedTuple('Count', [
 ])
 
 
-LinkCommonData = NamedTuple('LinkCommonData', [
-    ('Name', str),
-    ('StartNodeIndex', int),
-    ('EndNodeIndex', int),
-    ('StartNodeID', str),
-    ('EndNodeID', str),
-    ('StartNodeType', str),
-    ('EndNodeType', str),
-    ('InitStatus', int),
-    ('KBulk', float),
-    ('KWall', float),
-    ('LinkType', int),
-    ('VerticesX', Union[int, List[float]]),
-    ('VerticesY', Union[int, List[float]]),
-])
-
-
-NodeCommonData = NamedTuple('NodeCommonData', [
-    ('Name', str),
-    ('Position', List[float]),
-    ('Elevation', float),
-    ('InitQuality', float),
-    ('SourceQuality', float),
-    ('SourcePattern', int),
-    ('SourcePatternName', str),
-    ('SourceType', int),
-    ('NodeType', int)
-])
-
-
 def get_node_position(proj, node_id: int, prop: None):
     node_index = en.getnodeindex(ph=proj, id=node_id)
     try:

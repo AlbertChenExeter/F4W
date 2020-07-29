@@ -42,7 +42,7 @@ tcv                 J0                  J5                  15              TCV 
 
 [DEMANDS]
 ;Junction        	Demand      	Pattern         	Category
-J0                  5               pattern1
+J0                  5               pattern1            J0-pattern1
 J0                  10              pattern_def
 
 [PATTERNS]
