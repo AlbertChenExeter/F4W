@@ -86,10 +86,13 @@ def delete_entity(session: requests.sessions.Session, entity_id: str,
 def delete_network(access_token: Union[str, None], gateway_server: str,
                    network_name: str):
     print('Deleting previously stored network entities')
-    for entity_type in ['Junction', 'Reservoir', 'Tank', 'Pipe', 'Pump',
-                        'Valve', 'Pattern', 'Curve']:
-        _delete_entities(
-            access_token, entity_type, gateway_server, network_name)
+    try:
+        for entity_type in ['Junction', 'Reservoir', 'Tank', 'Pipe', 'Pump',
+                            'Valve', 'Pattern', 'Curve']:
+            _delete_entities(
+                access_token, entity_type, gateway_server, network_name)
+    except Exception:
+        return
 
 
 def _delete_entities(access_token: Union[str, None], entity_type: str,
