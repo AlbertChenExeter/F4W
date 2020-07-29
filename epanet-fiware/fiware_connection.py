@@ -1,7 +1,7 @@
 import requests
 # import json
 from requests.exceptions import HTTPError
-from typing import Union
+from typing import Union, Optional
 
 
 MAX_RETRIES = 20
@@ -46,10 +46,63 @@ def _initialise_session(
 
 
 def create_entities(access_token: Union[str, None],
-                    data: list, gateway_server: str):
+                    data: list, gateway_server: str,
+                    subnetwork_id: Optional[str] = None):
     session = _initialise_session(access_token)
     for entity_data in data:
         create_entity(session, entity_data, gateway_server)
+        if subnetwork_id:
+            component_id = entity_data['id']
+            subnetwork_data = retrieve_entity(access_token, subnetwork_id,
+                                              gateway_server)
+            try:
+                parts = subnetwork_data['hasPart']
+                if not isinstance(parts, list):
+                    parts = [parts]
+            except Exception:
+                parts = []
+            # print('\n\nretrieved parts = {}\n\n'.format(parts))
+            parts.append({
+                    'type': 'Relationship',
+                    'object': component_id,
+                    'datasetId': 'urn:ngsi-ld:SubNetwork:{}'.format(
+                        component_id)
+                })
+            subnetwork_data['hasPart'] = parts
+            create_entity(session, subnetwork_data, gateway_server)
+            # component_type = entity_data['type']
+            # patch_data = {
+            #     'id': subnetwork_id,
+            #     'reservoirHead': {
+            #         'value': 200,
+            #     }
+
+            #     # 'hasPart': {
+            #     #     'type': 'Relationship',
+            #     #     'object': component_id,
+            #     #     # 'datasetId': 'urn:ngsi-ld:dataset:{}-{}'.format(
+            #     #     #     component_type, component_id)
+            #     # }
+            # }
+            # patch_entity(session, gateway_server, subnetwork_id, patch_data)
+
+
+# def patch_entity(session: requests.sessions.Session,
+#                  gateway_server: str, target_id: str,
+#                  patch_data: str):
+#     # url = '{}/v2/entities/{}/attrs'.format(gateway_server, target_id)
+#     # url = '{}/v2/entities/{}'.format(gateway_server, target_id)
+#     url = '{}/ngsi-ld/v1/entities/{}'.format(gateway_server, target_id)  # Gives 405 error (method not allowed)
+#     # url = '{}/ngsi-ld/v1/entities/{}/attrs'.format(gateway_server, target_id)   # Gives 400 error (entity not found)
+#     # url = '{}/ngsi-ld/v1/entities'.format(gateway_server)
+#     print('adding component to subnetwork \n  {}, \nusing patch \n  {}\n  and url {}\n\n'.format(target_id, patch_data, url))
+#     try:
+#         response = session.patch(url, data=patch_data)
+#         response.raise_for_status()
+#     except HTTPError as http_err:
+#         raise RuntimeError('HTTP error occurred: {}'.format(http_err))
+#     except Exception as err:
+#         raise RuntimeError('Other error occurred: {}'.format(err))
 
 
 def create_entity(session: requests.sessions.Session,

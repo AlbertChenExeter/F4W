@@ -294,6 +294,7 @@ class EPAnetModel:
 
     def _post_components(self, access_token: Union[str, None],
                          component_type: str, gateway_server: str):
+        subnetwork_id = 'urn:ngsi-ld:SubNetwork:{}'.format(self.name)
         method_names = {
             'Junctions': 'json_ld_junction',
             'Reservoirs': 'json_ld_reservoir',
@@ -314,7 +315,7 @@ class EPAnetModel:
             )
             if len(data_all_components) > 0:
                 fc.create_entities(access_token, data_all_components,
-                                   gateway_server)
+                                   gateway_server, subnetwork_id)
 
     def post_network_model(self,
                            gateway_server: str,

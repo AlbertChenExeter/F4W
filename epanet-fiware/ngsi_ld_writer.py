@@ -244,7 +244,7 @@ def json_ld_subnetwork(subnetwork_name: str):
             '@context': [
                 'https://schema.lab.fiware.org/ld/context'
             ]
-        }]
+            }]
 
 
 def json_ld_pattern(
