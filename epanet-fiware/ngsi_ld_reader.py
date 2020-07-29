@@ -120,25 +120,25 @@ def project_from_fiware(network_name: str,
                         auth_url: Optional[str] = None):
     print('Reading NGSI-LD network data from FIWARE')
     access_token = fc.get_access_token(client_id, client_secret, auth_url)
+    network_id = 'urn:ngsi-ld:SubNetwork:{}'.format(network_name)
+    network_data = fc.retrieve_entity(
+        access_token, network_id, gateway_server)
+    network_parts = network_data['hasPart']
     ngsi_ld_data = {}
-
-    ngsi_ld_data['Patterns'] = fc.retrieve_entities(
-        access_token, 'Pattern', gateway_server)
-    ngsi_ld_data['Curves'] = fc.retrieve_entities(
-        access_token, 'Curve', gateway_server)
-    ngsi_ld_data['Pipes'] = fc.retrieve_entities(
-        access_token, 'Pipe', gateway_server)
-    ngsi_ld_data['Pumps'] = fc.retrieve_entities(
-        access_token, 'Pump', gateway_server)
-    ngsi_ld_data['Valves'] = fc.retrieve_entities(
-        access_token, 'Valve', gateway_server)
-    ngsi_ld_data['Reservoirs'] = fc.retrieve_entities(
-        access_token, 'Reservoir', gateway_server)
-    ngsi_ld_data['Tanks'] = fc.retrieve_entities(
-        access_token, 'Tank', gateway_server)
-    ngsi_ld_data['Junctions'] = fc.retrieve_entities(
-        access_token, 'Junction', gateway_server)
-
+    ngsi_ld_data['Patterns'] = []
+    ngsi_ld_data['Curves'] = []
+    ngsi_ld_data['Pipes'] = []
+    ngsi_ld_data['Pumps'] = []
+    ngsi_ld_data['Valves'] = []
+    ngsi_ld_data['Reservoirs'] = []
+    ngsi_ld_data['Tanks'] = []
+    ngsi_ld_data['Junctions'] = []
+    for part in network_parts:
+        part_id = part['object']
+        part_data = fc.retrieve_entity(
+            access_token, part_id, gateway_server)
+        part_category = '{}s'.format(part_data['type'])
+        ngsi_ld_data[part_category].append(part_data)
     print('Generating EPANET project from NGSI-LD data')
     units_type = en.CMD  # All flows converted to EN_CMD (Cubic meters per day)
     head_loss_type = _headloss_type_from_pipe(ngsi_ld_data['Pipes'][0])

@@ -160,14 +160,14 @@ def delete_entity(session: requests.sessions.Session, entity_id: str,
 #             access_token, entity_type, gateway_server)
 
 
-def _delete_entities(access_token: Union[str, None], entity_type: str,
-                     gateway_server: str):
-    entities = retrieve_entities(access_token, entity_type,
-                                 gateway_server)
-    session = _initialise_session(access_token)
-    for entity in entities:
-        entity_id = entity['id']
-        delete_entity(session, entity_id, gateway_server)
+# def _delete_entities(access_token: Union[str, None], entity_type: str,
+#                      gateway_server: str):
+#     entities = retrieve_entities(access_token, entity_type,
+#                                  gateway_server)
+#     session = _initialise_session(access_token)
+#     for entity in entities:
+#         entity_id = entity['id']
+#         delete_entity(session, entity_id, gateway_server)
 
 
 def retrieve_entity(access_token: Union[str, None], entity_id: str,
@@ -185,40 +185,40 @@ def retrieve_entity(access_token: Union[str, None], entity_id: str,
     return response.json()
 
 
-def retrieve_entities(access_token: Union[str, None],
-                      entity_type: str, gateway_server: str,
-                      ) -> list:
-    session = _initialise_session(access_token)
-    url = '{}/ngsi-ld/v1/entities'.format(gateway_server)
-    batch_num = 0
-    batch_size = 20
-    responses_json = []
-    retrieved_all = False
-    while retrieved_all is False:
-        entity_first = batch_num * batch_size
-        try:
-            response = session.get(
-                url,
-                params={
-                    'type': entity_type,
-                    'offset': entity_first,
-                    'limit': batch_size
-                }
-            )
-            response.raise_for_status()
-        except HTTPError as http_err:
-            raise RuntimeError('HTTP error occurred: {}'.format(http_err))
-        except Exception as err:
-            raise RuntimeError('Other error occurred: {}'.format(err))
-        response_json = response.json()
-        responses_json += response_json
-        if len(response_json) == 0:
-            print('{}s retrieved'.format(entity_type))
-            # print('responses_json = ', responses_json)
-            retrieved_all = True
-        else:
-            print('batch {} of {}s retrieved'.format(batch_num, entity_type))
-            # print('batch results = ', response_json)
-            batch_num += 1
-            # time.sleep(10)
-    return responses_json
+# def retrieve_entities(access_token: Union[str, None],
+#                       entity_type: str, gateway_server: str,
+#                       ) -> list:
+#     session = _initialise_session(access_token)
+#     url = '{}/ngsi-ld/v1/entities'.format(gateway_server)
+#     batch_num = 0
+#     batch_size = 20
+#     responses_json = []
+#     retrieved_all = False
+#     while retrieved_all is False:
+#         entity_first = batch_num * batch_size
+#         try:
+#             response = session.get(
+#                 url,
+#                 params={
+#                     'type': entity_type,
+#                     'offset': entity_first,
+#                     'limit': batch_size
+#                 }
+#             )
+#             response.raise_for_status()
+#         except HTTPError as http_err:
+#             raise RuntimeError('HTTP error occurred: {}'.format(http_err))
+#         except Exception as err:
+#             raise RuntimeError('Other error occurred: {}'.format(err))
+#         response_json = response.json()
+#         responses_json += response_json
+#         if len(response_json) == 0:
+#             print('{}s retrieved'.format(entity_type))
+#             # print('responses_json = ', responses_json)
+#             retrieved_all = True
+#         else:
+#             print('batch {} of {}s retrieved'.format(batch_num, entity_type))
+#             # print('batch results = ', response_json)
+#             batch_num += 1
+#             # time.sleep(10)
+#     return responses_json
