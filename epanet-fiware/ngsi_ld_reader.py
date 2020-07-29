@@ -123,21 +123,21 @@ def project_from_fiware(network_name: str,
     ngsi_ld_data = {}
 
     ngsi_ld_data['Patterns'] = fc.retrieve_entities(
-        access_token, 'Pattern', gateway_server, network_name)
+        access_token, 'Pattern', gateway_server)
     ngsi_ld_data['Curves'] = fc.retrieve_entities(
-        access_token, 'Curve', gateway_server, network_name)
+        access_token, 'Curve', gateway_server)
     ngsi_ld_data['Pipes'] = fc.retrieve_entities(
-        access_token, 'Pipe', gateway_server, network_name)
+        access_token, 'Pipe', gateway_server)
     ngsi_ld_data['Pumps'] = fc.retrieve_entities(
-        access_token, 'Pump', gateway_server, network_name)
+        access_token, 'Pump', gateway_server)
     ngsi_ld_data['Valves'] = fc.retrieve_entities(
-        access_token, 'Valve', gateway_server, network_name)
+        access_token, 'Valve', gateway_server)
     ngsi_ld_data['Reservoirs'] = fc.retrieve_entities(
-        access_token, 'Reservoir', gateway_server, network_name)
+        access_token, 'Reservoir', gateway_server)
     ngsi_ld_data['Tanks'] = fc.retrieve_entities(
-        access_token, 'Tank', gateway_server, network_name)
+        access_token, 'Tank', gateway_server)
     ngsi_ld_data['Junctions'] = fc.retrieve_entities(
-        access_token, 'Junction', gateway_server, network_name)
+        access_token, 'Junction', gateway_server)
 
     print('Generating EPANET project from NGSI-LD data')
     units_type = en.CMD  # All flows converted to EN_CMD (Cubic meters per day)

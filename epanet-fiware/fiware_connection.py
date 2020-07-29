@@ -27,12 +27,13 @@ def get_access_token(
 
 
 def _initialise_session(
-        access_token: Union[str, None], network_name: str
+        access_token: Union[str, None]
         ) -> requests.sessions.Session:
     headers = {
         'Content-Type': 'application/ld+json',
         'Accept': 'application/ld+json',
-        'NGSILD-Tenant': network_name
+        'NGSILD-Tenant': 'epanetmodel'
+        # 'NGSILD-Tenant': network_name
         }
     if access_token:
         headers['Authorization'] = 'Bearer {}'.format(access_token)
@@ -45,8 +46,8 @@ def _initialise_session(
 
 
 def create_entities(access_token: Union[str, None],
-                    data: list, gateway_server: str, network_name: str):
-    session = _initialise_session(access_token, network_name)
+                    data: list, gateway_server: str):
+    session = _initialise_session(access_token)
     for entity_data in data:
         create_entity(session, entity_data, gateway_server)
 
@@ -54,9 +55,13 @@ def create_entities(access_token: Union[str, None],
 def create_entity(session: requests.sessions.Session,
                   entity_data: dict,
                   gateway_server: str):
-    # print('\nCreating entity {}'.format(entity_data['id']))
+    print('\nCreating entity {}'.format(entity_data['id']))
     # print('using {}\n'.format(json.dumps(entity_data)))
     url = '{}/ngsi-ld/v1/entities'.format(gateway_server)
+    try:
+        delete_entity(session, entity_data['id'], gateway_server)
+    except Exception:
+        pass
     try:
         response = session.post(url, json=entity_data)
         response.raise_for_status()
@@ -83,44 +88,54 @@ def delete_entity(session: requests.sessions.Session, entity_id: str,
     return
 
 
-def delete_network(access_token: Union[str, None], gateway_server: str,
-                   network_name: str):
-    print('Deleting previously stored network entities')
-    for entity_type in ['Junction', 'Reservoir', 'Tank', 'Pipe', 'Pump',
-                        'Valve', 'Pattern', 'Curve']:
-        _delete_entities(
-            access_token, entity_type, gateway_server, network_name)
+# def delete_network(access_token: Union[str, None], gateway_server: str,
+#                    network_name: str):
+#     print('Deleting previously stored subnetwork and component entities '
+#           '(if exist)')
+#     try:
+#         session = _initialise_session(access_token)
+#         network_id = 'urn:ngsi-ld:SubNetwork:{}'.format(network_name)
+#         delete_entity(session, network_id, gateway_server)
+#         print('SubNetwork entity {} deleted'.format(network_id))
+#     except Exception:
+#         print('No SubNetwork entity {} found to delete'.format(network_id))
+#         pass
+#     # Temporarily delete all network parts stored (irrespective of whether they are in the current network)
+#     for entity_type in ['Junction', 'Reservoir', 'Tank', 'Pipe', 'Pump',
+#                         'Valve', 'Pattern', 'Curve']:
+#         _delete_entities(
+#             access_token, entity_type, gateway_server)
 
 
 def _delete_entities(access_token: Union[str, None], entity_type: str,
-                     gateway_server: str, network_name: str):
+                     gateway_server: str):
     entities = retrieve_entities(access_token, entity_type,
-                                 gateway_server, network_name)
-    session = _initialise_session(access_token, network_name)
+                                 gateway_server)
+    session = _initialise_session(access_token)
     for entity in entities:
         entity_id = entity['id']
         delete_entity(session, entity_id, gateway_server)
 
 
-# def retrieve_entity(access_token: Union[str, None], entity_id: str,
-#                     gateway_server: str, network_name: str) -> list:
-#     session = _initialise_session(access_token, network_name)
-#     url = '{}/ngsi-ld/v1/entities/{}'.format(gateway_server, entity_id)
-#     try:
-#         response = session.get(url)
-#         response.raise_for_status()
-#     except HTTPError as http_err:
-#         raise RuntimeError('HTTP error occurred: {}'.format(http_err))
-#     except Exception as err:
-#         raise RuntimeError('Other error occurred: {}'.format(err))
-#     # print('{} retrieved'.format(entity_id))
-#     return response.json()
+def retrieve_entity(access_token: Union[str, None], entity_id: str,
+                    gateway_server: str) -> list:
+    session = _initialise_session(access_token)
+    url = '{}/ngsi-ld/v1/entities/{}'.format(gateway_server, entity_id)
+    try:
+        response = session.get(url)
+        response.raise_for_status()
+    except HTTPError as http_err:
+        raise RuntimeError('HTTP error occurred: {}'.format(http_err))
+    except Exception as err:
+        raise RuntimeError('Other error occurred: {}'.format(err))
+    # print('{} retrieved'.format(entity_id))
+    return response.json()
 
 
 def retrieve_entities(access_token: Union[str, None],
-                      entity_type: str, gateway_server: str, network_name: str
+                      entity_type: str, gateway_server: str,
                       ) -> list:
-    session = _initialise_session(access_token, network_name)
+    session = _initialise_session(access_token)
     url = '{}/ngsi-ld/v1/entities'.format(gateway_server)
     batch_num = 0
     batch_size = 20

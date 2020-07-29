@@ -237,6 +237,16 @@ def _get_unit_conversion_factors(flow_units_int):
     )
 
 
+def json_ld_subnetwork(subnetwork_name: str):
+    return [{
+            'id': 'urn:ngsi-ld:SubNetwork:{}'.format(subnetwork_name),
+            'type': 'SubNetwork',
+            '@context': [
+                'https://schema.lab.fiware.org/ld/context'
+            ]
+        }]
+
+
 def json_ld_pattern(
         proj, coordinate_system: CoordinateSystem) -> json:
     data_all_components = []

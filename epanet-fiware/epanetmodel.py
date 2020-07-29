@@ -314,7 +314,7 @@ class EPAnetModel:
             )
             if len(data_all_components) > 0:
                 fc.create_entities(access_token, data_all_components,
-                                   gateway_server, self.name)
+                                   gateway_server)
 
     def post_network_model(self,
                            gateway_server: str,
@@ -325,7 +325,9 @@ class EPAnetModel:
             raise RuntimeError(
                 'ERROR: No .inp file available to post')
         access_token = fc.get_access_token(client_id, client_secret, auth_url)
-        fc.delete_network(access_token, gateway_server, self.name)
+        # fc.delete_network(access_token, gateway_server, self.name)
+        fc.create_entities(access_token, nlw.json_ld_subnetwork(self.name),
+                           gateway_server)
         for component in ['Junctions', 'Reservoirs', 'Tanks', 'Pipes', 'Pumps',
                           'Valves', 'Patterns', 'Curves']:
             self._post_components(access_token, component, gateway_server)
