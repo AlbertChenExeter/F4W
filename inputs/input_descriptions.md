@@ -1,14 +1,5 @@
 # Description of EPANET input files
 
-## d-town.inp
-* Demo network
-
-## EXNET.inp
-* Demo network
-
-## net1.inp
-* Demo network
-
 ## WIS309.inp
 * Model provided by SWW, covering the Great Torrington DMA and wider area (extending from Okehampton in the south to Great Torrington in the north).
 * Nodes within Great Torrington DMA can be identified by their demand pattern (‘309D07Dom’ or ‘309D07UFW’) if they have demand.

@@ -1,10 +1,12 @@
 import os
+import sys
 import click
-# import epanet.toolkit as en
 
+sys.path.insert(0, './epanet-fiware/epanet-fiware')
 from epanetmodel import EPAnetModel, SimStatus
 from ngsi_ld_writer import CoordinateSystem
 import enumerations as enu
+import config
 
 
 @click.command()
@@ -15,13 +17,16 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
     """
     1. Generate python dictionaries from .inp file,
     EPANET_INP_FILENAME
-    2. Run simulation using .inp file, EPANET_INP_FILENAME,
-    extracting all results into dataframe if --df specified.
-    3. Generate network in EPANET project using data from
-    Python dictionaries
-    4. Run simulation using network generated from Python
+    2. Run simulation from .inp file directly
+    3. Run step-by-step simulation (from .inp file directly)
+    4. Demo retrieval of model data
     dictionaries.
-    Save all results in specified OUTPUT_PATH"""
+    5.Create JSON-LD and store entities with FIWARE
+    6. Generate new EPAnetModel using FIWARE
+    7. Set the required simulation duration
+    8. Run simulation using model from FIWARE
+    9. Demo retrieval of model data
+    """
 
     inp_coordinate_system = CoordinateSystem.osgb
 
@@ -45,29 +50,20 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
     # print('\nresult = \n{}\n', model_inp.result)
 
     # 4. Use get functions
-    # get_functions_demo(model_inp)
+    get_functions_demo(model_inp)
 
     if fiware:
-        gateway_server = 'http://34.253.27.17:1026'
-        client_id = None
-        client_secret = None
-        auth_url = None
+        # 6.Create JSON-LD and store entities with FIWARE
 
-        # 5.Create JSON-LD and store entities with FIWARE
-
-        # Get client ID and secret for FIWARE connection
-        # client_id = click.prompt('Enter client id', type=str)
-        # client_secret = click.prompt('Enter client secret', type=str)
-
-        model_inp.post_network_model(gateway_server, client_id,
-                                     client_secret, auth_url)
+        model_inp.post_network_model(config.gateway_server, config.client_id,
+                                     config.client_secret, config.auth_url)
 
         # 6. Generate new EPAnetModel using FIWARE
         model_fiware = EPAnetModel(
             network_name=network_name,
             output_path=output_path,
             inp_coordinate_system=inp_coordinate_system,
-            gateway_server=gateway_server)
+            gateway_server=config.gateway_server)
 
         # 7. Set the required simulation duration
         model_fiware.set_time_param(
@@ -75,7 +71,10 @@ def main(epanet_inp_file: str, output_path: str, fiware: bool):
             value=24 * 60 * 60)
 
         # 8. Run simulation using model from FIWARE
-        model_fiware.simulate_full()
+        # model_fiware.simulate_full()
+        while model_inp.simulation_status in [
+            SimStatus.initialised, SimStatus.started]:
+            model_inp.simulate_step(clear_previous_data=True)
         # print('\nresult = \n{}\n', model_inp.result)
 
         # 9. Use get functions
@@ -104,21 +103,21 @@ def get_functions_demo(model: EPAnetModel):
     print('tank_ids = {}'.format(tank_ids))
     pipe_ids = model.get_link_ids(enu.LinkTypes.Pipe)
     print('pipe_ids = {}'.format(pipe_ids))
-    cv_pipe_ids = model.get_node_ids(enu.LinkTypes.CheckValvePipe)
+    cv_pipe_ids = model.get_link_ids(enu.LinkTypes.CheckValvePipe)
     print('cv_pipe_ids = {}'.format(cv_pipe_ids))
-    pump_ids = model.get_node_ids(enu.LinkTypes.Pump)
+    pump_ids = model.get_link_ids(enu.LinkTypes.Pump)
     print('pump_ids = {}'.format(pump_ids))
-    prv_ids = model.get_node_ids(enu.LinkTypes.PRValve)
+    prv_ids = model.get_link_ids(enu.LinkTypes.PRValve)
     print('prv_ids = {}'.format(prv_ids))
-    psv_ids = model.get_node_ids(enu.LinkTypes.PSValve)
+    psv_ids = model.get_link_ids(enu.LinkTypes.PSValve)
     print('psv_ids = {}'.format(psv_ids))
-    pbv_ids = model.get_node_ids(enu.LinkTypes.PBValve)
+    pbv_ids = model.get_link_ids(enu.LinkTypes.PBValve)
     print('pbv_ids = {}'.format(pbv_ids))
-    fcv_ids = model.get_node_ids(enu.LinkTypes.FCValve)
+    fcv_ids = model.get_link_ids(enu.LinkTypes.FCValve)
     print('fcv_ids = {}'.format(fcv_ids))
-    tcv_ids = model.get_node_ids(enu.LinkTypes.TCValve)
+    tcv_ids = model.get_link_ids(enu.LinkTypes.TCValve)
     print('tcv_ids = {}'.format(tcv_ids))
-    gpv_ids = model.get_node_ids(enu.LinkTypes.GPValve)
+    gpv_ids = model.get_link_ids(enu.LinkTypes.GPValve)
     print('gpv_ids = {}'.format(gpv_ids))
 
     # 2. Get properties
