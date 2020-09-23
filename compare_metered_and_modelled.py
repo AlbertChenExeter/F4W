@@ -1,11 +1,12 @@
 # Compare metered demand and modelled demand at nodes with meters
 # Uses EPANET model from .inp file
-
+import sys
 import pandas as pd
 # import matplotlib.pyplot as plt
 from datetime import datetime
 from typing import List
 
+sys.path.insert(0, './epanet-fiware/epanet-fiware')
 from epanetmodel import EPAnetModel
 import enumerations as enu
 from ngsi_ld_writer import CoordinateSystem

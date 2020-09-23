@@ -1,9 +1,11 @@
 import os
+import sys
 import click
 from typing import List
 import pandas as pd
 from pyproj import Transformer
 
+sys.path.insert(0, './epanet-fiware/epanet-fiware')
 from epanetmodel import EPAnetModel
 import enumerations as enu
 from ngsi_ld_writer import CoordinateSystem
@@ -80,15 +82,6 @@ def main(epanet_inp_file: str, output_path: str, device_location_file: str,
     pd.set_option('display.max_columns', None)
     pd.set_option('display.width', 1000)
     print('\nDevice  = \n{}'.format(devices_df))
-
-
-
-
-
-
-
-
-
 
 
 def closest_junction(x_device: float, y_device: float,
