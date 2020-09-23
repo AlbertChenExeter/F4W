@@ -5,5 +5,4 @@ outputs/*
 *.out
 .DS_Store
 
-epanet-fiware/.idea/*
-.idea/*
+.scannerwork
