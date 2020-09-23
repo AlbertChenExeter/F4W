@@ -24,35 +24,34 @@ def main():
 
     # Retrieve specific consumer
     consumer_id = 'urn:ngsi-ld:Consumer:Consumer139E643'
-    data_consumer = _retrieve_entity(
+    data_consumer = fc.retrieve_entity(
         access_token, consumer_id, gateway_server)
     print('\nSpecific consumer data:\n{}'.format(data_consumer))
 
-    # Retrieve specific smart meter
+    # # Retrieve specific smart meter
     meter_id = 'urn:ngsi-ld:Device:139E0B5'
-    data_meter = _retrieve_entity(
+    data_meter = fc.retrieve_entity(
         access_token, meter_id, gateway_server)
     print('\nSpecific smart meter data:\n{}'.format(data_meter))
 
-    # Retrieve specific device model
+    # # Retrieve specific device model
     device_id = 'urn:ngsi-ld:DeviceModel:smartMeterModel01'
-    data_device = _retrieve_entity(
+    data_device = fc.retrieve_entity(
         access_token, device_id, gateway_server)
     print('\nSpecific device model data:\n{}'.format(data_device))
 
-
-def _retrieve_entity(access_token: Union[str, None], entity_id: str,
-                     gateway_server: str) -> list:
-    session = _initialise_session(access_token)
-    url = '{}/ngsi-ld/v1/entities/{}'.format(gateway_server, entity_id)
-    try:
-        response = session.get(url)
-        response.raise_for_status()
-    except HTTPError as http_err:
-        raise RuntimeError('HTTP error occurred: {}'.format(http_err))
-    except Exception as err:
-        raise RuntimeError('Other error occurred: {}'.format(err))
-    return response.json()
+    # Retrieve all temporal data for a consumer
+    consumer_id = 'urn:ngsi-ld:Consumer:Consumer139E643'
+    query_dict = {
+        'timerel': 'after',
+        'time': '2020-07-08T07:00:00Z'
+        }
+    data_consumer_temporal = fc.retrieve_entity(
+        access_token, consumer_id, gateway_server,
+        queries=query_dict,
+        temporal=True)
+    print('\nSpecific consumer data:\n{}'.format(data_consumer_temporal))
+    print('keys =', list(data_consumer_temporal.keys()))
 
 
 def _retrieve_entities(access_token: Union[str, None],
