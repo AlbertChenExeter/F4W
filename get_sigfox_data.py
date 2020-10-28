@@ -1,6 +1,7 @@
 import sys
 from typing import List
 from datetime import datetime
+import pandas as pd
 
 sys.path.insert(0, './epanet-fiware/epanet-fiware')
 import fiware_connection as fc  # noqa: E402
@@ -96,54 +97,48 @@ def get_specified_consumer_temporal_data(
         header_link=HEADER_LINK)
 
 
+def temporal_df_from_dict(data: dict, attribute: str) -> pd.DataFrame:
+    attribute_data = data[attribute]['values']
+    attribute_data_df = pd.DataFrame(
+        attribute_data, columns=[attribute, 'datetime'])
+    attribute_data_df['datetime'] = attribute_data_df['datetime'].apply(
+        lambda x: datetime.strptime(x, '%Y-%m-%dT%H:%M:%SZ'))
+    attribute_data_df.set_index('datetime', inplace=True)
+    return attribute_data_df
+
+
 def main():
     # Sigfox data retrieval examples
 
     # # Retrieve all consumers
     # data_consumers = get_all_consumer_data()
-    # print('\nAll consumer data:\n{}'.format(data_consumers))
-
-    # # Retrieve specified attribute for specific consumer
-    # consumer_id = 'urn:ngsi-ld:Consumer:Consumer139E643'
-    # data_consumer = get_specified_consumer_data(
-    #     consumer_id,
-    #     attr='persistenceFlowDuration')
-    # print('\nSpecific consumer data:\n{}'.format(data_consumer))
-
-    # required_properties = ['https://uri.fiware.org/ns/data-models#waterConsumption']
-    # data_consumer_selected = properties_from_data(
-    #     data_consumer, required_properties
-    # )
-    # print('\nSpecific consumer selected data:\n{}'.format(data_consumer_selected))
-
-    # # Retrieve all smart meters
-    # data_meters = get_all_meter_data()
-    # print('\nAll meter data:\n{}'.format(data_meters))
-
-    # # Retrieve specific smart meter
-    # meter_id = 'urn:ngsi-ld:Device:139E0B5'
-    # data_meter = get_specified_meter_data(meter_id)
-    # print('\nSpecific smart meter data:\n{}'.format(data_meter))
-
-    # # Retrieve specific device model
-    # device_id = 'urn:ngsi-ld:DeviceModel:smartMeterModel01'
-    # data_device = fc.retrieve_entity(
-    #     access_token=ACCESS_TOKEN,
-    #     entity_id=device_id,
-    #     gateway_server=GATEWAY_SERVER,
-    #     header_link=HEADER_LINK)
-    # print('\nSpecific device model data:\n{}'.format(data_device))
 
     # Retrieve specified temporal data for a consumer
     consumer_id = 'urn:ngsi-ld:Consumer:Consumer139E643'
-    attrs = ['persistenceFlowDuration', 'maxFlow', 'waterConsumption']
+    attrs = [
+        'persistenceFlowDuration',
+        'maxFlow',
+        'https://uri.fiware.org/ns/data-models#waterConsumption']
     data_consumer_temporal = get_specified_consumer_temporal_data(
         consumer_id,
         attrs=attrs,
         start_datetime=datetime(2000, 1, 1)
     )
-    print('\nSpecific consumer temporal data:\n{}'.format(
-        data_consumer_temporal))
+
+    water_consumption = temporal_df_from_dict(
+        data_consumer_temporal,
+        'https://uri.fiware.org/ns/data-models#waterConsumption')
+    print('\nwater_consumption:\n{}'.format(water_consumption))
+
+    max_flow = temporal_df_from_dict(
+        data_consumer_temporal,
+        'maxFlow')
+    print('\nmax_flow:\n{}'.format(max_flow))
+
+    persistence_flow_duration = temporal_df_from_dict(
+        data_consumer_temporal,
+        'persistenceFlowDuration')
+    print('\npersistence_flow_duration:\n{}'.format(persistence_flow_duration))
 
 
 if __name__ == "__main__":
