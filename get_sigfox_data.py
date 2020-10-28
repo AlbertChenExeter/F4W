@@ -14,11 +14,29 @@ HEADER_LINK = '<https://raw.githubusercontent.com/easy-global-market/ngsild-api-
 ACCESS_TOKEN = fc.get_access_token(CLIENT_ID, CLIENT_SECRET, AUTH_URL)
 
 
+EXPIRES_IN_TIME = 3600000
+OAUTH_TOKEN = 'eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJYU3djMXhiSllzVXYtYy0yZlVvUjhYS2FXdXZzTjNQNzktTlhpcmZTal9zIn0.eyJleHAiOjE2MDA4NDU4MTgsImlhdCI6MTYwMDg0MjIxOCwianRpIjoiNmNmMWJlOWQtNjc1Yy00ZGE3LTllM2EtYTQwOGIwZWYwZjg1IiwiaXNzIjoiaHR0cHM6Ly9zc28uZWdsb2JhbG1hcmsuY29tL2F1dGgvcmVhbG1zL3N3dyIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiI3NDJiOWQyMS1iMjM4LTQyNzMtOGI3Yi1iNDRhYjUzODE4NjYiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJzd3ciLCJzZXNzaW9uX3N0YXRlIjoiM2IxMWU4NDMtMTIyNC00NTVlLTg4M2MtMzRlMjZjMjk4YWQ2IiwiYWNyIjoiMSIsInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJzdGVsbGlvLWFkbWluIiwib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiJdfSwicmVzb3VyY2VfYWNjZXNzIjp7InN3dyI6eyJyb2xlcyI6WyJ1bWFfcHJvdGVjdGlvbiJdfSwiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwiY2xpZW50SWQiOiJzd3ciLCJlbWFpbF92ZXJpZmllZCI6ZmFsc2UsImNsaWVudEhvc3QiOiIxMC41LjEuMSIsInByZWZlcnJlZF91c2VybmFtZSI6InNlcnZpY2UtYWNjb3VudC1zd3ciLCJjbGllbnRBZGRyZXNzIjoiMTAuNS4xLjEifQ.xgl8ruL1zP-BEV1w4Lr7RFKMwfYS9AS4IcsATsPKmZcQbnYZX5FFKV6n-ewu__4c_7zs2QpW6iCPtvXVSD99a94mCEqyD_Q4Mq4z5d7laauy1E7iIGaFkfOyJb00KTStY-_-5igAlXftm-cByKF3_Ue75RVJMsvR8r98xaEyaGsE16FWKJG-i9fJcV12ZqxyDTT4GhSqq8ugRrf0tnQTsKudIi9amUNPUwuSdJu6QTfEBU37bntHv6X0uRjDytlX3ho7iTCJRasjx2E9lvdNPvklgzKZZcHKFTpDCGKW0RCEr02M_FnydpaMe9oI4OS_AMs-e0Hjv4l11isOvBfD1Q'
+
+def properties_from_data(data: dict, required_properties: List) -> dict:
+    data_required_properties = {}
+    for prop in required_properties:
+        data_required_properties[prop] = data[prop]
+    return data_required_properties
+
+
+# def property_value_from_data(data: dict, required_property: str):
+
+
 def get_all_consumer_data(required_properties: List = None) -> dict:
+    query_dict = {
+        # 'q': 'maxFlow>1200'     # To get consumers with maxFlow > 1200
+        'q': 'alarmInProgress==1'
+        }
     return fc.retrieve_entities(
         access_token=ACCESS_TOKEN,
         entity_type='Consumer',
         gateway_server=GATEWAY_SERVER,
+        queries=query_dict,
         header_link=HEADER_LINK
     )
 
@@ -50,13 +68,17 @@ def get_specified_meter_data(meter_id: str) -> dict:
 
 def get_specified_consumer_temporal_data(
         consumer_id: str,
-        start_datetime: datetime = datetime(2020, 7, 8)) -> dict:
-    start_datetime_str = start_datetime.strftime('%Y-%m-%dT%H:%M:%SZ')
+        start_datetime: datetime = datetime(2020, 6, 4),
+        attr: str = None) -> dict:
+    # start_datetime_str = start_datetime.strftime('%Y-%m-%dT%H:%M:%SZ')
     query_dict = {
         'timerel': 'after',
-        'time': start_datetime_str
-        # 'time': '2020-07-08T07:00:00Z'
+        'time': '2020-07-08T07:00:00Z',
+        # 'timeproperty': 'observedAt',
+        'options': 'temporalValues'
         }
+    if attr:
+        query_dict.update({'attrs': attr})
     return fc.retrieve_entity(
         access_token=ACCESS_TOKEN,
         entity_id=consumer_id,
@@ -73,10 +95,16 @@ def main():
     # data_consumers = get_all_consumer_data()
     # print('\nAll consumer data:\n{}'.format(data_consumers))
 
-    # # Retrieve specific consumer
+    # # Retrieve specified attribute for specific consumer
     # consumer_id = 'urn:ngsi-ld:Consumer:Consumer139E643'
     # data_consumer = get_specified_consumer_data(consumer_id)
     # print('\nSpecific consumer data:\n{}'.format(data_consumer))
+
+    # required_properties = ['https://uri.fiware.org/ns/data-models#waterConsumption']
+    # data_consumer_selected = properties_from_data(
+    #     data_consumer, required_properties
+    # )
+    # print('\nSpecific consumer selected data:\n{}'.format(data_consumer_selected))
 
     # # Retrieve all smart meters
     # data_meters = get_all_meter_data()
@@ -99,9 +127,13 @@ def main():
     # Retrieve all temporal data for a consumer
     consumer_id = 'urn:ngsi-ld:Consumer:Consumer139E643'
     data_consumer_temporal = get_specified_consumer_temporal_data(
-        consumer_id
+        consumer_id,  attr='persistenceFlowDuration'
     )
-    print('\nSpecific consumer data:\n{}'.format(data_consumer_temporal))
+    # print(data_consumer_temporal)
+    print('\nSpecific consumer temporal data:\n{}'.format(data_consumer_temporal))
+
+    # water_consumption = data_consumer_temporal['https://uri.fiware.org/ns/data-models#waterConsumption']
+    # print('\nSpecific consumer water_consumption:\n{}'.format(water_consumption))
 
 
 if __name__ == "__main__":
