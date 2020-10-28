@@ -75,10 +75,10 @@ def get_specified_meter_data(meter_id: str) -> dict:
         header_link=HEADER_LINK)
 
 
-def get_specified_consumer_temporal_data(
+def get_specified_consumer_temporal_dict(
         consumer_id: str,
         attrs: List,
-        start_datetime: datetime = datetime(2000, 1, 1)) -> dict:
+        start_datetime: datetime) -> dict:
     start_datetime_str = start_datetime.strftime('%Y-%m-%dT%H:%M:%SZ')
     attrs_str = ','.join(attrs)
     query_dict = {
@@ -95,6 +95,22 @@ def get_specified_consumer_temporal_data(
         queries=query_dict,
         temporal=True,
         header_link=HEADER_LINK)
+
+
+def get_specified_consumer_temporal_df(
+        consumer_id: str,
+        attrs: List,
+        start_datetime: datetime = datetime(2000, 1, 1)
+        ) -> pd.DataFrame:
+    data_dict = get_specified_consumer_temporal_dict(
+        consumer_id, attrs, start_datetime
+    )
+    attr_dfs = []
+    for attr in attrs:
+        if attr in data_dict:
+            attr_dfs.append(temporal_df_from_dict(data_dict, attr))
+    combined_data = pd.concat(attr_dfs, axis=1, sort=False)
+    return combined_data
 
 
 def temporal_df_from_dict(data: dict, attribute: str) -> pd.DataFrame:
@@ -118,27 +134,16 @@ def main():
     attrs = [
         'persistenceFlowDuration',
         'maxFlow',
+        'waterConsumption',
         'https://uri.fiware.org/ns/data-models#waterConsumption']
-    data_consumer_temporal = get_specified_consumer_temporal_data(
+
+    data_consumer_temporal = get_specified_consumer_temporal_df(
         consumer_id,
         attrs=attrs,
         start_datetime=datetime(2000, 1, 1)
     )
-
-    water_consumption = temporal_df_from_dict(
-        data_consumer_temporal,
-        'https://uri.fiware.org/ns/data-models#waterConsumption')
-    print('\nwater_consumption:\n{}'.format(water_consumption))
-
-    max_flow = temporal_df_from_dict(
-        data_consumer_temporal,
-        'maxFlow')
-    print('\nmax_flow:\n{}'.format(max_flow))
-
-    persistence_flow_duration = temporal_df_from_dict(
-        data_consumer_temporal,
-        'persistenceFlowDuration')
-    print('\npersistence_flow_duration:\n{}'.format(persistence_flow_duration))
+    pd.options.display.max_columns = None
+    print('data_consumer_temporal = \n{}'.format(data_consumer_temporal))
 
 
 if __name__ == "__main__":
