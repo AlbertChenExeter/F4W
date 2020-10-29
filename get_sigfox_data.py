@@ -28,28 +28,6 @@ def get_all_consumer_data() -> dict:
     )
 
 
-# def get_all_consumer_temporal_data(
-#         start_datetime: datetime = datetime(2020, 6, 4),
-#         attr: str = None) -> dict:
-#     start_datetime_str = start_datetime.strftime('%Y-%m-%dT%H:%M:%SZ')
-#     query_dict = {
-#         'timerel': 'after',
-#         'time': start_datetime_str,
-#         # 'time': '2020-07-08T07:00:00Z',
-#         'timeproperty': 'observedAt',
-#         'options': 'temporalValues'
-#         }
-#     if attr:
-#         query_dict.update({'attrs': attr})
-#     return fc.retrieve_entities(
-#         access_token=ACCESS_TOKEN,
-#         entity_type='Consumer',
-#         gateway_server=GATEWAY_SERVER,
-#         queries=query_dict,
-#         temporal=True,
-#         header_link=HEADER_LINK)
-
-
 def get_all_meter_data() -> dict:
     return fc.retrieve_entities(
         access_token=ACCESS_TOKEN,
@@ -59,7 +37,7 @@ def get_all_meter_data() -> dict:
     )
 
 
-def get_specified_consumer_data(consumer_id: str, attr: str = None) -> dict:
+def get_specified_consumer_data(consumer_id: str) -> dict:
     return fc.retrieve_entity(
         access_token=ACCESS_TOKEN,
         entity_id=consumer_id,
@@ -84,7 +62,7 @@ def get_specified_consumer_temporal_dict(
     query_dict = {
         'timerel': 'after',
         'time': start_datetime_str,
-        'timeproperty': 'observedAt',
+        # 'timeproperty': 'observedAt',
         'options': 'temporalValues',
         'attrs': attrs_str
         }
@@ -128,14 +106,39 @@ def main():
 
     # # Retrieve all consumers
     # data_consumers = get_all_consumer_data()
+    # print('data_consumers = \n{}'.format(data_consumers))
+
+    # # Retrieve specified consumers
+    # consumer_id = 'urn:ngsi-ld:Consumer:Consumer139E643'
+    # data_consumer = get_specified_consumer_data(consumer_id)
+    # print('data_consumer = \n{}'.format(data_consumer))
 
     # Retrieve specified temporal data for a consumer
     consumer_id = 'urn:ngsi-ld:Consumer:Consumer139E643'
     attrs = [
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter#acquisitionStageFailure',
+        # 'acquisitionStageFailure',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter#alarmFlowPersistence',
+        # 'alarmFlowPersistence',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter#alarmInProgress',
+        # 'alarmInProgress',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter#alarmMetrology',
+        # 'alarmMetrology',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter#alarmStopsLeaks',
+        # 'alarmStopsLeaks',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter#alarmSystem',
+        # 'alarmSystem',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter#alarmTamper',
+        # 'alarmTamper',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter#alarmWaterQuality',
+        # 'alarmWaterQuality',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter#moduleTampered',
+        # 'moduleTampered',
         'persistenceFlowDuration',
         'maxFlow',
-        'waterConsumption',
-        'https://uri.fiware.org/ns/data-models#waterConsumption']
+        'minFlow',
+        'waterConsumption'
+        ]
 
     data_consumer_temporal = get_specified_consumer_temporal_df(
         consumer_id,
