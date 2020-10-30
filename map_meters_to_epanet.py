@@ -12,8 +12,9 @@ from ngsi_ld_writer import CoordinateSystem
 
 
 def main():
+    pd.set_option('display.max_rows', None)
+    pd.set_option('display.max_columns', None)
     pd.set_option('display.width', 1000)
-    pd.options.display.max_columns = None
 
     # Specify input model and settings for mapping meters to model
     epanet_inp_file = 'inputs/309D07_DMA_wgs84.inp'
@@ -51,8 +52,6 @@ def main():
         print('Number of junctions with demand = {}'.format(
             junctions_df.shape[0]))
 
-    print('\njunctions_df = \n{}\n'.format(junctions_df))
-
     # Get consumer names and locations
     consumers_df = pd.DataFrame(columns=[
         'ConsumerID', 'ConsumerLat', 'ConsumerLong'])
@@ -63,7 +62,6 @@ def main():
             consumers_df = consumers_df.append(
                 consumer_location, ignore_index=True)
     consumers_df.set_index('ConsumerID', inplace=True)
-    print('\nconsumers_df = \n{}\n'.format(consumers_df))
 
     # Get closest junction to each consumer
     consumers_df[
@@ -74,7 +72,7 @@ def main():
             x['ConsumerLat'], x['ConsumerLong'], junctions_df),
         axis=1, result_type='expand'
     )
-    print('\nconsumers_df updated = \n{}\n'.format(consumers_df))
+    print(consumers_df)
 
     # Get daily simulated demand:
     # a) at junctions with meters
