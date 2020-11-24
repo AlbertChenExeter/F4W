@@ -19,6 +19,7 @@ CLIENT_ID = 'f4w-unexe-cs'
 CLIENT_SECRET = '29583d22-df05-417a-8950-03f524dad40e'
 GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
 AUTH_URL = 'https://sso.eglobalmark.com/auth/realms/stellio/protocol/openid-connect/token'  # noqa: E501
+# HEADER_LINK = '<https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/a4243c98d56582946fe0da981eae833f97b054c6/WaterSmartMeter/jsonld-contexts/smartMeter.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
 HEADER_LINK = '<https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/WaterSmartMeter/jsonld-contexts/waterSmartMeter-compound.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
 ACCESS_TOKEN = fc.get_access_token(CLIENT_ID, CLIENT_SECRET, AUTH_URL)
 
@@ -114,49 +115,49 @@ def temporal_df_from_dict(data: dict, attribute: str) -> pd.DataFrame:
 def main():
     # Sigfox data retrieval examples
 
-    # Retrieve all consumers
-    data_consumers = get_all_consumer_data()
-    print('data_consumers = \n{}'.format(data_consumers))
+    # # Retrieve all consumers
+    # data_consumers = get_all_consumer_data()
+    # print('data_consumers = \n{}'.format(data_consumers))
 
     # # Retrieve specified consumers
-    # consumer_id = 'urn:ngsi-ld:Consumer:Consumer139E643'
+    # consumer_id = 'urn:ngsi-ld:Consumer:Consumer139E03A'
     # data_consumer = get_specified_consumer_data(consumer_id)
     # print('data_consumer = \n{}'.format(data_consumer))
 
-    # # Retrieve specified temporal data for a consumer
-    # consumer_id = 'urn:ngsi-ld:Consumer:Consumer139E03A'
-    # attrs = [
-    #     # 'https://ontology.eglobalmark.com/WaterSmartMeter%23acquisitionStageFailure',
-    #     # 'acquisitionStageFailure',
-    #     # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmFlowPersistence',
-    #     # 'alarmFlowPersistence',
-    #     # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmInProgress',
-    #     # 'alarmInProgress',
-    #     # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmMetrology',
-    #     # 'alarmMetrology',
-    #     # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmStopsLeaks',
-    #     # 'alarmStopsLeaks',
-    #     # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmSystem',
-    #     # 'alarmSystem',
-    #     # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmTamper',
-    #     # 'alarmTamper',
-    #     # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmWaterQuality',
-    #     # 'alarmWaterQuality',
-    #     # 'https://ontology.eglobalmark.com/WaterSmartMeter%23moduleTampered',
-    #     # 'moduleTampered',
-    #     # 'persistenceFlowDuration',
-    #     # 'maxFlow',
-    #     # 'minFlow',
-    #     'waterConsumption'
-    #     ]
+    # Retrieve specified temporal data for a consumer
+    consumer_id = 'urn:ngsi-ld:Consumer:Consumer139E03A'
+    attrs = [
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter%23acquisitionStageFailure',
+        # 'acquisitionStageFailure',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmFlowPersistence',
+        # 'alarmFlowPersistence',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmInProgress',
+        # 'alarmInProgress',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmMetrology',
+        # 'alarmMetrology',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmStopsLeaks',
+        # 'alarmStopsLeaks',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmSystem',
+        # 'alarmSystem',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmTamper',
+        # 'alarmTamper',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter%23alarmWaterQuality',
+        # 'alarmWaterQuality',
+        # 'https://ontology.eglobalmark.com/WaterSmartMeter%23moduleTampered',
+        # 'moduleTampered',
+        # 'persistenceFlowDuration',
+        # 'maxFlow',
+        # 'minFlow',
+        'waterConsumption'
+        ]
 
-    # data_consumer_temporal = get_specified_consumer_temporal_df(
-    #     consumer_id,
-    #     attrs=attrs,
-    #     start_datetime=datetime(2000, 10, 7, 7)
-    # )
-    # pd.options.display.max_columns = None
-    # print('data_consumer_temporal = \n{}'.format(data_consumer_temporal))
+    data_consumer_temporal = get_specified_consumer_temporal_df(
+        consumer_id,
+        attrs=attrs,
+        start_datetime=datetime(2000, 10, 7, 7)
+    )
+    pd.options.display.max_columns = None
+    print('data_consumer_temporal = \n{}'.format(data_consumer_temporal))
 
 
 if __name__ == "__main__":
