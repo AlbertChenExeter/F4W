@@ -134,6 +134,26 @@ def fill_missing_days(
     return filled_data
 
 
+def add_timestep_values_from_cumulative(
+        data: pd.DataFrame, cumulative_columns: List[str]) -> pd.DataFrame:
+    datetimes_end = data.index.tolist()
+    datetimes_start = [pd.Timestamp.min]
+    datetimes_start.extend(datetimes_end[0:-1])
+    data['Timestep_start'] = datetimes_start
+    timestep_durations_days = []
+    zip_object = zip(datetimes_end, datetimes_start)
+    for end, start in zip_object:
+        duration_time_delta = end - start
+        days = duration_time_delta.days
+        seconds = duration_time_delta.seconds
+        timestep_durations_days.append(days + seconds / (60 * 60 * 24))
+    data['Timestep_Days'] = timestep_durations_days
+    for column in cumulative_columns:
+        # data[column + '_previous'] = data[column].shift(1)
+        data[column + '_not_cumulative'] = data[column].diff()
+    return data.iloc[1:]
+
+
 def _lookup_date_data(
         date: datetime, data: pd.DataFrame, column: str):
     try:
@@ -193,19 +213,9 @@ def main():
         data_consumer_temporal, ['waterConsumption'])
     print('data_filled = \n{}\n'.format(data_filled))
 
-    date_start = data_consumer_temporal.index[-1]
-    print('date_start = {}'.format(date_start))
-    date_end = data_consumer_temporal.index[0]
-    print('date_end = {}'.format(date_end))
-    duration = date_end - date_start
-    print('duration = {}'.format(duration))
-    duration_days = duration / timedelta(days=1)
-    print('duration_days = {}'.format(duration_days))
-
-    consumption_start = data_consumer_temporal.iloc[-1].at['waterConsumption']
-    print('consumption_start = {}'.format(consumption_start))
-    consumption_end = data_consumer_temporal.iloc[0].at['waterConsumption']
-    print('consumption_end = {}'.format(consumption_end))
+    data_filled_timesteps = add_timestep_values_from_cumulative(
+        data_filled, ['waterConsumption_filled'])
+    print('data_filled_timesteps = \n{}\n'.format(data_filled_timesteps))
 
 
 if __name__ == "__main__":
