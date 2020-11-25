@@ -1,6 +1,6 @@
 import sys
 from typing import List
-from datetime import datetime
+from datetime import datetime, timedelta
 import pandas as pd
 
 import epanet_fiware.fiware_connection as fc  # noqa: E402
@@ -157,7 +157,21 @@ def main():
         start_datetime=datetime(2000, 10, 7, 7)
     )
     pd.options.display.max_columns = None
-    print('data_consumer_temporal = \n{}'.format(data_consumer_temporal))
+    print('data_consumer_temporal = \n{}\n'.format(data_consumer_temporal))
+
+    date_start = data_consumer_temporal.index[-1]
+    print('date_start = {}'.format(date_start))
+    date_end = data_consumer_temporal.index[0]
+    print('date_end = {}'.format(date_end))
+    duration = date_end - date_start
+    print('duration = {}'.format(duration))
+    duration_days = duration / timedelta(days=1)
+    print('duration_days = {}'.format(duration_days))
+
+    consumption_start = data_consumer_temporal.iloc[-1].at['waterConsumption']
+    print('consumption_start = {}'.format(consumption_start))
+    consumption_end = data_consumer_temporal.iloc[0].at['waterConsumption']
+    print('consumption_end = {}'.format(consumption_end))
 
 
 if __name__ == "__main__":

@@ -27,14 +27,16 @@ def demands_comparison(model: EPAnetModel,
         axis=1, result_type='expand'
     )
 
-    # # Get meter data for consumer(s) at each junction
-    # demands_daily[
-    #     ['ConsumerDailyConsumption_L', 'ConsumersTotalDailyConsumption_L']
-    #     ] = demands_daily.apply(
-    #     lambda x: daily_consumptions(x['ConsumerIDs']),
-    #     axis=1, result_type='expand'
-    # )
-    # print('\n\n\ndemands_comparison =\n\n', demands_daily)
+    # Temporarily restrict to first five junctions to speed up testing
+    demands_daily = demands_daily.iloc[0:5]
+
+    # Get meter data for consumer(s) at each junction
+    demands_daily[
+        ['ConsumersDailyConsumption_L', 'ConsumersTotalDailyConsumption_L']
+        ] = demands_daily.apply(
+        lambda x: _daily_consumptions(x['ConsumerIDs']),
+        axis=1, result_type='expand'
+    )
 
     # demands_daily['ModelledVsConsumerDifference_L'
     #                         ] = demands_daily.apply(
@@ -52,52 +54,35 @@ def demands_comparison(model: EPAnetModel,
     # b) in whole network
 
 
-def get_consumer_consumption(consumer_id: str):
+def _get_consumer_consumption(consumer_id: str):
     data_temporal = get_specified_consumer_temporal_df(
         consumer_id,
-        ['waterConsumption'],
+        attrs=['waterConsumption'],
         start_datetime=datetime(2000, 1, 1)
     )
-    # date_start = data_temporal.index[-1].value
-    # date_end = data_temporal.index[0].value
-    # duration = date_end - date_start
-    # duration_days = duration / (24 * 60 * 60)
-
     date_start = data_temporal.index[-1]
     date_end = data_temporal.index[0]
     duration = date_end - date_start
     duration_days = duration / timedelta(days=1)
-
-    # print('duration_days = {} for for customer {}'.format(duration_days, consumer_id))
-
     if duration_days == 0:
-        print('   WARNING: Insufficient data to calculate daily consumption for customer {}'.format(consumer_id))
-        print('   date_start = {}, date_end = {}'.format(date_start, date_end))
-        # print('data_temporal.index[-1] = {}'.format(data_temporal.index[-1]))
-        # print('type(data_temporal.index[-1]) = {}'.format(type(data_temporal.index[-1])))
-        # print('data_temporal.index[0] - data_temporal.index[-1] = {}'.format(data_temporal.index[0] - data_temporal.index[-1]))
-        # print('type(data_temporal.index[0] - data_temporal.index[-1]) = {}'.format(type(data_temporal.index[0] - data_temporal.index[-1])))
-
+        print('   WARNING: Insufficient data to calculate daily consumption for customer {}'.format(   # noqa: E501
+            consumer_id))
         return 0
-
-    consumption_start = data_temporal.get_value(date_start, 'waterConsumption').item()
-    consumption_end = data_temporal.get_value(date_end, 'waterConsumption').item()
-    print('consumption_start = ', consumption_start)
-
+    consumption_start = data_temporal.iloc[-1].at['waterConsumption']
+    consumption_end = data_temporal.iloc[0].at['waterConsumption']
     consumption_total = consumption_end - consumption_start
     consumption_mean_daily = consumption_total / duration_days
-    # return 50
     return consumption_mean_daily
 
 
-def daily_consumptions(consumer_ids: List[str]) -> List:
+def _daily_consumptions(consumer_ids: List[str]) -> List:
     consumption_mean_daily_total = 0
     consumptions = []
     for consumer_id in consumer_ids:
-        consumption_mean_daily = get_consumer_consumption(consumer_id)
-        consumption_mean_daily_total += consumption_mean_daily
+        consumption_mean_daily = _get_consumer_consumption(consumer_id)
         consumptions.append(consumption_mean_daily)
-    return [[consumptions], consumption_mean_daily_total]
+        consumption_mean_daily_total += consumption_mean_daily
+    return [consumptions, consumption_mean_daily_total]
 
 
 def devices_at_junction(
