@@ -126,7 +126,11 @@ def fill_missing_days(
     for column in columns:
         filled_data[column] = filled_data['Date'].apply(
             lambda x: _lookup_date_data(x, data, column))
-
+    filled_data = filled_data.set_index('Date').copy()
+    for column_to_fill in columns_to_fill:
+        filled_data[column_to_fill + '_filled'] = filled_data[
+            column_to_fill].interpolate(method='time')
+        filled_data = filled_data.drop(column_to_fill, axis=1)
     return filled_data
 
 
@@ -185,7 +189,8 @@ def main():
     print('data_consumer_temporal = \n{}\n'.format(data_consumer_temporal))
 
     # Fill gaps by interpolation
-    data_filled = fill_missing_days(data_consumer_temporal, 'waterConsumption')
+    data_filled = fill_missing_days(
+        data_consumer_temporal, ['waterConsumption'])
     print('data_filled = \n{}\n'.format(data_filled))
 
     date_start = data_consumer_temporal.index[-1]
