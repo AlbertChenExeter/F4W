@@ -60,19 +60,22 @@ def _get_consumer_consumption(consumer_id: str):
         attrs=['waterConsumption'],
         start_datetime=datetime(2000, 1, 1)
     )
+    consumption_daily_mean = _consumption_daily_mean(data_temporal)
+    return consumption_daily_mean
+
+
+def _consumption_daily_mean(data_temporal: pd.DataFrame) -> float:
     date_start = data_temporal.index[-1]
     date_end = data_temporal.index[0]
     duration = date_end - date_start
     duration_days = duration / timedelta(days=1)
     if duration_days == 0:
-        print('   WARNING: Insufficient data to calculate daily consumption for customer {}'.format(   # noqa: E501
-            consumer_id))
+        print('   WARNING: Insufficient data to calculate daily consumption')
         return 0
     consumption_start = data_temporal.iloc[-1].at['waterConsumption']
     consumption_end = data_temporal.iloc[0].at['waterConsumption']
     consumption_total = consumption_end - consumption_start
-    consumption_mean_daily = consumption_total / duration_days
-    return consumption_mean_daily
+    return consumption_total / duration_days
 
 
 def _daily_consumptions(consumer_ids: List[str]) -> List:

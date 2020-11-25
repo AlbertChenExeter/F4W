@@ -13,14 +13,14 @@ AUTH_URL = 'https://sso.eglobalmark.com/auth/realms/sww/protocol/openid-connect/
 HEADER_LINK = '<https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/WaterSmartMeter/jsonld-contexts/waterSmartMeter-compound.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
 ACCESS_TOKEN = fc.get_access_token(CLIENT_ID, CLIENT_SECRET, AUTH_URL)
 
-# Update to temporarily use  data from EGM's integration platform (where
-# up-to-date meter readings are available) instead of Stellio
-CLIENT_ID = 'f4w-unexe-cs'
-CLIENT_SECRET = '29583d22-df05-417a-8950-03f524dad40e'
-GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
-AUTH_URL = 'https://sso.eglobalmark.com/auth/realms/stellio/protocol/openid-connect/token'  # noqa: E501
-HEADER_LINK = '<https://gist.githubusercontent.com/bobeal/a77076046d076497eaee70508745fd5d/raw/6cdf03b20858e8e159292b6cd3db20e946e58774/waterSmartMeter-compound-old.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
-ACCESS_TOKEN = fc.get_access_token(CLIENT_ID, CLIENT_SECRET, AUTH_URL)
+# # Update to temporarily use  data from EGM's integration platform (where
+# # up-to-date meter readings are available) instead of Stellio
+# CLIENT_ID = 'f4w-unexe-cs'
+# CLIENT_SECRET = '29583d22-df05-417a-8950-03f524dad40e'
+# GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
+# AUTH_URL = 'https://sso.eglobalmark.com/auth/realms/stellio/protocol/openid-connect/token'  # noqa: E501
+# HEADER_LINK = '<https://gist.githubusercontent.com/bobeal/a77076046d076497eaee70508745fd5d/raw/6cdf03b20858e8e159292b6cd3db20e946e58774/waterSmartMeter-compound-old.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
+# ACCESS_TOKEN = fc.get_access_token(CLIENT_ID, CLIENT_SECRET, AUTH_URL)
 
 
 def get_all_consumer_data() -> dict:
@@ -91,7 +91,6 @@ def get_specified_consumer_temporal_df(
     data_dict = get_specified_consumer_temporal_dict(
         consumer_id, attrs, start_datetime
     )
-    print('data_dict = \n{}'.format(data_dict))
     attr_dfs = []
     for attr in attrs:
         attr = attr.replace('%23', '#')
@@ -109,6 +108,23 @@ def temporal_df_from_dict(data: dict, attribute: str) -> pd.DataFrame:
         lambda x: datetime.strptime(x, '%Y-%m-%dT%H:%M:%SZ'))
     attribute_data_df.set_index('datetime', inplace=True)
     return attribute_data_df
+
+
+def add_timestep_values_from_cumulative(
+        data: pd.DataFrame, cumulative_column: str) -> pd.DataFrame:
+    datetimes_end = data.index.tolist()
+    datetimes_start = datetimes_end[1:]
+    datetimes_start.append(pd.Timestamp.min)
+    timestep_durations_days = []
+    zip_object = zip(datetimes_end, datetimes_start)
+    for end, start in zip_object:
+        duration_time_delta = end - start
+        days = duration_time_delta.days
+        seconds = duration_time_delta.seconds
+        timestep_durations_days.append(days + seconds / (60 * 60 * 24))
+    data['Timestep_Days'] = timestep_durations_days
+
+    return data
 
 
 def main():
@@ -155,6 +171,10 @@ def main():
         attrs=attrs,
         start_datetime=datetime(2000, 10, 7, 7)
     )
+
+    # Calculate time between readings and non-cumulative consumption
+    data_consumer_temporal = add_timestep_values_from_cumulative(
+        data_consumer_temporal, 'waterConsumption')
     pd.options.display.max_columns = None
     print('data_consumer_temporal = \n{}\n'.format(data_consumer_temporal))
 
