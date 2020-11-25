@@ -3,10 +3,15 @@ import os
 import pandas as pd
 
 import device_locator as dl
+import demand_analysis as da
 
 sys.path.insert(0, './epanet-fiware/epanet-fiware')   # noqa: E402
 from epanetmodel import EPAnetModel
 from ngsi_ld_writer import CoordinateSystem
+
+pd.set_option('display.max_rows', None)
+pd.set_option('display.max_columns', None)
+pd.set_option('display.width', 1000)
 
 
 def main():
@@ -27,14 +32,11 @@ def main():
     consumers_df = dl.devices_with_closest_junctions(model, demand_nodes_only)
 
     # Display consumers and closest junctions
-    pd.set_option('display.max_rows', None)
-    pd.set_option('display.max_columns', None)
-    pd.set_option('display.width', 1000)
-    print(consumers_df)
+    print('\n\nconsumers_df =\n{}\n\n'.format(consumers_df))
 
-    # Get daily simulated demand:
-    # a) at junctions with meters
-    # b) in whole network
+    # Compare daily demands at junctions with consumers
+    comparison = da.demands_comparison(model, consumers_df)
+    print('\n\ncomparison =\n{}\n\n'.format(comparison))
 
 
 if __name__ == "__main__":

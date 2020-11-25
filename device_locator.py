@@ -11,20 +11,20 @@ import enumerations as enu
 
 def devices_with_closest_junctions(
         model: EPAnetModel, demand_nodes_only: bool) -> pd.DataFrame:
-    junctions_df = node_location_data(model, demand_nodes_only)
-    consumers_df = device_location_data()
+    junctions_df = _node_location_data(model, demand_nodes_only)
+    consumers_df = _device_location_data()
     consumers_df[
         ['ClosestJunctionID', 'ClosestJunctionDistance',
-         'ClosestJunctionLat', 'ClosestJunctionLong',
-         'ClosestJunctionBaseDemand']] = consumers_df.apply(
-        lambda x: closest_junction(
+         'ClosestJunctionLat', 'ClosestJunctionLong'
+         ]] = consumers_df.apply(
+        lambda x: _closest_junction(
             x['ConsumerLat'], x['ConsumerLong'], junctions_df),
         axis=1, result_type='expand'
     )
     return consumers_df
 
 
-def node_location_data(
+def _node_location_data(
         model: EPAnetModel, demand_nodes_only: bool) -> pd.DataFrame:
     node_ids = model.get_node_ids(enu.NodeTypes.Junction)
     node_data = [
@@ -41,22 +41,21 @@ def node_location_data(
                             'JunctionLong', 'BaseDemand']
     )
     print('Number of junctions = {}'.format(junctions_df.shape[0]))
-
     # Filter out junctions with no demand
     if demand_nodes_only:
         junctions_df = junctions_df[junctions_df['BaseDemand'] > 0]
         print('Number of junctions with demand = {}'.format(
             junctions_df.shape[0]))
-    return junctions_df
+    return junctions_df.drop('BaseDemand', axis=1)
 
 
-def device_location_data() -> pd.DataFrame:
+def _device_location_data() -> pd.DataFrame:
     # Get consumer names and locations
     consumers_df = pd.DataFrame(columns=[
         'ConsumerID', 'ConsumerLat', 'ConsumerLong'])
     data_consumers = get_all_consumer_data()
     for consumer in data_consumers:
-        consumer_location = get_location(consumer)
+        consumer_location = _get_location(consumer)
         if consumer_location:
             consumers_df = consumers_df.append(
                 consumer_location, ignore_index=True)
@@ -64,7 +63,7 @@ def device_location_data() -> pd.DataFrame:
     return consumers_df
 
 
-def get_location(consumer_data: dict) -> Union[dict, None]:
+def _get_location(consumer_data: dict) -> Union[dict, None]:
     lat_range = [49, 52]
     long_range = [-5, -4]
     consumer_location = consumer_data['location']['value']['coordinates']
@@ -89,8 +88,8 @@ def distance(x1: float, x2: float, y1: float, y2: float) -> float:
     return (x**2 + y**2)**0.5
 
 
-def closest_junction(lat_device: float, long_device: float,
-                     junctions_df: pd.DataFrame) -> List:
+def _closest_junction(lat_device: float, long_device: float,
+                      junctions_df: pd.DataFrame) -> List:
     junctions = junctions_df
     junctions['Distance'] = junctions.apply(
         lambda x: distance(lat_device, x['JunctionLat'],
@@ -100,5 +99,4 @@ def closest_junction(lat_device: float, long_device: float,
     return [closest.iloc[0]['JunctionID'],
             closest.iloc[0]['Distance'],
             closest.iloc[0]['JunctionLat'],
-            closest.iloc[0]['JunctionLong'],
-            closest.iloc[0]['BaseDemand']]
+            closest.iloc[0]['JunctionLong']]

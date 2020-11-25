@@ -6,22 +6,22 @@ import pandas as pd
 import epanet_fiware.fiware_connection as fc  # noqa: E402
 
 
-# CLIENT_ID = 'sww'
-# CLIENT_SECRET = '249e1b04-8c62-4f56-b869-8481db6f2c10'
-# GATEWAY_SERVER = 'https://sww.stellio.io'
-# AUTH_URL = 'https://sso.eglobalmark.com/auth/realms/sww/protocol/openid-connect/token'  # noqa: E501
-# HEADER_LINK = '<https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/WaterSmartMeter/jsonld-contexts/waterSmartMeter-compound.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
-# ACCESS_TOKEN = fc.get_access_token(CLIENT_ID, CLIENT_SECRET, AUTH_URL)
-
-# Update to temporarily use  data from EGM's integration platform (where
-# up-to-date meter readings are available) instead of Stellio
-CLIENT_ID = 'f4w-unexe-cs'
-CLIENT_SECRET = '29583d22-df05-417a-8950-03f524dad40e'
-GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
-AUTH_URL = 'https://sso.eglobalmark.com/auth/realms/stellio/protocol/openid-connect/token'  # noqa: E501
-# HEADER_LINK = '<https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/a4243c98d56582946fe0da981eae833f97b054c6/WaterSmartMeter/jsonld-contexts/smartMeter.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
+CLIENT_ID = 'sww'
+CLIENT_SECRET = '249e1b04-8c62-4f56-b869-8481db6f2c10'
+GATEWAY_SERVER = 'https://sww.stellio.io'
+AUTH_URL = 'https://sso.eglobalmark.com/auth/realms/sww/protocol/openid-connect/token'  # noqa: E501
 HEADER_LINK = '<https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/WaterSmartMeter/jsonld-contexts/waterSmartMeter-compound.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
 ACCESS_TOKEN = fc.get_access_token(CLIENT_ID, CLIENT_SECRET, AUTH_URL)
+
+# # Update to temporarily use  data from EGM's integration platform (where
+# # up-to-date meter readings are available) instead of Stellio
+# CLIENT_ID = 'f4w-unexe-cs'
+# CLIENT_SECRET = '29583d22-df05-417a-8950-03f524dad40e'
+# GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
+# AUTH_URL = 'https://sso.eglobalmark.com/auth/realms/stellio/protocol/openid-connect/token'  # noqa: E501
+# # HEADER_LINK = '<https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/a4243c98d56582946fe0da981eae833f97b054c6/WaterSmartMeter/jsonld-contexts/smartMeter.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
+# HEADER_LINK = '<https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/WaterSmartMeter/jsonld-contexts/waterSmartMeter-compound.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
+# ACCESS_TOKEN = fc.get_access_token(CLIENT_ID, CLIENT_SECRET, AUTH_URL)
 
 
 def get_all_consumer_data() -> dict:
