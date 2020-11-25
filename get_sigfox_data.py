@@ -110,21 +110,32 @@ def temporal_df_from_dict(data: dict, attribute: str) -> pd.DataFrame:
     return attribute_data_df
 
 
-def add_timestep_values_from_cumulative(
-        data: pd.DataFrame, cumulative_column: str) -> pd.DataFrame:
-    datetimes_end = data.index.tolist()
-    datetimes_start = datetimes_end[1:]
-    datetimes_start.append(pd.Timestamp.min)
-    timestep_durations_days = []
-    zip_object = zip(datetimes_end, datetimes_start)
-    for end, start in zip_object:
-        duration_time_delta = end - start
-        days = duration_time_delta.days
-        seconds = duration_time_delta.seconds
-        timestep_durations_days.append(days + seconds / (60 * 60 * 24))
-    data['Timestep_Days'] = timestep_durations_days
+def fill_missing_days(
+        data: pd.DataFrame, columns_to_fill: List[str]) -> pd.DataFrame:
+    columns = list(data.columns)
+    data = data.reset_index()
+    data['Date'] = data['datetime'].apply(lambda x: x.date())
+    data = data.set_index('Date').copy()
+    first_datetime = data.index.tolist()[-1]
+    last_datetime = data.index.tolist()[0]
+    dates = pd.date_range(
+        start=first_datetime,
+        end=last_datetime,
+        freq='D')
+    filled_data = pd.DataFrame({'Date': dates})
+    for column in columns:
+        filled_data[column] = filled_data['Date'].apply(
+            lambda x: _lookup_date_data(x, data, column))
 
-    return data
+    return filled_data
+
+
+def _lookup_date_data(
+        date: datetime, data: pd.DataFrame, column: str):
+    try:
+        return data.loc[date.date(), column]
+    except Exception:
+        return float('NaN')
 
 
 def main():
@@ -161,8 +172,8 @@ def main():
         # 'https://ontology.eglobalmark.com/WaterSmartMeter%23moduleTampered',
         # 'moduleTampered',
         # 'persistenceFlowDuration',
-        # 'maxFlow',
-        # 'minFlow',
+        'maxFlow',
+        'minFlow',
         'waterConsumption'
         ]
 
@@ -171,12 +182,11 @@ def main():
         attrs=attrs,
         start_datetime=datetime(2000, 10, 7, 7)
     )
-
-    # Calculate time between readings and non-cumulative consumption
-    data_consumer_temporal = add_timestep_values_from_cumulative(
-        data_consumer_temporal, 'waterConsumption')
-    pd.options.display.max_columns = None
     print('data_consumer_temporal = \n{}\n'.format(data_consumer_temporal))
+
+    # Fill gaps by interpolation
+    data_filled = fill_missing_days(data_consumer_temporal, 'waterConsumption')
+    print('data_filled = \n{}\n'.format(data_filled))
 
     date_start = data_consumer_temporal.index[-1]
     print('date_start = {}'.format(date_start))
