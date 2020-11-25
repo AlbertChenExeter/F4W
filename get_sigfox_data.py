@@ -13,15 +13,14 @@ AUTH_URL = 'https://sso.eglobalmark.com/auth/realms/sww/protocol/openid-connect/
 HEADER_LINK = '<https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/WaterSmartMeter/jsonld-contexts/waterSmartMeter-compound.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
 ACCESS_TOKEN = fc.get_access_token(CLIENT_ID, CLIENT_SECRET, AUTH_URL)
 
-# # Update to temporarily use  data from EGM's integration platform (where
-# # up-to-date meter readings are available) instead of Stellio
-# CLIENT_ID = 'f4w-unexe-cs'
-# CLIENT_SECRET = '29583d22-df05-417a-8950-03f524dad40e'
-# GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
-# AUTH_URL = 'https://sso.eglobalmark.com/auth/realms/stellio/protocol/openid-connect/token'  # noqa: E501
-# # HEADER_LINK = '<https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/a4243c98d56582946fe0da981eae833f97b054c6/WaterSmartMeter/jsonld-contexts/smartMeter.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
-# HEADER_LINK = '<https://raw.githubusercontent.com/easy-global-market/ngsild-api-data-models/master/WaterSmartMeter/jsonld-contexts/waterSmartMeter-compound.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
-# ACCESS_TOKEN = fc.get_access_token(CLIENT_ID, CLIENT_SECRET, AUTH_URL)
+# Update to temporarily use  data from EGM's integration platform (where
+# up-to-date meter readings are available) instead of Stellio
+CLIENT_ID = 'f4w-unexe-cs'
+CLIENT_SECRET = '29583d22-df05-417a-8950-03f524dad40e'
+GATEWAY_SERVER = 'https://data-hub.eglobalmark.com'
+AUTH_URL = 'https://sso.eglobalmark.com/auth/realms/stellio/protocol/openid-connect/token'  # noqa: E501
+HEADER_LINK = '<https://gist.githubusercontent.com/bobeal/a77076046d076497eaee70508745fd5d/raw/6cdf03b20858e8e159292b6cd3db20e946e58774/waterSmartMeter-compound-old.jsonld; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\"'    # noqa: E501
+ACCESS_TOKEN = fc.get_access_token(CLIENT_ID, CLIENT_SECRET, AUTH_URL)
 
 
 def get_all_consumer_data() -> dict:
