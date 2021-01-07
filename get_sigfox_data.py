@@ -3,8 +3,7 @@ from typing import List
 from datetime import datetime
 import pandas as pd
 
-sys.path.insert(0, './epanet-fiware/epanet-fiware')
-import fiware_connection as fc  # noqa: E402
+import epanet_fiware.fiware_connection as fc  # noqa: E402
 
 
 CLIENT_ID = 'sww'

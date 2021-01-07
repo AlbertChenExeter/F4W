@@ -1,11 +1,9 @@
 import os
-import sys
 import click
 
-sys.path.insert(0, './epanet-fiware/epanet-fiware')
-from epanetmodel import EPAnetModel, SimStatus
-from ngsi_ld_writer import CoordinateSystem
-import enumerations as enu
+from epanet_fiware.epanetmodel import EPAnetModel, SimStatus
+from epanet_fiware.ngsi_ld_writer import CoordinateSystem
+import epanet_fiware.enumerations as enu
 import config
 
 

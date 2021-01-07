@@ -1,4 +1,0 @@
-[submodule "epanet-fiware"]
-	path = epanet-fiware
-	url = https://git.exeter.ac.uk/asc208/epanet-fiware.git
-	branch = dev

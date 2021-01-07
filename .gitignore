@@ -4,6 +4,7 @@ outputs/*
 *.rpt
 *.out
 .DS_Store
+venv
 
-epanet-fiware/.idea/*
+epanet_fiware/.idea/*
 .idea/*
