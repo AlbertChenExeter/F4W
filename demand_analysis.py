@@ -7,9 +7,8 @@ import epanet.toolkit as en
 
 import get_sigfox_data as gsd
 
-sys.path.insert(0, './epanet-fiware/epanet-fiware')   # noqa: E402
-from epanetmodel import EPAnetModel
-import enumerations as enu
+from epanet_model.epanetmodel import EPAnetModel
+import epanet_model.enumerations as enu
 
 
 def demands_comparison(model: EPAnetModel,

@@ -4,9 +4,8 @@ import pandas as pd
 
 from get_sigfox_data import get_all_consumer_data
 
-sys.path.insert(0, './epanet-fiware/epanet-fiware')   # noqa: E402
-from epanetmodel import EPAnetModel
-import enumerations as enu
+from epanet_model.epanetmodel import EPAnetModel
+import epanet_model.enumerations as enu
 
 
 def devices_with_closest_junctions(

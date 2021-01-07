@@ -5,9 +5,8 @@ import pandas as pd
 import device_locator as dl
 import demand_analysis as da
 
-sys.path.insert(0, './epanet-fiware/epanet-fiware')   # noqa: E402
-from epanetmodel import EPAnetModel
-from ngsi_ld_writer import CoordinateSystem
+from epanet_model.epanetmodel import EPAnetModel
+from epanet_model.ngsi_ld_writer import CoordinateSystem
 
 pd.set_option('display.max_rows', None)
 pd.set_option('display.max_columns', None)
