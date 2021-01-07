@@ -4,8 +4,8 @@ import pandas as pd
 
 from get_sigfox_data import get_all_consumer_data
 
-from epanet_model.epanetmodel import EPAnetModel
-import epanet_model.enumerations as enu
+from epanet_fiware.epanetmodel import EPAnetModel
+import epanet_fiware.enumerations as enu
 
 
 def devices_with_closest_junctions(

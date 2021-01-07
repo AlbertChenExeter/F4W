@@ -7,8 +7,8 @@ import epanet.toolkit as en
 
 import get_sigfox_data as gsd
 
-from epanet_model.epanetmodel import EPAnetModel
-import epanet_model.enumerations as enu
+from epanet_fiware.epanetmodel import EPAnetModel
+import epanet_fiware.enumerations as enu
 
 
 def demands_comparison(model: EPAnetModel,
