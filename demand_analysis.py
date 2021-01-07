@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from typing import List
 import epanet.toolkit as en
 
-from get_sigfox_data import get_specified_consumer_temporal_df
+import get_sigfox_data as gsd
 
 sys.path.insert(0, './epanet-fiware/epanet-fiware')   # noqa: E402
 from epanetmodel import EPAnetModel
@@ -55,7 +55,7 @@ def demands_comparison(model: EPAnetModel,
 
 
 def _get_consumer_consumption(consumer_id: str):
-    data_temporal = get_specified_consumer_temporal_df(
+    data_temporal = gsd.get_specified_consumer_temporal_df(
         consumer_id,
         attrs=['waterConsumption'],
         start_datetime=datetime(2000, 1, 1)
