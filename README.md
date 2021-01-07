@@ -1,5 +1,11 @@
 # F4W
 
-F4W-EPANET-FIWARE integration
+## Setup
 
-Do `git submodule update --init` to get epanet-fiware integration code.
+1. Create and activate a virtual environment in the project folder, e.g.:
+    * `virtualenv venv`
+    * `source venv/bin/activate` or `source venv/Scripts/activate`
+2. Install requirements:
+    * `pip install -r requirements.txt`
+3. Install epanet_fiware and anomaly_managemet from wheels:
+    * `pip install packages/*.whl`
