@@ -9,3 +9,4 @@ requests
 scikit-build
 cmake
 owa-epanet
+pickle

@@ -26,16 +26,22 @@ def demands_comparison(model: EPAnetModel,
         axis=1, result_type='expand'
     )
 
-    # Temporarily restrict to first five junctions to speed up testing
-    demands_daily = demands_daily.iloc[0:5]
-
-    # Get meter data for consumer(s) at each junction
-    demands_daily[
-        ['ConsumersDailyConsumption_L', 'ConsumersTotalDailyConsumption_L']
-        ] = demands_daily.apply(
-        lambda x: _daily_consumptions(x['ConsumerIDs']),
+    # Get number of consumer(s) at each junction
+    demands_daily['NumConsumers'] = demands_daily.apply(
+        lambda x: len(x['ConsumerIDs']),
         axis=1, result_type='expand'
     )
+
+    # # Temporarily restrict to first five junctions to speed up testing
+    # demands_daily = demands_daily.iloc[0:5]
+
+    # # Get meter data for consumer(s) at each junction
+    # demands_daily[
+    #     ['ConsumersDailyConsumption_L', 'ConsumersTotalDailyConsumption_L']
+    #     ] = demands_daily.apply(
+    #     lambda x: _daily_consumptions(x['ConsumerIDs']),
+    #     axis=1, result_type='expand'
+    # )
 
     # demands_daily['ModelledVsConsumerDifference_L'
     #                         ] = demands_daily.apply(
