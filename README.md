@@ -9,3 +9,8 @@
     * `pip install -r requirements.txt`
 3. Install epanet_fiware and anomaly_managemet from wheels:
     * `pip install packages/*.whl`
+
+
+## SigFox smart meter data retrieval
+
+An example of how smart meter data can be retrieved is available in `get_sigfox_data.py`.

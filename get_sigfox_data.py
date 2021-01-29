@@ -134,11 +134,11 @@ def fill_missing_days(
     return filled_data
 
 
-def add_timestep_values_from_cumulative(
+def add_non_cumulative_values_from_cumulative(
         data: pd.DataFrame, cumulative_columns: List[str]) -> pd.DataFrame:
-    datetimes_end = data.index.tolist()
-    datetimes_start = [pd.Timestamp.min]
-    datetimes_start.extend(datetimes_end[0:-1])
+    datetimes_end = data[1:].index.tolist()
+    datetimes_start = data[0:-1].index.tolist()
+    data = data.iloc[1:]
     data['Timestep_start'] = datetimes_start
     timestep_durations_days = []
     zip_object = zip(datetimes_end, datetimes_start)
@@ -213,7 +213,7 @@ def main():
         data_consumer_temporal, ['waterConsumption'])
     print('data_filled = \n{}\n'.format(data_filled))
 
-    data_filled_timesteps = add_timestep_values_from_cumulative(
+    data_filled_timesteps = add_non_cumulative_values_from_cumulative(
         data_filled, ['waterConsumption_filled'])
     print('data_filled_timesteps = \n{}\n'.format(data_filled_timesteps))
 
