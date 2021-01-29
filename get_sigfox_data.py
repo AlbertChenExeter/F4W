@@ -2,6 +2,7 @@ import sys
 from typing import List
 from datetime import datetime, timedelta
 import pandas as pd
+import matplotlib.pyplot as plt
 
 import epanet_fiware.fiware_connection as fc  # noqa: E402
 
@@ -207,15 +208,22 @@ def main():
         start_datetime=datetime(2000, 10, 7, 7)
     )
     print('data_consumer_temporal = \n{}\n'.format(data_consumer_temporal))
+    data_consumer_temporal.plot(use_index=True, y=['waterConsumption'])
+    plt.show()
 
     # Fill gaps by interpolation
     data_filled = fill_missing_days(
         data_consumer_temporal, ['waterConsumption'])
     print('data_filled = \n{}\n'.format(data_filled))
+    data_filled.plot(use_index=True, y=['waterConsumption_filled'])
+    plt.show()
 
     data_filled_timesteps = add_non_cumulative_values_from_cumulative(
         data_filled, ['waterConsumption_filled'])
     print('data_filled_timesteps = \n{}\n'.format(data_filled_timesteps))
+    data_filled_timesteps.plot(
+        use_index=True, y=['waterConsumption_filled_not_cumulative'])
+    plt.show()
 
 
 if __name__ == "__main__":
