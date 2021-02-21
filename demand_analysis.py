@@ -9,6 +9,7 @@ import get_sigfox_data as gsd
 
 from epanet_fiware.epanetmodel import EPAnetModel
 import epanet_fiware.enumerations as enu
+from epanet_fiware.epanet_outfile_handler import NodeResultLabels
 
 
 def demands_comparison(model: EPAnetModel,
@@ -110,7 +111,7 @@ def _modelled_daily_demands(model: EPAnetModel, junction_ids: List[str]):
     )
     daily_demands['ModelledDaily_L'] = daily_demands.apply(
         lambda x: _junction_daily_modelled_demand(
-            model.result.HydraulicNodes, x['Junction']
+            model, x['Junction']
         ) * unit_conversion_factor,
         axis=1, result_type='expand'
     )
@@ -142,18 +143,17 @@ def _unit_conversion_factor_to_lps(model: EPAnetModel) -> float:
     raise Exception('Invalid units in model')
 
 
-def _junction_daily_modelled_demand(result_nodes, junction_id: str) -> float:
+def _junction_daily_modelled_demand(model: EPAnetModel, junction_id: str) -> float:
     # Calculate mean daily demand (volume)
     # Assumes input demand units are volume/second
     # Assumes input time series is for a discrete number of days
-    times = [time for time in result_nodes]
     total_demand_volume = 0
-    time_previous = 0
     time_total = 0
-    for time in times:
-        time_step = time - time_previous
+    time_step = model.get_time_param(enu.TimeParams.ReportStep)
+    for period in range (0, model.reporting_periods()):
+        demand_rate = model.get_node_result(
+            period, NodeResultLabels.Supply, junction_id)
         time_total += time_step
-        demand_rate = result_nodes[time][junction_id]['demand']
         total_demand_volume += demand_rate * time_step
     mean_demand_rate = total_demand_volume / time_total    # Volume per second
     daily_demand_volume = mean_demand_rate * 24 * 60 * 60  # Volume per day
