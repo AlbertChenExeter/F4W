@@ -106,7 +106,7 @@ def temporal_df_from_dict(data: dict, attribute: str) -> pd.DataFrame:
     attribute_data_df = pd.DataFrame(
         attribute_data, columns=[attribute, 'datetime'])
     attribute_data_df['datetime'] = attribute_data_df['datetime'].apply(
-        lambda x: datetime.strptime(x, '%Y-%m-%dT%H:%M:%SZ'))
+        lambda x: datetime.strptime(x, '%Y-%m-%dT%H:%M:%S.%fZ'))
     attribute_data_df.set_index('datetime', inplace=True)
     return attribute_data_df
 
