@@ -7,7 +7,7 @@ import epanet.toolkit as en
 
 import get_sigfox_data as gsd
 
-from epanet_fiware.epanetmodel import EPAnetModel
+from epanet_fiware.epanetmodel import EPAnetModel, SimStatus
 import epanet_fiware.enumerations as enu
 from epanet_fiware.epanet_outfile_handler import NodeResultLabels
 
@@ -101,23 +101,6 @@ def devices_at_junction(
     return [rows.index.tolist()]
 
 
-def _modelled_daily_demands(model: EPAnetModel, junction_ids: List[str]):
-    unit_conversion_factor = _unit_conversion_factor_to_lps(model)
-    required_duration = 24 * 60 * 60  # In seconds
-    model.set_time_param(enu.TimeParams.Duration, required_duration)
-    model.simulate_full()
-    daily_demands = pd.DataFrame(
-        junction_ids, columns=['Junction']
-    )
-    daily_demands['ModelledDaily_L'] = daily_demands.apply(
-        lambda x: _junction_daily_modelled_demand(
-            model, x['Junction']
-        ) * unit_conversion_factor,
-        axis=1, result_type='expand'
-    )
-    return daily_demands
-
-
 def _unit_conversion_factor_to_lps(model: EPAnetModel) -> float:
     units = en.getflowunits(model.proj_for_simulation)
     if units == 0:
@@ -143,18 +126,30 @@ def _unit_conversion_factor_to_lps(model: EPAnetModel) -> float:
     raise Exception('Invalid units in model')
 
 
-def _junction_daily_modelled_demand(model: EPAnetModel, junction_id: str) -> float:
-    # Calculate mean daily demand (volume)
-    # Assumes input demand units are volume/second
-    # Assumes input time series is for a discrete number of days
-    total_demand_volume = 0
-    time_total = 0
+def modelled_daily_demands(model: EPAnetModel, junction_ids: List[str]):
+    unit_conversion_factor = _unit_conversion_factor_to_lps(model)
+    required_duration = 24 * 60 * 60  # In seconds
     time_step = model.get_time_param(enu.TimeParams.ReportStep)
-    for period in range (0, model.reporting_periods()):
-        demand_rate = model.get_node_result(
-            period, NodeResultLabels.Supply, junction_id)
-        time_total += time_step
-        total_demand_volume += demand_rate * time_step
-    mean_demand_rate = total_demand_volume / time_total    # Volume per second
-    daily_demand_volume = mean_demand_rate * 24 * 60 * 60  # Volume per day
-    return daily_demand_volume
+    model.set_time_param(enu.TimeParams.Duration, required_duration)
+    model.set_epanet_mode(enu.EpanetModes.DDA)
+    demand_volumes = {}
+    for junction_id in junction_ids:
+        demand_volumes[junction_id] = 0
+    model.simulate_init()
+    while model.simulation_status in [
+            SimStatus.initialised, SimStatus.started]:
+        model.simulate_step(clear_previous_data=True)
+        time = model.get_time_param(enu.TimeParams.HTime)
+        if time % time_step == 0:
+            for junction_id in junction_ids:
+                demand = model.get_node_property(junction_id, enu.JunctionProperties.Supply)
+                demand_volume = demand * time_step
+                demand_volumes[junction_id] += demand_volume
+    daily_demands = pd.DataFrame(
+        junction_ids, columns=['Junction']
+    )
+    daily_demands['ModelledDaily_L'] = daily_demands.apply(
+        lambda x: unit_conversion_factor * 24 * 60 * 60 * demand_volumes[x['Junction']] / required_duration,
+        axis=1, result_type='expand'
+    )
+    return daily_demands
